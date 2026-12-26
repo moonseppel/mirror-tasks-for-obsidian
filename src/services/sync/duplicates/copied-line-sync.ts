@@ -7,7 +7,7 @@ import { SourceNote } from '../note-access/source-note';
 import { collectBlockIds, formatTaskLine, parseTaskLine } from '../task-format/task-line';
 import { taskLineNumbers } from '../task-format/task-tree';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 export interface CopiedLineSyncDependencies {
   readonly noteFor: (path: string) => SourceNote;

@@ -1,7 +1,7 @@
 import { DataAdapter, normalizePath } from 'obsidian';
 import { Logger } from '../../utils/logger';
 
-const logger = new Logger('TaskBridge:TasksPlugin');
+const logger = new Logger('Mirror Tasks:TasksPlugin');
 
 const TASKS_PLUGIN_ID = 'obsidian-tasks-plugin';
 const ENABLED_PLUGINS_FILE = 'community-plugins.json';

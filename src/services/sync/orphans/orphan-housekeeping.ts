@@ -8,7 +8,7 @@ import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { composeRemoteDescription, extractUserDescription } from '../task-format/task-footer';
 import { LinkIds, TaskLinkStore } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /** How long a task stays orphaned before its description is flagged with a removal notice. */
 const FLAG_AFTER_MS = 60 * 60_000;

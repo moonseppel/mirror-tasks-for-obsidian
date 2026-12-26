@@ -1,11 +1,11 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import type TaskBridgePlugin from './main';
+import type MirrorTasksPlugin from './main';
 import { toSyncIntervalMinutes } from './utils/sync-interval';
 import { ProviderSettings } from './views/provider-settings';
 import * as text from './views/settings-text';
 import { SourceScopeSettings } from './views/source-scope-settings';
 
-export interface TaskBridgeSettings {
+export interface MirrorTasksSettings {
   relativeTaskSourcePath: string;
   syncWholeVault: boolean;
   sourceTag: string;
@@ -18,7 +18,7 @@ export interface TaskBridgeSettings {
   lastCredentialReminderAt: number;
 }
 
-export const DEFAULT_SETTINGS: TaskBridgeSettings = {
+export const DEFAULT_SETTINGS: MirrorTasksSettings = {
   relativeTaskSourcePath: '',
   syncWholeVault: false,
   sourceTag: '',
@@ -30,13 +30,13 @@ export const DEFAULT_SETTINGS: TaskBridgeSettings = {
   lastCredentialReminderAt: 0,
 };
 
-export class TaskBridgeSettingTab extends PluginSettingTab {
-  private readonly plugin: TaskBridgePlugin;
+export class MirrorTasksSettingTab extends PluginSettingTab {
+  private readonly plugin: MirrorTasksPlugin;
   private readonly sourceScope: SourceScopeSettings;
   private readonly providerSettings: ProviderSettings;
   private isOpen = false;
 
-  constructor(app: App, plugin: TaskBridgePlugin) {
+  constructor(app: App, plugin: MirrorTasksPlugin) {
     super(app, plugin);
     this.plugin = plugin;
     this.sourceScope = new SourceScopeSettings(app, plugin, () => this.display());

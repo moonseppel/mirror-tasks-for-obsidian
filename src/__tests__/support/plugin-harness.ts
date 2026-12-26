@@ -1,6 +1,6 @@
 import { App, TFile } from 'obsidian';
-import TaskBridgePlugin from '../../main';
-import { DEFAULT_SETTINGS, TaskBridgeSettings } from '../../settings';
+import MirrorTasksPlugin from '../../main';
+import { DEFAULT_SETTINGS, MirrorTasksSettings } from '../../settings';
 import { ProviderConnection } from '../../services/provider-connection';
 import { stubProvider } from './stub-provider';
 import { ProviderAccount } from '../../services/task-provider';
@@ -37,14 +37,14 @@ export function fakeVault(): FakeVault {
 }
 
 export interface PluginContext {
-  plugin: TaskBridgePlugin;
+  plugin: MirrorTasksPlugin;
   vault: FakeVault;
   loadData: jest.SpyInstance;
   saveData: jest.SpyInstance;
   addSettingTab: jest.SpyInstance;
 }
 
-export function settingsWith(overrides: Partial<TaskBridgeSettings> = {}): TaskBridgeSettings {
+export function settingsWith(overrides: Partial<MirrorTasksSettings> = {}): MirrorTasksSettings {
   return { ...DEFAULT_SETTINGS, ...overrides };
 }
 
@@ -56,15 +56,15 @@ export function makePlugin(connect = rejectingWith('not-configured')): PluginCon
   const vault = fakeVault();
   const app = { vault, workspace: {} } as unknown as App;
   const manifest = {
-    id: 'task-bridge',
-    name: 'TaskBridge',
+    id: 'mirror-tasks',
+    name: 'Mirror Tasks',
     version: '0.1.0',
     author: 'Test Author',
     minAppVersion: '0.15.0',
     description: 'Test plugin',
   };
   // Constructed rather than hand-assembled, so the plugin's own fields are wired as they are in use.
-  const plugin = new TaskBridgePlugin(app, manifest);
+  const plugin = new MirrorTasksPlugin(app, manifest);
   plugin.connection = new ProviderConnection(stubProvider({ connect }));
 
   const loadData = jest.spyOn(plugin, 'loadData').mockResolvedValue(null);

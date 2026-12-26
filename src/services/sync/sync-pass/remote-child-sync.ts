@@ -6,7 +6,7 @@ import { leadingWhitespace } from '../task-format/task-description';
 import { collectBlockIds, formatTaskLine, taskLineFrom } from '../task-format/task-line';
 import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /** One file's pass, every task already pulled in, and the link (if any) each one can reuse. */
 interface ChildPull {

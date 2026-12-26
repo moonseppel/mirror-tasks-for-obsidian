@@ -1,6 +1,6 @@
 import { Logger } from './logger';
 
-const logger = new Logger('TaskBridge:Data');
+const logger = new Logger('Mirror Tasks:Data');
 
 /**
  * Warns when entries of a list read back from `data.json` had to be dropped. Nothing stored yet is

@@ -8,7 +8,7 @@ import { parseTaskLine } from '../task-format/task-line';
 import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 import { reindentBlock, subtreeSpan, taskLineNumbers } from '../task-format/task-tree';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 export interface CrossFileParentSyncDependencies {
   readonly links: TaskLinkStore;

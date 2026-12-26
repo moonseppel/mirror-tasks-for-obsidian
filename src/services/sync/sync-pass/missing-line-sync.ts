@@ -11,7 +11,7 @@ import { indexTasksById } from './task-index';
 import { formatTaskLine, taskLineFrom } from '../task-format/task-line';
 import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /** The original marker (bullet vs. numbered, checked vs. not) is gone and cannot be restored. */
 const RESURRECTED_LINE_PREFIX = '- ';

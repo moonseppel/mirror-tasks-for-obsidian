@@ -1,5 +1,5 @@
 import * as obsidian from 'obsidian';
-import TaskBridgePlugin from '../main';
+import MirrorTasksPlugin from '../main';
 import { TaskProviderFailure } from '../services/task-provider-error';
 import { Logger } from '../utils/logger';
 import {
@@ -13,7 +13,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('TaskBridgePlugin', () => {
+describe('MirrorTasksPlugin', () => {
   beforeEach(() => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     jest.spyOn(Logger.prototype, 'error').mockImplementation();
@@ -24,8 +24,8 @@ describe('TaskBridgePlugin', () => {
     jest.restoreAllMocks();
   });
   describe('Plugin structure', () => {
-    it('is an instance of TaskBridgePlugin', () => {
-      expect(makePlugin().plugin).toBeInstanceOf(TaskBridgePlugin);
+    it('is an instance of MirrorTasksPlugin', () => {
+      expect(makePlugin().plugin).toBeInstanceOf(MirrorTasksPlugin);
     });
 
     it('exposes an onload method', () => {
@@ -58,7 +58,7 @@ describe('TaskBridgePlugin', () => {
 
       await plugin.onload();
 
-      expect(info).toHaveBeenCalledWith('TaskBridge plugin loaded', { version: '0.1.0', platform: 'desktop' });
+      expect(info).toHaveBeenCalledWith('Mirror Tasks plugin loaded', { version: '0.1.0', platform: 'desktop' });
     });
   });
 

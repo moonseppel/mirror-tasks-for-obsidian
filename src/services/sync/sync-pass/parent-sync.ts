@@ -5,7 +5,7 @@ import { LinkedLine, localParentBlockId, recordMoveUnder, recordPendingRelocatio
 import { leadingWhitespace } from '../task-format/task-description';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /**
  * Syncs which task a line is nested under, both directions, by the same recency rule every other

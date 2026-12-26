@@ -1,5 +1,5 @@
 import { SearchComponent, Setting, ToggleComponent } from 'obsidian';
-import { DEFAULT_SETTINGS, TaskBridgeSettingTab } from '../settings';
+import { DEFAULT_SETTINGS, MirrorTasksSettingTab } from '../settings';
 import { MAX_SYNC_INTERVAL_MINUTES, SYNC_DISABLED_MINUTES } from '../utils/sync-interval';
 import { makeTab, selectProject, spySettingNames } from './support/settings-harness';
 
@@ -7,7 +7,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('TaskBridgeSettingTab sync section', () => {
+describe('MirrorTasksSettingTab sync section', () => {
   it('offers a project row and a sync interval row', () => {
     const names = spySettingNames();
     makeTab('').tab.display();
@@ -126,11 +126,11 @@ describe('TaskBridgeSettingTab sync section', () => {
   });
 });
 
-function saveInterval(tab: TaskBridgeSettingTab, value: string): Promise<void> {
+function saveInterval(tab: MirrorTasksSettingTab, value: string): Promise<void> {
   return (tab as unknown as { saveSyncInterval(value: string): Promise<void> }).saveSyncInterval(value);
 }
 
-describe('TaskBridgeSettingTab debug section', () => {
+describe('MirrorTasksSettingTab debug section', () => {
   it('offers a debug mode row', () => {
     const names = spySettingNames();
     makeTab('').tab.display();

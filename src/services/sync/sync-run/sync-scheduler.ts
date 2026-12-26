@@ -1,7 +1,7 @@
 import { Logger } from '../../../utils/logger';
 import { isAutomaticSyncEnabled } from '../../../utils/sync-interval';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 const MILLISECONDS_PER_MINUTE = 60_000;
 /** Long enough that a burst of keystrokes settles into one sync. */
 const DEBOUNCE_MS = 10_000;

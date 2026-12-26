@@ -2,7 +2,7 @@ import { Logger } from '../utils/logger';
 beforeEach(() => { jest.spyOn(Logger.prototype, 'warn').mockImplementation(); jest.spyOn(Logger.prototype, 'info').mockImplementation(); jest.spyOn(Logger.prototype, 'debug').mockImplementation(); jest.spyOn(Logger.prototype, 'error').mockImplementation(); });
 afterEach(() => { jest.restoreAllMocks(); });
 import * as obsidian from 'obsidian';
-import TaskBridgePlugin from '../main';
+import MirrorTasksPlugin from '../main';
 import { TaskProviderError } from '../services/task-provider-error';
 import { emptyOutcome } from '../services/sync/sync-run/sync-outcome';
 import { SYNC_DISABLED_MINUTES } from '../utils/sync-interval';
@@ -26,7 +26,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('TaskBridgePlugin task sync', () => {
+describe('MirrorTasksPlugin task sync', () => {
   function syncablePlugin(): PluginContext {
     const context = makePlugin(() => Promise.resolve({ id: 'u1', displayName: 'Jan' }));
     context.plugin.settings = settingsWith({
@@ -37,7 +37,7 @@ describe('TaskBridgePlugin task sync', () => {
     return context;
   }
 
-  function taskSyncOf(plugin: TaskBridgePlugin): { run: jest.Mock } {
+  function taskSyncOf(plugin: MirrorTasksPlugin): { run: jest.Mock } {
     const run = jest.fn().mockResolvedValue(emptyOutcome({ kind: 'configured' }));
     (plugin as unknown as { taskSync: { run: jest.Mock } }).taskSync = { run };
 
@@ -278,8 +278,8 @@ describe('TaskBridgePlugin task sync', () => {
   });
 });
 
-describe('TaskBridgePlugin edits made while syncing', () => {
-  function pausedSync(plugin: TaskBridgePlugin): { run: jest.Mock; finish: () => void } {
+describe('MirrorTasksPlugin edits made while syncing', () => {
+  function pausedSync(plugin: MirrorTasksPlugin): { run: jest.Mock; finish: () => void } {
     const run = jest.fn();
     let finish = (): void => undefined;
 

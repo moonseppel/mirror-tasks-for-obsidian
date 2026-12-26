@@ -32,7 +32,7 @@ import { NO_TRAILING_FIELDS, ParsedTaskLine, TrailingFieldsFinder, isDone, parse
 import { trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /** A vault-sync tool can deliver `data.json` behind the note, so neither an unrecognized block id
  * nor a vanished line is acted on until it has looked that way for this long. */

@@ -1,6 +1,6 @@
 {
-  "id": "task-bridge",
-  "name": "TaskBridge",
+  "id": "mirror-tasks",
+  "name": "Mirror Tasks",
   "version": "0.11.5",
   "minAppVersion": "1.11.4",
   "description": "Sync Obsidian task checkboxes with a cloud task management platform",

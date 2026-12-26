@@ -1,5 +1,5 @@
 import { Platform, Plugin, TFile } from 'obsidian';
-import { DEFAULT_SETTINGS, TaskBridgeSettings, TaskBridgeSettingTab } from './settings';
+import { DEFAULT_SETTINGS, MirrorTasksSettings, MirrorTasksSettingTab } from './settings';
 import { readEditorTabSize } from './services/editor-tab-size';
 import { ProjectSelection } from './services/project-selection';
 import { ProviderConnection } from './services/provider-connection';
@@ -22,8 +22,8 @@ import { isAutomaticSyncEnabled } from './utils/sync-interval';
 import { announce, inform } from './views/notices';
 import { hideRenderedAnchors } from './views/rendered-anchor';
 
-const logger = new Logger('TaskBridge');
-const DEBUG_BODY_CLASS = 'task-bridge-debug';
+const logger = new Logger('Mirror Tasks');
+const DEBUG_BODY_CLASS = 'mirror-tasks-debug';
 const LOAD_FAILED_NOTICE =
   'failed to load. Check the console for details, or contact the author with the console output.';
 const UNREADABLE_SETTINGS_LOG =
@@ -33,8 +33,8 @@ const UNREADABLE_SETTINGS_NOTICE =
   'the settings file could not be read and may be corrupted. ' +
   'Default settings have been restored. Check your plugin settings.';
 
-export default class TaskBridgePlugin extends Plugin {
-  settings: TaskBridgeSettings = { ...DEFAULT_SETTINGS };
+export default class MirrorTasksPlugin extends Plugin {
+  settings: MirrorTasksSettings = { ...DEFAULT_SETTINGS };
   taskLinks = new TaskLinkStore();
   orphanedTasks = new OrphanTracker();
   readonly credentials = new TodoistCredentials(this.app, () => this.saveSettings());
@@ -97,7 +97,7 @@ export default class TaskBridgePlugin extends Plugin {
     try {
       await this.loadSettings();
       this.applyDebugMode();
-      this.addSettingTab(new TaskBridgeSettingTab(this.app, this));
+      this.addSettingTab(new MirrorTasksSettingTab(this.app, this));
       this.addCommand({ id: 'sync-now', name: 'Sync now', callback: () => void this.syncTasks() });
       this.registerMarkdownPostProcessor((element) => this.hideAnchorsUnlessDebugging(element));
       this.taskCollection.registerWatchers();
@@ -105,7 +105,7 @@ export default class TaskBridgePlugin extends Plugin {
       this.restartSyncSchedule();
       void this.connectAndSync();
 
-      logger.info('TaskBridge plugin loaded', { version: this.manifest.version, platform: platformName() });
+      logger.info('Mirror Tasks plugin loaded', { version: this.manifest.version, platform: platformName() });
     } catch (error) {
       logger.error('Plugin load failed', error);
       inform(LOAD_FAILED_NOTICE);
@@ -114,7 +114,7 @@ export default class TaskBridgePlugin extends Plugin {
 
   async onunload(): Promise<void> {
     document.body.removeClass(DEBUG_BODY_CLASS);
-    logger.info('TaskBridge plugin unloaded');
+    logger.info('Mirror Tasks plugin unloaded');
   }
 
   get knownProjects(): readonly ProviderProject[] {

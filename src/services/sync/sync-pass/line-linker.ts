@@ -9,7 +9,7 @@ import { composeRemoteDescription } from '../task-format/task-footer';
 import { isDone } from '../task-format/task-line';
 import { LinkedParent, TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 
-const logger = new Logger('TaskBridge:Sync');
+const logger = new Logger('Mirror Tasks:Sync');
 
 /**
  * Gives a line a link to a provider task: to one that already carries its block id, to a newly

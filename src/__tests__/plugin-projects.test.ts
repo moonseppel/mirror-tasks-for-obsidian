@@ -24,7 +24,7 @@ async function pluginRemembering(projects: unknown[]): Promise<PluginContext> {
 }
 
 
-describe('TaskBridgePlugin remembered projects', () => {
+describe('MirrorTasksPlugin remembered projects', () => {
   beforeEach(() => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation();
   });
@@ -88,7 +88,7 @@ describe('TaskBridgePlugin remembered projects', () => {
   });
 });
 
-describe('TaskBridgePlugin choosing a default project', () => {
+describe('MirrorTasksPlugin choosing a default project', () => {
   const INBOX = { id: 'inbox-1', name: 'Inbox', isDefault: true };
 
   function pluginWithProjects(projects: unknown[]): PluginContext {

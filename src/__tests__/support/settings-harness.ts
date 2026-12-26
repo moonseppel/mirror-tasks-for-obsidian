@@ -1,7 +1,7 @@
 import { App, Setting, TFile } from 'obsidian';
-import { DEFAULT_SETTINGS, TaskBridgeSettingTab } from '../../settings';
+import { DEFAULT_SETTINGS, MirrorTasksSettingTab } from '../../settings';
 import { TodoistCredentials } from '../../services/todoist/todoist-credentials';
-import type TaskBridgePlugin from '../../main';
+import type MirrorTasksPlugin from '../../main';
 import { ProviderConnection } from '../../services/provider-connection';
 import { stubProvider } from './stub-provider';
 import { ProviderAccount, ProviderProject } from '../../services/task-provider';
@@ -20,8 +20,8 @@ export function tfile(path: string): TFile {
 }
 
 export interface TabContext {
-  tab: TaskBridgeSettingTab;
-  plugin: TaskBridgePlugin;
+  tab: MirrorTasksSettingTab;
+  plugin: MirrorTasksPlugin;
   saveSettings: jest.Mock;
   connectToTaskProvider: jest.Mock;
   restartSyncSchedule: jest.Mock;
@@ -72,10 +72,10 @@ export function makeTab(
     ensureProjectSelected,
     knownProjects,
     credentials,
-  } as unknown as TaskBridgePlugin;
+  } as unknown as MirrorTasksPlugin;
 
   return {
-    tab: new TaskBridgeSettingTab(app, plugin),
+    tab: new MirrorTasksSettingTab(app, plugin),
     plugin,
     saveSettings,
     connectToTaskProvider,
@@ -119,59 +119,59 @@ interface ProviderInternals {
   handleProjectSelection(project: { id: string; name: string }): Promise<void>;
 }
 
-function sourceScopeOf(tab: TaskBridgeSettingTab): SourceScopeInternals {
+function sourceScopeOf(tab: MirrorTasksSettingTab): SourceScopeInternals {
   return (tab as unknown as { sourceScope: SourceScopeInternals }).sourceScope;
 }
 
-function providerSettingsOf(tab: TaskBridgeSettingTab): ProviderInternals {
+function providerSettingsOf(tab: MirrorTasksSettingTab): ProviderInternals {
   return (tab as unknown as { providerSettings: ProviderInternals }).providerSettings;
 }
 
-export function locationDesc(tab: TaskBridgeSettingTab): string {
+export function locationDesc(tab: MirrorTasksSettingTab): string {
   return sourceScopeOf(tab).locationSetting.description;
 }
 
-export function isSourceLocationMissing(tab: TaskBridgeSettingTab): boolean {
+export function isSourceLocationMissing(tab: MirrorTasksSettingTab): boolean {
   return sourceScopeOf(tab).isSourceLocationMissing();
 }
 
-export function settingRow(tab: TaskBridgeSettingTab): TestEl {
+export function settingRow(tab: MirrorTasksSettingTab): TestEl {
   return sourceScopeOf(tab).locationSetting.settingEl;
 }
 
-export function locationInput(tab: TaskBridgeSettingTab): TestEl {
+export function locationInput(tab: MirrorTasksSettingTab): TestEl {
   return sourceScopeOf(tab).locationInputEl;
 }
 
-export function ignoreDesc(tab: TaskBridgeSettingTab): string {
+export function ignoreDesc(tab: MirrorTasksSettingTab): string {
   return sourceScopeOf(tab).ignoreSetting.description;
 }
 
-export function ignoreRow(tab: TaskBridgeSettingTab): TestEl {
+export function ignoreRow(tab: MirrorTasksSettingTab): TestEl {
   return sourceScopeOf(tab).ignoreSetting.settingEl;
 }
 
-export function saveIgnorePatterns(tab: TaskBridgeSettingTab, value: string): Promise<void> {
+export function saveIgnorePatterns(tab: MirrorTasksSettingTab, value: string): Promise<void> {
   return sourceScopeOf(tab).saveIgnorePatterns(value);
 }
 
-export function connectionDesc(tab: TaskBridgeSettingTab): string {
+export function connectionDesc(tab: MirrorTasksSettingTab): string {
   return providerSettingsOf(tab).connectionSetting.description;
 }
 
-export function connectionRow(tab: TaskBridgeSettingTab): TestEl {
+export function connectionRow(tab: MirrorTasksSettingTab): TestEl {
   return providerSettingsOf(tab).connectionSetting.settingEl;
 }
 
-export function reconnect(tab: TaskBridgeSettingTab): Promise<void> {
+export function reconnect(tab: MirrorTasksSettingTab): Promise<void> {
   return providerSettingsOf(tab).reconnect();
 }
 
-export function testConnection(tab: TaskBridgeSettingTab): Promise<void> {
+export function testConnection(tab: MirrorTasksSettingTab): Promise<void> {
   return providerSettingsOf(tab).handleTestConnection();
 }
 
-export function selectProject(tab: TaskBridgeSettingTab, project: { id: string; name: string }): Promise<void> {
+export function selectProject(tab: MirrorTasksSettingTab, project: { id: string; name: string }): Promise<void> {
   return providerSettingsOf(tab).handleProjectSelection(project);
 }
 

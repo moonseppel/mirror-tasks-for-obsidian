@@ -4,7 +4,7 @@ import { addChildNotice, removeChildNotice } from './child-notice';
 import { TodoistApiClient, TodoistTask } from './todoist-api-client';
 import { NewTodoistTask } from './todoist-payloads';
 
-const logger = new Logger('TaskBridge:Todoist');
+const logger = new Logger('Mirror Tasks:Todoist');
 
 /**
  * Nesting a child under a completed parent behaves unexpectedly in Todoist: the parent is ignored
