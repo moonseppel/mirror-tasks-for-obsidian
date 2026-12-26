@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in TaskBridge!
+Thanks for your interest in Mirror Tasks!
 
 ## Setup
 

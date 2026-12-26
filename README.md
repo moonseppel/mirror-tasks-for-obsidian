@@ -1,4 +1,4 @@
-# TaskBridge
+# Mirror Tasks
 
 An Obsidian plugin that synchronizes task checkboxes between Obsidian notes and Todoist. If you
 are using tasks in Obsidian and want also to have the full feature set of a task manager or just
@@ -37,7 +37,7 @@ latest implemented feature.
 Requires Obsidian 1.11.4 or newer.
 
 1. In Todoist, go to **Settings → Integrations → Developer** and copy your API token.
-2. In Obsidian, open **Settings → TaskBridge**.
+2. In Obsidian, open **Settings → Mirror Tasks**.
 3. Next to **API token**, add the token as a secret and select it.
 
 The token is held in Obsidian's secret storage, never in the plugin's `data.json`. That storage is
@@ -50,14 +50,14 @@ Choose which tasks to sync and a Todoist project in the settings, and every chec
 is kept in step with a task in that project.
 
 ```markdown
-- [ ] Buy milk #errands ^tb-a1b2c3
+- [ ] Buy milk #errands ^mt-a1b2c3
 	Oat milk, not regular
-- [x] Call the dentist ^tb-d4e5f6
+- [x] Call the dentist ^mt-d4e5f6
 ```
 
-The `^tb-...` suffix is an ordinary Obsidian block identifier. The plugin appends it the first time
+The `^mt-...` suffix is an ordinary Obsidian block identifier. The plugin appends it the first time
 it syncs a line, and it is what ties that line to its Todoist task, so the title can change on
-either side without the link breaking. `[[Tasks#^tb-a1b2c3]]` links to that task from anywhere in
+either side without the link breaking. `[[Tasks#^mt-a1b2c3]]` links to that task from anywhere in
 the vault, and uninstalling the plugin leaves valid Obsidian markup behind.
 
 Checking the box completes the Todoist task, and completing it in Todoist checks the box. The lines
@@ -153,9 +153,9 @@ Todoist syncs into the note as a line indented one tab under its parent — recu
 tree of tasks nests the same way on both sides.
 
 ```markdown
-- [ ] Plan the trip ^tb-a1b2c3
-	- [ ] Book flights ^tb-d4e5f6
-	- [ ] Book hotel ^tb-g7h8i9
+- [ ] Plan the trip ^mt-a1b2c3
+	- [ ] Book flights ^mt-d4e5f6
+	- [ ] Book hotel ^mt-g7h8i9
 ```
 
 Which task is a line's parent is read fresh from indentation every sync, never stored as a separate
@@ -177,7 +177,7 @@ parent's description.
 ## Debug mode
 
 One switch in the settings, off by default, for when something needs diagnosing. It does two things:
-it reveals this plugin's `^tb-` anchors in reading view, and it prints this plugin's debug logging
+it reveals this plugin's `^mt-` anchors in reading view, and it prints this plugin's debug logging
 to the developer console.
 
 The debug log records every decision a sync makes — which field was pushed or pulled and why, every
@@ -189,7 +189,7 @@ and project changes, every task and task line created or deleted, failures, and 
 sync that changed something.
 
 Reading view offers no CSS hook for a block identifier, so while debug mode is off the plugin edits
-the rendered text instead, matching on the `tb-` prefix, and on the `ots-` prefix minted before it.
+the rendered text instead, matching on the `mt-` prefix, and on the `tb-` and `ots-` prefixes minted before it.
 Only its own anchors are touched, and only the rendered copy: the note on disk keeps its anchor.
 This applies as views are drawn, so a reading view that is already open may need reopening after you
 flip the switch. Obsidian itself swallows a block identifier that terminates a block, which is what
@@ -220,7 +220,7 @@ of it.
 1. Install the BRAT community plugin from Settings → Community plugins and enable it.
 2. Open BRAT's settings, or run BRAT: Add a beta plugin for testing from the command palette.
 3. Enter `moonseppel/obsidian-task-bridge` as the repository and confirm.
-4. Enable TaskBridge under Settings → Community plugins.
+4. Enable Mirror Tasks under Settings → Community plugins.
 
 BRAT installs the latest release and checks for updates automatically, so this is the recommended
 way to install while the plugin is in public beta.
@@ -230,8 +230,8 @@ way to install while the plugin is in public beta.
 1. Clone this repository
 2. Run `npm install`
 3. Build with `npm run build`
-4. Copy `dist/main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/task-bridge/`
-5. Enable **TaskBridge** under **Settings → Community plugins**
+4. Copy `dist/main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/mirror-tasks/`
+5. Enable **Mirror Tasks** under **Settings → Community plugins**
 
 ## Development
 
@@ -260,7 +260,7 @@ The plugin uses a provider abstraction pattern to support multiple task managers
 - **Clear error handling and user feedback** — failures are typed (`not-configured`, `project-missing`, `invalid-credentials`, `rate-limited`, `unreachable`, `server-error`, `unexpected`) and surfaced in the settings tab
 - **Tasks plugin support** — reading whether the Tasks plugin is enabled and recognising its fields lives in a module of its own, `src/services/tasks-plugin/`
 - **Task source** — one module decides which tasks are in scope and which vault changes matter, derived fresh from the settings every time rather than stored
-- **Task identity** — each synced line carries an Obsidian block id such as `^tb-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
+- **Task identity** — each synced line carries an Obsidian block id such as `^mt-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
 - **Duplicate avoidance** — the same block id is also embedded in the provider task's description, so a line `data.json` has lost track of can be found and re-linked instead of duplicated, and a per-device tag keeps two devices from ever minting the same id in the first place
 - **Orphan lifecycle** — a task that loses its link, or whose line moves out of scope, is flagged, then removed, on a schedule tracked entirely in the plugin's own data; the description notice it gets is a courtesy only
 - **Deletion sync** — a linked line missing from every scanned note, or a linked task missing from the project's fetched list, is resolved past a grace period via `TaskProvider.getTask`, which tells a genuine deletion apart from the task simply having moved to a different project
@@ -337,7 +337,7 @@ already running will not see the change until it is restarted.
 
 It creates its own temporary project, does the whole task round trip inside it, and deletes that
 project when it finishes. Your existing projects and tasks are never read or modified, and nothing
-is left behind. If a run is killed part way through, a project named `task-bridge test <timestamp>`
+is left behind. If a run is killed part way through, a project named `mirror-tasks test <timestamp>`
 may survive and can be deleted by hand.
 
 ## Use of AI
