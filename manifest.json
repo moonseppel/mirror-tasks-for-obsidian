@@ -3,7 +3,7 @@
   "name": "Mirror Tasks",
   "version": "0.12.0",
   "minAppVersion": "1.11.4",
-  "description": "Sync Obsidian task checkboxes with a cloud task management platform",
+  "description": "Sync the tasks in your notes with Todoist. Changes to titles, completion, descriptions, tags and subtasks go both ways.",
   "author": "Jan Pralle",
   "authorUrl": "https://www.linkedin.com/in/jan-pralle/",
   "isDesktopOnly": false
