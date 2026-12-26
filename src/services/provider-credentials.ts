@@ -1,6 +1,8 @@
+import type { SettingRow } from '../views/setting-rows';
+
 /**
  * How a provider is authenticated is the part that varies most between them: a token, a sign-in
- * flow, a server address and a key, or nothing at all. So the provider draws those rows itself
+ * flow, a server address and a key, or nothing at all. So the provider describes those rows itself
  * rather than the settings tab assuming any particular shape.
  */
 export interface CredentialsHost {
@@ -9,7 +11,7 @@ export interface CredentialsHost {
 }
 
 export interface ProviderCredentials {
-  display(containerEl: HTMLElement, host: CredentialsHost): void;
+  settingRows(host: CredentialsHost): SettingRow[];
   /** Empty once a connection could be attempted, otherwise what the user still has to supply. */
   describeWhatIsMissing(): string;
   restore(stored: unknown): void;

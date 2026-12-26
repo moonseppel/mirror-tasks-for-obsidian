@@ -1,7 +1,8 @@
-import { App, SecretComponent, Setting } from 'obsidian';
+import { App, SecretComponent } from 'obsidian';
 import { CredentialsHost, ProviderCredentials } from '../provider-credentials';
 import { TaskProviderError } from '../task-provider-error';
 import { isRecord } from '../../utils/type-guards';
+import type { SettingRow } from '../../views/setting-rows';
 
 const DISPLAY_NAME = 'API token';
 const LINK_TEXT = 'Developer';
@@ -22,17 +23,22 @@ export class TodoistCredentials implements ProviderCredentials {
     this.save = save;
   }
 
-  display(containerEl: HTMLElement, host: CredentialsHost): void {
-    new Setting(containerEl)
-      .setName(DISPLAY_NAME)
-      .setDesc(describeSetting())
-      .addComponent((el) =>
-        new SecretComponent(this.app, el)
-          .setValue(this.secretName)
-          .onChange((value: unknown) => {
-            void this.chooseSecret(value, host);
-          }),
-      );
+  settingRows(host: CredentialsHost): SettingRow[] {
+    return [
+      {
+        name: DISPLAY_NAME,
+        desc: describeSetting(),
+        render: (setting) => {
+          setting.addComponent((el) =>
+            new SecretComponent(this.app, el)
+              .setValue(this.secretName)
+              .onChange((value: unknown) => {
+                void this.chooseSecret(value, host);
+              }),
+          );
+        },
+      },
+    ];
   }
 
   describeWhatIsMissing(): string {

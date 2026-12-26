@@ -1,7 +1,8 @@
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, requireApiVersion } from 'obsidian';
 import type MirrorTasksPlugin from './main';
 import { toSyncIntervalMinutes } from './utils/sync-interval';
 import { ProviderSettings } from './views/provider-settings';
+import { SettingRow, SettingRowGroup, drawSettingRows } from './views/setting-rows';
 import * as text from './views/settings-text';
 import { SourceScopeSettings } from './views/source-scope-settings';
 
@@ -30,6 +31,9 @@ export const DEFAULT_SETTINGS: MirrorTasksSettings = {
   lastCredentialReminderAt: 0,
 };
 
+/** From here on Obsidian draws the rows itself, and only `update()` makes it draw them again. */
+const DECLARATIVE_SETTINGS_VERSION = '1.13.0';
+
 export class MirrorTasksSettingTab extends PluginSettingTab {
   private readonly plugin: MirrorTasksPlugin;
   private readonly sourceScope: SourceScopeSettings;
@@ -39,46 +43,64 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
   constructor(app: App, plugin: MirrorTasksPlugin) {
     super(app, plugin);
     this.plugin = plugin;
-    this.sourceScope = new SourceScopeSettings(app, plugin, () => this.display());
-    this.providerSettings = new ProviderSettings(app, plugin, () => this.display());
+    this.sourceScope = new SourceScopeSettings(app, plugin, () => this.redraw());
+    this.providerSettings = new ProviderSettings(app, plugin, () => this.redraw(), () => this.refreshProjectsOnOpening());
   }
 
-  display(): void {
-    // Opening the settings is one of the three moments the project list is refreshed.
-    if (!this.isOpen) {
-      this.isOpen = true;
-      void this.refreshProjects();
-    }
+  getSettingDefinitions(): SettingRowGroup[] {
+    return [
+      this.sourceScope.rows(),
+      this.providerSettings.rows(),
+      { type: 'group', heading: text.SYNC_DISPLAY_NAME, items: [this.syncIntervalRow(), this.debugRow()] },
+    ];
+  }
 
+  /** Called only by Obsidian versions before 1.13, which do not know `getSettingDefinitions()`. */
+  display(): void {
     this.containerEl.empty();
-    this.sourceScope.display(this.containerEl);
-    this.providerSettings.display(this.containerEl);
-    this.displaySyncSettings();
-    this.displayDebugSetting();
+    drawSettingRows(this.containerEl, this.getSettingDefinitions());
   }
 
   hide(): void {
     this.isOpen = false;
   }
 
-  private async refreshProjects(): Promise<void> {
-    await this.plugin.refreshKnownProjects();
-    this.display();
+  private redraw(): void {
+    if (requireApiVersion(DECLARATIVE_SETTINGS_VERSION)) {
+      this.update();
+    } else {
+      this.display();
+    }
   }
 
-  private displaySyncSettings(): void {
-    new Setting(this.containerEl).setName(text.SYNC_DISPLAY_NAME).setHeading();
-    new Setting(this.containerEl)
-      .setName(text.SYNC_INTERVAL_DISPLAY_NAME)
-      .setDesc(text.syncIntervalDescription(this.plugin.connection.providerName))
-      .addText((input) =>
-        input
-          .setPlaceholder(String(DEFAULT_SETTINGS.syncIntervalMinutes))
-          .setValue(String(this.plugin.settings.syncIntervalMinutes))
-          .onChange((value) => {
-            void this.saveSyncInterval(value);
-          }),
-      );
+  /** Opening the settings is one of the three moments the project list is refreshed. */
+  private refreshProjectsOnOpening(): void {
+    if (!this.isOpen) {
+      this.isOpen = true;
+      void this.refreshProjects();
+    }
+  }
+
+  private async refreshProjects(): Promise<void> {
+    await this.plugin.refreshKnownProjects();
+    this.redraw();
+  }
+
+  private syncIntervalRow(): SettingRow {
+    return {
+      name: text.SYNC_INTERVAL_DISPLAY_NAME,
+      desc: text.syncIntervalDescription(this.plugin.connection.providerName),
+      render: (setting) => {
+        setting.addText((input) =>
+          input
+            .setPlaceholder(String(DEFAULT_SETTINGS.syncIntervalMinutes))
+            .setValue(String(this.plugin.settings.syncIntervalMinutes))
+            .onChange((value) => {
+              void this.saveSyncInterval(value);
+            }),
+        );
+      },
+    };
   }
 
   private async saveSyncInterval(value: string): Promise<void> {
@@ -93,17 +115,20 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
     this.plugin.restartSyncSchedule();
   }
 
-  private displayDebugSetting(): void {
-    new Setting(this.containerEl)
-      .setName(text.DEBUG_DISPLAY_NAME)
-      .setDesc(text.DEBUG_DESC)
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.debugMode)
-          .onChange((enabled) => {
-            void this.saveDebugMode(enabled);
-          }),
-      );
+  private debugRow(): SettingRow {
+    return {
+      name: text.DEBUG_DISPLAY_NAME,
+      desc: text.DEBUG_DESC,
+      render: (setting) => {
+        setting.addToggle((toggle) =>
+          toggle
+            .setValue(this.plugin.settings.debugMode)
+            .onChange((enabled) => {
+              void this.saveDebugMode(enabled);
+            }),
+        );
+      },
+    };
   }
 
   private async saveDebugMode(enabled: boolean): Promise<void> {

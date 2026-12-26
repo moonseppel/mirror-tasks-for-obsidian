@@ -1,9 +1,10 @@
-import { App, Setting } from 'obsidian';
+import type { App, Setting } from 'obsidian';
 import type MirrorTasksPlugin from '../main';
 import { ConnectionStatus } from '../services/provider-connection';
 import { ProviderProject } from '../services/task-provider';
 import { describeConnectionStatus } from '../utils/connection-status-text';
 import { ProjectSuggest } from './project-suggest';
+import { SettingRow, SettingRowGroup } from './setting-rows';
 import * as text from './settings-text';
 
 const CONNECTION_FAILED_CLASS = 'mirror-tasks-connection-failed';
@@ -13,55 +14,75 @@ export class ProviderSettings {
   private readonly app: App;
   private readonly plugin: MirrorTasksPlugin;
   private readonly redraw: () => void;
+  private readonly onShown: () => void;
   private connectionSetting?: Setting;
 
-  constructor(app: App, plugin: MirrorTasksPlugin, redraw: () => void) {
+  constructor(app: App, plugin: MirrorTasksPlugin, redraw: () => void, onShown: () => void) {
     this.app = app;
     this.plugin = plugin;
     this.redraw = redraw;
+    this.onShown = onShown;
   }
 
-  display(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName(this.plugin.connection.providerName).setHeading();
-    this.plugin.credentials.display(containerEl, { onCredentialsChanged: () => this.reconnect() });
-    this.displayConnectionSetting(containerEl);
-    this.displayProjectSetting(containerEl);
+  rows(): SettingRowGroup {
+    return {
+      type: 'group',
+      heading: this.plugin.connection.providerName,
+      items: [
+        ...this.plugin.credentials.settingRows({ onCredentialsChanged: () => this.reconnect() }),
+        this.connectionRow(),
+        this.projectRow(),
+      ],
+    };
   }
 
-  private displayConnectionSetting(containerEl: HTMLElement): void {
+  private connectionRow(): SettingRow {
+    return {
+      name: text.CONNECTION_DISPLAY_NAME,
+      desc: describeConnectionStatus(this.connectionStatus, this.plugin.connection.providerName),
+      render: (setting) => this.renderConnection(setting),
+    };
+  }
+
+  private renderConnection(setting: Setting): void {
     const unavailableReason = this.describeWhyTestingIsUnavailable();
 
-    this.connectionSetting = new Setting(containerEl)
-      .setName(text.CONNECTION_DISPLAY_NAME)
-      .setDesc(describeConnectionStatus(this.connectionStatus, this.plugin.connection.providerName))
-      .addButton((button) =>
-        button
-          .setButtonText(text.TEST_CONNECTION_LABEL)
-          .setTooltip(unavailableReason)
-          .setDisabled(unavailableReason.length > 0)
-          .onClick(() => {
-            void this.handleTestConnection();
-          }),
-      );
+    this.connectionSetting = setting.addButton((button) =>
+      button
+        .setButtonText(text.TEST_CONNECTION_LABEL)
+        .setTooltip(unavailableReason)
+        .setDisabled(unavailableReason.length > 0)
+        .onClick(() => {
+          void this.handleTestConnection();
+        }),
+    );
 
     this.connectionSetting.settingEl.toggleClass(CONNECTION_FAILED_CLASS, this.connectionStatus.state === 'failed');
   }
 
-  private displayProjectSetting(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(text.PROJECT_DISPLAY_NAME)
-      .setDesc(text.projectDescription(this.defaultProjectName))
-      .addSearch((search) => {
-        new ProjectSuggest(this.app, search.inputEl, {
-          readProjects: () => this.plugin.knownProjects,
-          onSelect: (project) => {
-            void this.handleProjectSelection(project);
-          },
-        });
-        // No `onChange`: picking a suggestion is the only way to change this, so it can
-        // never be left empty and a sync can never stall for want of a project.
-        search.setPlaceholder(this.defaultProjectName).setValue(this.plugin.settings.projectName);
+  private projectRow(): SettingRow {
+    return {
+      name: text.PROJECT_DISPLAY_NAME,
+      desc: text.projectDescription(this.defaultProjectName),
+      render: (setting) => {
+        this.renderProject(setting);
+        this.onShown();
+      },
+    };
+  }
+
+  private renderProject(setting: Setting): void {
+    setting.addSearch((search) => {
+      new ProjectSuggest(this.app, search.inputEl, {
+        readProjects: () => this.plugin.knownProjects,
+        onSelect: (project) => {
+          void this.handleProjectSelection(project);
+        },
       });
+      // No `onChange`: picking a suggestion is the only way to change this, so it can
+      // never be left empty and a sync can never stall for want of a project.
+      search.setPlaceholder(this.defaultProjectName).setValue(this.plugin.settings.projectName);
+    });
   }
 
   private async handleProjectSelection(project: ProviderProject): Promise<void> {

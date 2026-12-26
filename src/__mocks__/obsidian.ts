@@ -243,6 +243,11 @@ export class Plugin {
   register(_callback: () => unknown): void {}
 }
 
+/** Older than any version asked for, unless a test says otherwise. */
+export function requireApiVersion(_version: string): boolean {
+  return false;
+}
+
 export class PluginSettingTab {
   app: App;
   containerEl: HTMLElement;
@@ -253,6 +258,8 @@ export class PluginSettingTab {
   }
 
   display(): void {}
+
+  update(): void {}
 
   hide(): void {}
 }

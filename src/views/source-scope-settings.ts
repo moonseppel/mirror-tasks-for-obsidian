@@ -2,6 +2,7 @@ import { App, SearchComponent, Setting, TFile, TFolder, normalizePath } from 'ob
 import type MirrorTasksPlugin from '../main';
 import { matchesIgnorePattern } from '../utils/ignore-pattern';
 import * as text from './settings-text';
+import { SettingRow, SettingRowGroup } from './setting-rows';
 import { SourceLocationSuggest } from './source-location-suggest';
 import { TagSuggest } from './tag-suggest';
 
@@ -24,22 +25,25 @@ export class SourceScopeSettings {
     this.redraw = redraw;
   }
 
-  display(containerEl: HTMLElement): void {
-    this.displayWholeVaultSetting(containerEl);
-    this.displaySourceLocationSetting(containerEl);
-    this.displaySourceTagSetting(containerEl);
-    this.displayIgnorePatternsSetting(containerEl);
+  rows(): SettingRowGroup {
+    return {
+      type: 'group',
+      items: [this.wholeVaultRow(), this.sourceLocationRow(), this.sourceTagRow(), this.ignorePatternsRow()],
+    };
   }
 
-  private displayWholeVaultSetting(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(text.WHOLE_VAULT_DISPLAY_NAME)
-      .setDesc(text.WHOLE_VAULT_DESC)
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.syncWholeVault).onChange((enabled) => {
-          void this.saveWholeVault(enabled);
-        }),
-      );
+  private wholeVaultRow(): SettingRow {
+    return {
+      name: text.WHOLE_VAULT_DISPLAY_NAME,
+      desc: text.WHOLE_VAULT_DESC,
+      render: (setting) => {
+        setting.addToggle((toggle) =>
+          toggle.setValue(this.plugin.settings.syncWholeVault).onChange((enabled) => {
+            void this.saveWholeVault(enabled);
+          }),
+        );
+      },
+    };
   }
 
   private async saveWholeVault(enabled: boolean): Promise<void> {
@@ -48,15 +52,19 @@ export class SourceScopeSettings {
     this.redraw();
   }
 
-  private displaySourceLocationSetting(containerEl: HTMLElement): void {
+  private sourceLocationRow(): SettingRow {
     const disabled = this.plugin.settings.syncWholeVault;
 
-    this.locationSetting = new Setting(containerEl)
-      .setName(text.SOURCE_LOCATION_DISPLAY_NAME)
-      .setDesc(disabled ? text.SOURCE_LOCATION_DISABLED_DESC : text.SOURCE_LOCATION_DESC)
-      .addSearch((search) => this.configureLocationSearch(search));
-
-    this.displayWarningOnMissingLocation();
+    return {
+      name: text.SOURCE_LOCATION_DISPLAY_NAME,
+      desc: disabled ? text.SOURCE_LOCATION_DISABLED_DESC : text.SOURCE_LOCATION_DESC,
+      render: (setting) => {
+        // From Obsidian 1.13 on a redraw reuses the row, so an earlier warning has to be taken off it.
+        setting.settingEl.toggleClass(MISSING_ROW_CLASS, false);
+        this.locationSetting = setting.addSearch((search) => this.configureLocationSearch(search));
+        this.displayWarningOnMissingLocation();
+      },
+    };
   }
 
   private configureLocationSearch(search: SearchComponent): void {
@@ -116,20 +124,25 @@ export class SourceScopeSettings {
     return !(file instanceof TFile) && !(file instanceof TFolder);
   }
 
-  private displaySourceTagSetting(containerEl: HTMLElement): void {
-    new Setting(containerEl)
-      .setName(text.SOURCE_TAG_DISPLAY_NAME)
-      .setDesc(text.SOURCE_TAG_DESC)
-      .addSearch((search) => {
-        new TagSuggest(this.app, search.inputEl, (tag) => {
-          void this.handleSourceTagSelection(tag);
-        });
-        search
-          .setPlaceholder(text.SOURCE_TAG_PLACEHOLDER)
-          .setValue(this.plugin.settings.sourceTag)
-          .onChange((value) => {
-            void this.saveSourceTag(value);
-          });
+  private sourceTagRow(): SettingRow {
+    return {
+      name: text.SOURCE_TAG_DISPLAY_NAME,
+      desc: text.SOURCE_TAG_DESC,
+      render: (setting) => {
+        setting.addSearch((search) => this.configureTagSearch(search));
+      },
+    };
+  }
+
+  private configureTagSearch(search: SearchComponent): void {
+    new TagSuggest(this.app, search.inputEl, (tag) => {
+      void this.handleSourceTagSelection(tag);
+    });
+    search
+      .setPlaceholder(text.SOURCE_TAG_PLACEHOLDER)
+      .setValue(this.plugin.settings.sourceTag)
+      .onChange((value) => {
+        void this.saveSourceTag(value);
       });
   }
 
@@ -149,19 +162,22 @@ export class SourceScopeSettings {
     await this.plugin.saveSettings();
   }
 
-  private displayIgnorePatternsSetting(containerEl: HTMLElement): void {
-    this.ignoreSetting = new Setting(containerEl)
-      .setName(text.IGNORE_PATTERNS_DISPLAY_NAME)
-      .addText((input) =>
-        input
-          .setPlaceholder(text.IGNORE_PATTERNS_PLACEHOLDER)
-          .setValue(this.plugin.settings.ignoreFilePatterns)
-          .onChange((value) => {
-            void this.saveIgnorePatterns(value);
-          }),
-      );
-
-    this.displayIgnorePatternsWarning();
+  private ignorePatternsRow(): SettingRow {
+    return {
+      name: text.IGNORE_PATTERNS_DISPLAY_NAME,
+      desc: text.IGNORE_PATTERNS_DESC,
+      render: (setting) => {
+        this.ignoreSetting = setting.addText((input) =>
+          input
+            .setPlaceholder(text.IGNORE_PATTERNS_PLACEHOLDER)
+            .setValue(this.plugin.settings.ignoreFilePatterns)
+            .onChange((value) => {
+              void this.saveIgnorePatterns(value);
+            }),
+        );
+        this.displayIgnorePatternsWarning();
+      },
+    };
   }
 
   private async saveIgnorePatterns(rawPatterns: string): Promise<void> {
