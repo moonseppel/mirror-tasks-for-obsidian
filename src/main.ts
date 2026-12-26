@@ -1,4 +1,5 @@
 import { Platform, Plugin, TFile } from 'obsidian';
+import { Migration } from './migration/migration';
 import { DEFAULT_SETTINGS, MirrorTasksSettings, MirrorTasksSettingTab } from './settings';
 import { readEditorTabSize } from './services/editor-tab-size';
 import { ProjectSelection } from './services/project-selection';
@@ -38,6 +39,10 @@ export default class MirrorTasksPlugin extends Plugin {
   taskLinks = new TaskLinkStore();
   orphanedTasks = new OrphanTracker();
   readonly credentials = new TodoistCredentials(this.app, () => this.saveSettings());
+  readonly migration = new Migration({
+    app: this.app,
+    saveData: (data) => this.saveData(data),
+  });
   private readonly provider = createTodoistProvider(this.credentials);
   connection = new ProviderConnection(this.provider);
   private readonly reporter = new StatusReporter(logger, announce, {
@@ -95,7 +100,7 @@ export default class MirrorTasksPlugin extends Plugin {
 
   async onload(): Promise<void> {
     try {
-      await this.loadSettings();
+      await this.migration.takeOver(() => this.loadSettings());
       this.applyDebugMode();
       this.addSettingTab(new MirrorTasksSettingTab(this.app, this));
       this.addCommand({ id: 'sync-now', name: 'Sync now', callback: () => void this.syncTasks() });
@@ -151,6 +156,11 @@ export default class MirrorTasksPlugin extends Plugin {
   }
 
   async syncTasks(): Promise<void> {
+    if (!this.migration.allowsSyncing) {
+      logger.debug('Task sync skipped', 'the migration from TaskBridge is holding it back');
+      return;
+    }
+
     await this.syncRunner.run();
   }
 
@@ -158,7 +168,7 @@ export default class MirrorTasksPlugin extends Plugin {
     let stored: unknown;
 
     try {
-      stored = await this.loadData();
+      stored = await this.migration.importIfMissing(await this.loadData());
     } catch (error) {
       logger.warn(UNREADABLE_SETTINGS_LOG, error);
       inform(UNREADABLE_SETTINGS_NOTICE);

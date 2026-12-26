@@ -1,14 +1,15 @@
 import { getDeviceTag } from '../../../../services/sync/task-format/device-tag';
 
-/** A minimal in-memory stand-in for the one storage method this module actually uses. */
-function fakeStorage(initial: string | null = null): Storage {
-  let value = initial;
+const STORAGE_KEY = 'mirror-tasks-device-tag';
+const LEGACY_STORAGE_KEY = 'task-bridge-device-tag';
+
+/** A minimal in-memory stand-in for the storage methods this module actually uses. */
+function fakeStorage(initial: Record<string, string> = {}): Storage {
+  const values = new Map(Object.entries(initial));
 
   return {
-    getItem: () => value,
-    setItem: (_key: string, next: string) => {
-      value = next;
-    },
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => void values.set(key, value),
   } as unknown as Storage;
 }
 
@@ -22,7 +23,7 @@ describe('getDeviceTag', () => {
 
     const tag = getDeviceTag(storage);
 
-    expect(storage.getItem('mirror-tasks-device-tag')).toBe(tag);
+    expect(storage.getItem(STORAGE_KEY)).toBe(tag);
   });
 
   it('reuses the stored tag rather than generating a new one on every call', () => {
@@ -38,6 +39,19 @@ describe('getDeviceTag', () => {
   });
 
   it('returns the tag already in storage untouched', () => {
-    expect(getDeviceTag(fakeStorage('already-there'))).toBe('already-there');
+    expect(getDeviceTag(fakeStorage({ [STORAGE_KEY]: 'already-there' }))).toBe('already-there');
+  });
+
+  it('keeps the tag TaskBridge generated on this device, under its own key from then on', () => {
+    const storage = fakeStorage({ [LEGACY_STORAGE_KEY]: 'dev1a' });
+
+    expect(getDeviceTag(storage)).toBe('dev1a');
+    expect(storage.getItem(STORAGE_KEY)).toBe('dev1a');
+  });
+
+  it('prefers its own tag over the one TaskBridge generated', () => {
+    const storage = fakeStorage({ [STORAGE_KEY]: 'own', [LEGACY_STORAGE_KEY]: 'dev1a' });
+
+    expect(getDeviceTag(storage)).toBe('own');
   });
 });

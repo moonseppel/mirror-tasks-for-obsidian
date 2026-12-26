@@ -54,7 +54,7 @@ export function rejectingWith(failure: TaskProviderFailure): () => Promise<Provi
 
 export function makePlugin(connect = rejectingWith('not-configured')): PluginContext {
   const vault = fakeVault();
-  const app = { vault, workspace: {} } as unknown as App;
+  const app = { vault, workspace: { onLayoutReady: (callback: () => void) => callback() } } as unknown as App;
   const manifest = {
     id: 'mirror-tasks',
     name: 'Mirror Tasks',
