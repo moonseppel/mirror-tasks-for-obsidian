@@ -38,17 +38,17 @@ describe('TaskSync across multiple files', () => {
     );
 
     expect(await sync.run(PROJECT)).toMatchObject({ created: 2 });
-    expect(fileA.content).toMatch(/^- \[ \] Buy milk \^tb-[a-z0-9]{8}$/);
-    expect(fileB.content).toMatch(/^- \[ \] Walk the dog \^tb-[a-z0-9]{8}$/);
+    expect(fileA.content).toMatch(/^- \[ \] Buy milk \^mt-[a-z0-9]{8}$/);
+    expect(fileB.content).toMatch(/^- \[ \] Walk the dog \^mt-[a-z0-9]{8}$/);
     expect(created.map((task) => task.title).sort()).toEqual(['Buy milk', 'Walk the dog']);
   });
 
   it('pulls a remote title change into whichever file the task is actually anchored in', async () => {
-    const fileA = new FakeNote('- [ ] Other task ^tb-b1');
-    const fileB = new FakeNote('- [ ] Buy milk ^tb-a1');
+    const fileA = new FakeNote('- [ ] Other task ^mt-b1');
+    const fileB = new FakeNote('- [ ] Buy milk ^mt-a1');
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
-      { blockId: 'tb-b1', providerTaskId: 'other-task-id', lastSyncedTitle: 'Other task' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-b1', providerTaskId: 'other-task-id', lastSyncedTitle: 'Other task' },
     ]);
     const sync = makeMultiFileSync(
       new Map([
@@ -65,8 +65,8 @@ describe('TaskSync across multiple files', () => {
     );
 
     expect(await sync.run(PROJECT)).toMatchObject({ pulled: 1 });
-    expect(fileB.content).toBe('- [ ] Buy oat milk ^tb-a1');
-    expect(fileA.content).toBe('- [ ] Other task ^tb-b1');
+    expect(fileB.content).toBe('- [ ] Buy oat milk ^mt-a1');
+    expect(fileA.content).toBe('- [ ] Other task ^mt-b1');
   });
 
   it('skips a task line whose tag does not match the configured filter', async () => {
@@ -89,17 +89,17 @@ describe('TaskSync across multiple files', () => {
     expect(await sync.run(PROJECT)).toMatchObject({ created: 1 });
     expect(created.map((task) => task.title)).toEqual(['Tagged task']);
     expect(note.content).toContain('Untagged task\n'.trim());
-    expect(note.content).not.toMatch(/Untagged task \^tb-/);
+    expect(note.content).not.toMatch(/Untagged task \^mt-/);
   });
 
   it('resurrects a deleted-but-conflicting line into its last anchored file, not the first in scope', async () => {
     jest.useFakeTimers();
-    const fileA = new FakeNote('- [ ] Unrelated ^tb-other');
-    const fileB = new FakeNote('- [ ] Buy milk ^tb-a1');
+    const fileA = new FakeNote('- [ ] Unrelated ^mt-other');
+    const fileB = new FakeNote('- [ ] Buy milk ^mt-a1');
     fileB.modifiedAt = 1_000;
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
-      { blockId: 'tb-other', providerTaskId: 'other-id', lastSyncedTitle: 'Unrelated' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-other', providerTaskId: 'other-id', lastSyncedTitle: 'Unrelated' },
     ]);
     const removeTask = jest.fn().mockResolvedValue(undefined);
     // Starts agreeing with the line, so establishing lastKnownFilePath below does not itself pull
@@ -122,9 +122,9 @@ describe('TaskSync across multiple files', () => {
       },
     );
 
-    // Establishes tb-a1's lastKnownFilePath as B.md.
+    // Establishes mt-a1's lastKnownFilePath as B.md.
     await sync.run(PROJECT);
-    expect(links.get('tb-a1')?.lastKnownFilePath).toBe('B.md');
+    expect(links.get('mt-a1')?.lastKnownFilePath).toBe('B.md');
 
     // The line disappears from B.md, racing a remote title change newer than B.md's mtime.
     fileB.content = '';
@@ -137,16 +137,16 @@ describe('TaskSync across multiple files', () => {
 
     expect(outcome).toMatchObject({ conflicted: 1, resurrectedLine: 1, removedTask: 0 });
     expect(removeTask).not.toHaveBeenCalledWith(TASK_ID);
-    expect(fileB.content).toBe('- [ ] Buy oat milk ^tb-a1');
-    expect(fileA.content).toBe('- [ ] Unrelated ^tb-other');
+    expect(fileB.content).toBe('- [ ] Buy oat milk ^mt-a1');
+    expect(fileA.content).toBe('- [ ] Unrelated ^mt-other');
   });
 
   it('pulls a remote-only sub-task into the file its linked parent lives in, not another file in scope', async () => {
-    const fileA = new FakeNote('- [ ] Unrelated ^tb-other');
-    const fileB = new FakeNote('- [ ] Parent ^tb-parent1');
+    const fileA = new FakeNote('- [ ] Unrelated ^mt-other');
+    const fileB = new FakeNote('- [ ] Parent ^mt-parent1');
     const links = new TaskLinkStore([
-      { blockId: 'tb-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent' },
-      { blockId: 'tb-other', providerTaskId: 'other-id', lastSyncedTitle: 'Unrelated' },
+      { blockId: 'mt-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent' },
+      { blockId: 'mt-other', providerTaskId: 'other-id', lastSyncedTitle: 'Unrelated' },
     ]);
     const sync = makeMultiFileSync(
       new Map([
@@ -156,8 +156,8 @@ describe('TaskSync across multiple files', () => {
       links,
       {
         listTasks: remoteTasks(
-          { id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1' },
-          { id: 'other-id', title: 'Unrelated', embeddedBlockId: 'tb-other' },
+          { id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1' },
+          { id: 'other-id', title: 'Unrelated', embeddedBlockId: 'mt-other' },
           { id: 'child-task', title: 'Child', parentId: 'parent-task' },
         ),
         listProjects: projectExists,
@@ -165,17 +165,17 @@ describe('TaskSync across multiple files', () => {
     );
 
     expect(await sync.run(PROJECT)).toMatchObject({ pulled: 1 });
-    expect(fileB.content).toMatch(/^- \[ \] Parent \^tb-parent1\n\t- \[ \] Child \^tb-[a-z0-9]{8}$/);
-    expect(fileA.content).toBe('- [ ] Unrelated ^tb-other');
+    expect(fileB.content).toMatch(/^- \[ \] Parent \^mt-parent1\n\t- \[ \] Child \^mt-[a-z0-9]{8}$/);
+    expect(fileA.content).toBe('- [ ] Unrelated ^mt-other');
   });
 
   it('relocates a remote reparent to a note the new parent lives in, carrying its description and nested child along', async () => {
-    const fileB = new FakeNote(['- [ ] B ^tb-b', "\tB's own description", '\t- [ ] Grandchild ^tb-g'].join('\n'));
-    const fileC = new FakeNote('- [ ] C ^tb-c');
+    const fileB = new FakeNote(['- [ ] B ^mt-b', "\tB's own description", '\t- [ ] Grandchild ^mt-g'].join('\n'));
+    const fileC = new FakeNote('- [ ] C ^mt-c');
     const links = new TaskLinkStore([
-      { blockId: 'tb-b', providerTaskId: 'task-b', lastSyncedTitle: 'B', lastSyncedDescription: "B's own description" },
-      { blockId: 'tb-c', providerTaskId: 'task-c', lastSyncedTitle: 'C' },
-      { blockId: 'tb-g', providerTaskId: 'task-g', lastSyncedTitle: 'Grandchild', lastSyncedParentBlockId: 'tb-b' },
+      { blockId: 'mt-b', providerTaskId: 'task-b', lastSyncedTitle: 'B', lastSyncedDescription: "B's own description" },
+      { blockId: 'mt-c', providerTaskId: 'task-c', lastSyncedTitle: 'C' },
+      { blockId: 'mt-g', providerTaskId: 'task-g', lastSyncedTitle: 'Grandchild', lastSyncedParentBlockId: 'mt-b' },
     ]);
     const sync = makeMultiFileSync(
       new Map([
@@ -188,12 +188,12 @@ describe('TaskSync across multiple files', () => {
           {
             id: 'task-b',
             title: 'B',
-            embeddedBlockId: 'tb-b',
+            embeddedBlockId: 'mt-b',
             parentId: 'task-c',
-            description: "B's own description\n\nTaskBridge ID: ^tb-b",
+            description: "B's own description\n\nMirror Tasks ID: ^mt-b",
           },
-          { id: 'task-c', title: 'C', embeddedBlockId: 'tb-c' },
-          { id: 'task-g', title: 'Grandchild', embeddedBlockId: 'tb-g', parentId: 'task-b' },
+          { id: 'task-c', title: 'C', embeddedBlockId: 'mt-c' },
+          { id: 'task-g', title: 'Grandchild', embeddedBlockId: 'mt-g', parentId: 'task-b' },
         ),
         listProjects: projectExists,
       },
@@ -202,29 +202,29 @@ describe('TaskSync across multiple files', () => {
     expect(await sync.run(PROJECT)).toMatchObject({ pulled: 1 });
     expect(fileB.content).toBe('');
     expect(fileC.content).toBe(
-      ['- [ ] C ^tb-c', '\t- [ ] B ^tb-b', "\t\tB's own description", '\t\t- [ ] Grandchild ^tb-g'].join('\n'),
+      ['- [ ] C ^mt-c', '\t- [ ] B ^mt-b', "\t\tB's own description", '\t\t- [ ] Grandchild ^mt-g'].join('\n'),
     );
-    expect(links.get('tb-b')).toMatchObject({ lastSyncedParentBlockId: 'tb-c', lastKnownFilePath: 'C.md' });
+    expect(links.get('mt-b')).toMatchObject({ lastSyncedParentBlockId: 'mt-c', lastKnownFilePath: 'C.md' });
   });
 
   it('leaves a remote reparent alone when the new parent has no line anywhere in scope yet', async () => {
-    const fileB = new FakeNote('- [ ] B ^tb-b');
-    const links = new TaskLinkStore([{ blockId: 'tb-b', providerTaskId: 'task-b', lastSyncedTitle: 'B' }]);
+    const fileB = new FakeNote('- [ ] B ^mt-b');
+    const links = new TaskLinkStore([{ blockId: 'mt-b', providerTaskId: 'task-b', lastSyncedTitle: 'B' }]);
     const sync = makeMultiFileSync(
       new Map([['B.md', fileB]]),
       links,
       {
         listTasks: remoteTasks(
-          { id: 'task-b', title: 'B', embeddedBlockId: 'tb-b', parentId: 'ghost-task' },
+          { id: 'task-b', title: 'B', embeddedBlockId: 'mt-b', parentId: 'ghost-task' },
           // Tracked in the fetched project, so its block id resolves, but no note anchors it.
-          { id: 'ghost-task', title: 'Ghost', embeddedBlockId: 'tb-ghost' },
+          { id: 'ghost-task', title: 'Ghost', embeddedBlockId: 'mt-ghost' },
         ),
         listProjects: projectExists,
       },
     );
 
     expect(await sync.run(PROJECT)).toMatchObject({ pulled: 0, conflicted: 0 });
-    expect(fileB.content).toBe('- [ ] B ^tb-b');
-    expect(links.get('tb-b')?.lastSyncedParentBlockId).toBeUndefined();
+    expect(fileB.content).toBe('- [ ] B ^mt-b');
+    expect(links.get('mt-b')?.lastSyncedParentBlockId).toBeUndefined();
   });
 });

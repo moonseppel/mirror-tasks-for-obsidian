@@ -112,7 +112,7 @@ describe('TodoistProvider task and project mapping', () => {
           {
             id: 't1',
             content: 'Buy milk',
-            embeddedBlockId: 'tb-a1b2c3d4',
+            embeddedBlockId: 'mt-a1b2c3d4',
             isCompleted: false,
             projectId: 'p1',
             description: '',
@@ -121,7 +121,7 @@ describe('TodoistProvider task and project mapping', () => {
         ]),
     });
 
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ embeddedBlockId: 'tb-a1b2c3d4' }]);
+    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ embeddedBlockId: 'mt-a1b2c3d4' }]);
   });
 
   it('carries completion state and the current project through to the provider-neutral shape', async () => {
@@ -146,7 +146,7 @@ describe('TodoistProvider task and project mapping', () => {
 
   it('strips a child-waiting notice out of the description in the provider-neutral shape', async () => {
     const notice =
-      'TaskBridge tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
+      'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
       'completed. Reopening will allow the child to be synced in the next run. Child task title: Buy milk';
     const provider = providerOver({
       listTasks: () =>
@@ -192,9 +192,9 @@ describe('TodoistProvider task and project mapping', () => {
       },
     });
 
-    await provider.createTask({ title: 'Buy milk', projectId: 'p1', description: '^tb-a1b2c3d4', isCompleted: false });
+    await provider.createTask({ title: 'Buy milk', projectId: 'p1', description: '^mt-a1b2c3d4', isCompleted: false });
 
-    expect(created).toEqual(['^tb-a1b2c3d4']);
+    expect(created).toEqual(['^mt-a1b2c3d4']);
   });
 
   it('sends labels on to the API client when creating a task', async () => {
@@ -273,13 +273,13 @@ describe('TodoistProvider task and project mapping', () => {
       },
     });
 
-    await expect(provider.updateTaskDescription('t1', 'Now orphaned.\n^tb-a1')).resolves.toBeUndefined();
-    expect(updated).toEqual([['t1', 'Now orphaned.\n^tb-a1']]);
+    await expect(provider.updateTaskDescription('t1', 'Now orphaned.\n^mt-a1')).resolves.toBeUndefined();
+    expect(updated).toEqual([['t1', 'Now orphaned.\n^mt-a1']]);
   });
 
   it('keeps a child-waiting notice on a description update, carrying it past the overwrite', async () => {
     const updated: Array<[string, string]> = [];
-    const notice = 'TaskBridge tried to add a child to this task, but that is not supported by Todoist once ' +
+    const notice = 'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once ' +
       'the parent is completed. Reopening will allow the child to be synced in the next run. Child task title: Child';
     const provider = providerOver({
       getTask: () => Promise.resolve(todoistTask({ id: 't1', description: `Old notes\n${notice}` })),
@@ -536,7 +536,7 @@ describe('TodoistProvider creating a task nested under a completed parent', () =
     expect(updated).toEqual([
       [
         'parent-1',
-        'Notes\nTaskBridge tried to add a child to this task, but that is not supported by Todoist once the ' +
+        'Notes\nMirror Tasks tried to add a child to this task, but that is not supported by Todoist once the ' +
           'parent is completed. Reopening will allow the child to be synced in the next run. Child task title: ' +
           'Buy milk',
       ],
@@ -545,7 +545,7 @@ describe('TodoistProvider creating a task nested under a completed parent', () =
 
   it('removes a stale notice once the same child creates normally under a reopened parent', async () => {
     const notice =
-      'TaskBridge tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
+      'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
       'completed. Reopening will allow the child to be synced in the next run. Child task title: Buy milk';
     const updated: Array<[string, string]> = [];
     const provider = providerOver({
@@ -584,7 +584,7 @@ describe('TodoistProvider reparenting a task onto a completed parent', () => {
             id: 'parent-1',
             isCompleted: false,
             description:
-              'Notes\nTaskBridge tried to add a child to this task, but that is not supported by Todoist once ' +
+              'Notes\nMirror Tasks tried to add a child to this task, but that is not supported by Todoist once ' +
               'the parent is completed. Reopening will allow the child to be synced in the next run. Child task ' +
               'title: Buy milk',
           }),
@@ -619,7 +619,7 @@ describe('TodoistProvider reparenting a task onto a completed parent', () => {
     expect(updated).toEqual([
       [
         'parent-1',
-        'Notes\nTaskBridge tried to add a child to this task, but that is not supported by Todoist once the ' +
+        'Notes\nMirror Tasks tried to add a child to this task, but that is not supported by Todoist once the ' +
           'parent is completed. Reopening will allow the child to be synced in the next run. Child task title: ' +
           'Buy milk',
       ],

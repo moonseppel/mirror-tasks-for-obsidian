@@ -5,7 +5,7 @@ import { FakeNote, PROJECT, TASK_ID, makeSync, projectExists, remoteTasks } from
 const TASKS_ENABLED = { isTasksPluginEnabled: (): Promise<boolean> => Promise.resolve(true) };
 
 function linkedAs(lastSyncedTitle: string, lastSyncedTags: string[] = []): TaskLinkStore {
-  return new TaskLinkStore([{ blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle, lastSyncedTags }]);
+  return new TaskLinkStore([{ blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle, lastSyncedTags }]);
 }
 
 describe('TaskSync with Tasks plugin fields in a line', () => {
@@ -33,7 +33,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
   it('pushes a tag standing among the fields as a label', async () => {
     const labels: Array<readonly string[]> = [];
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk 📅 2026-09-20 #errands ^tb-a1'),
+      new FakeNote('- [ ] Buy milk 📅 2026-09-20 #errands ^mt-a1'),
       linkedAs('Buy milk'),
       {
         listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk' }),
@@ -50,7 +50,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
   });
 
   it('keeps the fields in the line when a changed title is pulled', async () => {
-    const note = new FakeNote('- [ ] Buy milk #errands 📅 2026-09-20 ^tb-a1');
+    const note = new FakeNote('- [ ] Buy milk #errands 📅 2026-09-20 ^mt-a1');
     const sync = makeSync(
       note,
       linkedAs('Buy milk', ['errands']),
@@ -60,13 +60,13 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
 
     await sync.run(PROJECT);
 
-    expect(note.content).toBe('- [ ] Buy oat milk #errands 📅 2026-09-20 ^tb-a1');
+    expect(note.content).toBe('- [ ] Buy oat milk #errands 📅 2026-09-20 ^mt-a1');
   });
 
   it('cleans the text of fields out of a title synced before, with one push', async () => {
     const titles: string[] = [];
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^tb-a1'),
+      new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1'),
       linkedAs('Buy milk 📅 2026-09-20'),
       {
         listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk 📅 2026-09-20' }),
@@ -84,7 +84,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
 
   it('stays settled once the cleaned title is in the provider', async () => {
     const links = linkedAs('Buy milk 📅 2026-09-20');
-    const note = new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^tb-a1');
+    const note = new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1');
     const remote = { id: TASK_ID, title: 'Buy milk 📅 2026-09-20' };
     const sync = makeSync(
       note,
@@ -103,7 +103,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
   });
 
   it('keeps the fields part of the title without the Tasks plugin', async () => {
-    const sync = makeSync(new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^tb-a1'), linkedAs('Buy milk 📅 2026-09-20'), {
+    const sync = makeSync(new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1'), linkedAs('Buy milk 📅 2026-09-20'), {
       listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk 📅 2026-09-20' }),
     });
 

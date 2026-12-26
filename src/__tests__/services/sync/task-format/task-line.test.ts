@@ -42,26 +42,26 @@ describe('parseTaskLine', () => {
   });
 
   it('splits a trailing block id off the title', () => {
-    expect(parseTaskLine('- [ ] Buy milk ^tb-a1b2c3')).toEqual({
+    expect(parseTaskLine('- [ ] Buy milk ^mt-a1b2c3')).toEqual({
       prefix: '- ',
       checkbox: ' ',
       body: 'Buy milk',
       fields: '',
       title: 'Buy milk',
       tags: [],
-      blockId: 'tb-a1b2c3',
+      blockId: 'mt-a1b2c3',
     });
   });
 
   it('takes the last caret as the block id and leaves earlier ones in the title', () => {
-    expect(parseTaskLine('- [ ] Read ^chapter ^tb-a1')).toEqual({
+    expect(parseTaskLine('- [ ] Read ^chapter ^mt-a1')).toEqual({
       prefix: '- ',
       checkbox: ' ',
       body: 'Read ^chapter',
       fields: '',
       title: 'Read ^chapter',
       tags: [],
-      blockId: 'tb-a1',
+      blockId: 'mt-a1',
     });
   });
 
@@ -101,19 +101,19 @@ describe('parseTaskLine', () => {
     });
 
     it('finds trailing tags before the block id', () => {
-      expect(parseTaskLine('- [ ] Renew passport #errands #urgent ^tb-a1')).toEqual({
+      expect(parseTaskLine('- [ ] Renew passport #errands #urgent ^mt-a1')).toEqual({
         prefix: '- ',
         checkbox: ' ',
         body: 'Renew passport #errands #urgent',
         fields: '',
         title: 'Renew passport',
         tags: ['errands', 'urgent'],
-        blockId: 'tb-a1',
+        blockId: 'mt-a1',
       });
     });
 
     it('reads a tag in the middle of the text, taking it out of the title with one space', () => {
-      const task = parseTaskLine('- [ ] Call the #home dentist ^tb-a1');
+      const task = parseTaskLine('- [ ] Call the #home dentist ^mt-a1');
 
       expect(task?.title).toBe('Call the dentist');
       expect(task?.tags).toEqual(['home']);
@@ -128,7 +128,7 @@ describe('parseTaskLine', () => {
     });
 
     it('reads several tags across one line, in the order they stand there', () => {
-      const task = parseTaskLine('- [ ] #home Call the #urgent dentist #errands ^tb-a1');
+      const task = parseTaskLine('- [ ] #home Call the #urgent dentist #errands ^mt-a1');
 
       expect(task?.title).toBe('Call the dentist');
       expect(task?.tags).toEqual(['home', 'urgent', 'errands']);
@@ -139,7 +139,7 @@ describe('parseTaskLine', () => {
     });
 
     it('reads a tag standing directly before the block id anchor', () => {
-      const task = parseTaskLine('- [ ] Call the dentist #home ^tb-a1');
+      const task = parseTaskLine('- [ ] Call the dentist #home ^mt-a1');
 
       expect(task?.title).toBe('Call the dentist');
       expect(task?.tags).toEqual(['home']);
@@ -194,15 +194,15 @@ describe('a task line ending in Tasks plugin fields', () => {
   }
 
   it('keeps emoji fields out of the title', () => {
-    expect(parseWithFields('- [ ] Buy milk 📅 2026-09-20 ✅ 2026-09-21 ^tb-a1').title).toBe('Buy milk');
+    expect(parseWithFields('- [ ] Buy milk 📅 2026-09-20 ✅ 2026-09-21 ^mt-a1').title).toBe('Buy milk');
   });
 
   it.each(['[due:: 2026-09-20]', '(due:: 2026-09-20)'])('keeps the Dataview field %s out of the title', (field) => {
-    expect(parseWithFields(`- [ ] Buy milk  ${field} ^tb-a1`).title).toBe('Buy milk');
+    expect(parseWithFields(`- [ ] Buy milk  ${field} ^mt-a1`).title).toBe('Buy milk');
   });
 
   it('holds the fields verbatim apart from the text before them', () => {
-    const task = parseWithFields('- [ ] Buy milk  [due:: 2026-09-20] ^tb-a1');
+    const task = parseWithFields('- [ ] Buy milk  [due:: 2026-09-20] ^mt-a1');
 
     expect([task.body, task.fields]).toEqual(['Buy milk  ', '[due:: 2026-09-20]']);
   });
@@ -216,11 +216,11 @@ describe('a task line ending in Tasks plugin fields', () => {
   });
 
   it('reads the tags on both sides of the fields as tags', () => {
-    expect(parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1').tags).toEqual(['a', 'b']);
+    expect(parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1').tags).toEqual(['a', 'b']);
   });
 
   it('keeps tags among the fields out of the title', () => {
-    expect(parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1').title).toBe('Buy');
+    expect(parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1').title).toBe('Buy');
   });
 
   it('reads the fields as part of the title without a finder for them', () => {
@@ -228,8 +228,8 @@ describe('a task line ending in Tasks plugin fields', () => {
   });
 
   it.each([
-    '- [ ] Buy milk 📅 2026-09-20 ✅ 2026-09-21 ^tb-a1',
-    '- [ ] Buy milk  [due:: 2026-09-20]  [priority:: high] ^tb-a1',
+    '- [ ] Buy milk 📅 2026-09-20 ✅ 2026-09-21 ^mt-a1',
+    '- [ ] Buy milk  [due:: 2026-09-20]  [priority:: high] ^mt-a1',
     '- [ ] Buy #a 📅 2026-09-20 #b',
     '- [x] Buy milk   🔁 every week   ✅ 2026-09-21',
   ])('round trips %s unchanged', (line) => {
@@ -238,35 +238,35 @@ describe('a task line ending in Tasks plugin fields', () => {
 
   describe('taking a pulled title', () => {
     it('writes the new title, then the tags, then the fields unchanged', () => {
-      const task = parseWithFields('- [ ] Call the #home dentist 📅 2026-09-20 ^tb-a1');
+      const task = parseWithFields('- [ ] Call the #home dentist 📅 2026-09-20 ^mt-a1');
 
       expect(formatTaskLine(withTitle(task, 'Book a check-up'))).toBe(
-        '- [ ] Book a check-up #home 📅 2026-09-20 ^tb-a1',
+        '- [ ] Book a check-up #home 📅 2026-09-20 ^mt-a1',
       );
     });
 
     it('keeps each tag once, whether it stood before the fields or among them', () => {
-      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1');
+      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1');
 
-      expect(formatTaskLine(withTitle(task, 'Sell'))).toBe('- [ ] Sell #a 📅 2026-09-20 #b ^tb-a1');
+      expect(formatTaskLine(withTitle(task, 'Sell'))).toBe('- [ ] Sell #a 📅 2026-09-20 #b ^mt-a1');
     });
   });
 
   describe('taking pulled tags', () => {
     it('removes a tag standing among the fields, leaving the fields and the other tags', () => {
-      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1');
+      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1');
 
-      expect(formatTaskLine(withTags(task, ['a']))).toBe('- [ ] Buy #a 📅 2026-09-20 ^tb-a1');
+      expect(formatTaskLine(withTags(task, ['a']))).toBe('- [ ] Buy #a 📅 2026-09-20 ^mt-a1');
     });
 
     it('adds a new tag before the fields', () => {
-      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1');
+      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1');
 
-      expect(formatTaskLine(withTags(task, ['a', 'b', 'c']))).toBe('- [ ] Buy #a #c 📅 2026-09-20 #b ^tb-a1');
+      expect(formatTaskLine(withTags(task, ['a', 'b', 'c']))).toBe('- [ ] Buy #a #c 📅 2026-09-20 #b ^mt-a1');
     });
 
     it('keeps reading the fields as fields afterwards', () => {
-      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^tb-a1');
+      const task = parseWithFields('- [ ] Buy #a 📅 2026-09-20 #b ^mt-a1');
 
       expect(withTags(task, ['c']).fields).toBe('📅 2026-09-20');
     });
@@ -286,8 +286,8 @@ describe('isDone', () => {
 describe('formatTaskLine', () => {
   it('appends the block id when there is one', () => {
     expect(
-      formatTaskLine(taskLineFrom({ prefix: '- ', checkbox: ' ', body: 'Buy milk', blockId: 'tb-a1' })),
-    ).toBe('- [ ] Buy milk ^tb-a1');
+      formatTaskLine(taskLineFrom({ prefix: '- ', checkbox: ' ', body: 'Buy milk', blockId: 'mt-a1' })),
+    ).toBe('- [ ] Buy milk ^mt-a1');
   });
 
   it('leaves the line bare when there is no block id', () => {
@@ -303,21 +303,21 @@ describe('formatTaskLine', () => {
           prefix: '- ',
           checkbox: ' ',
           body: 'Renew passport #errands #urgent',
-          blockId: 'tb-a1',
+          blockId: 'mt-a1',
         }),
       ),
-    ).toBe('- [ ] Renew passport #errands #urgent ^tb-a1');
+    ).toBe('- [ ] Renew passport #errands #urgent ^mt-a1');
   });
 
   it.each([
-    '- [ ] Buy milk ^tb-a1',
-    '    - [x] Nested and done ^tb-b2',
+    '- [ ] Buy milk ^mt-a1',
+    '    - [x] Nested and done ^mt-b2',
     '3. [ ] Numbered',
-    '- [/] Tasks-plugin-style state ^tb-c3',
-    '- [ ] Renew passport #errands #urgent ^tb-a1',
-    '- [ ] Call the #home dentist ^tb-a1',
+    '- [/] Tasks-plugin-style state ^mt-c3',
+    '- [ ] Renew passport #errands #urgent ^mt-a1',
+    '- [ ] Call the #home dentist ^mt-a1',
     '- [ ] Ask about `#hashtags` in general',
-    '- [ ] Renew passport #büro ^tb-a1',
+    '- [ ] Renew passport #büro ^mt-a1',
     '- [ ] Renew passport #tag/sub',
     '- [ ] Pay invoice #123',
   ])('round trips %s unchanged', (line) => {
@@ -344,55 +344,55 @@ describe('taskLineFrom', () => {
 
 describe('withTitle', () => {
   it('rewrites the text as the new title followed by the tags it had', () => {
-    const task = parseTaskLine('- [ ] Renew passport #errands #urgent ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Renew passport #errands #urgent ^mt-a1')!;
 
     expect(formatTaskLine(withTitle(task, 'Renew the passport'))).toBe(
-      '- [ ] Renew the passport #errands #urgent ^tb-a1',
+      '- [ ] Renew the passport #errands #urgent ^mt-a1',
     );
   });
 
   it('leaves a line without tags as the bare title', () => {
-    const task = parseTaskLine('- [ ] Renew passport ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Renew passport ^mt-a1')!;
 
-    expect(formatTaskLine(withTitle(task, 'Renew the passport'))).toBe('- [ ] Renew the passport ^tb-a1');
+    expect(formatTaskLine(withTitle(task, 'Renew the passport'))).toBe('- [ ] Renew the passport ^mt-a1');
   });
 
   it('moves a tag that stood inside the replaced text to the trailing position', () => {
-    const task = parseTaskLine('- [ ] Call the #home dentist ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Call the #home dentist ^mt-a1')!;
 
-    expect(formatTaskLine(withTitle(task, 'Book a check-up'))).toBe('- [ ] Book a check-up #home ^tb-a1');
+    expect(formatTaskLine(withTitle(task, 'Book a check-up'))).toBe('- [ ] Book a check-up #home ^mt-a1');
   });
 });
 
 describe('withTags', () => {
   it('replaces the tags on the line, keeping its title', () => {
-    const task = parseTaskLine('- [ ] Renew passport #errands ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Renew passport #errands ^mt-a1')!;
 
-    expect(formatTaskLine(withTags(task, ['urgent']))).toBe('- [ ] Renew passport #urgent ^tb-a1');
+    expect(formatTaskLine(withTags(task, ['urgent']))).toBe('- [ ] Renew passport #urgent ^mt-a1');
   });
 
   it('leaves the bare title behind when every tag is taken away', () => {
-    const task = parseTaskLine('- [ ] Renew passport #errands ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Renew passport #errands ^mt-a1')!;
 
-    expect(formatTaskLine(withTags(task, []))).toBe('- [ ] Renew passport ^tb-a1');
+    expect(formatTaskLine(withTags(task, []))).toBe('- [ ] Renew passport ^mt-a1');
   });
 
   it('takes a tag out of the middle of the text where it stands, with one adjoining space', () => {
-    const task = parseTaskLine('- [ ] Call the #home dentist ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Call the #home dentist ^mt-a1')!;
 
-    expect(formatTaskLine(withTags(task, []))).toBe('- [ ] Call the dentist ^tb-a1');
+    expect(formatTaskLine(withTags(task, []))).toBe('- [ ] Call the dentist ^mt-a1');
   });
 
   it('leaves the tags it keeps where they stand and appends only the new one', () => {
-    const task = parseTaskLine('- [ ] Call the #home dentist ^tb-a1')!;
+    const task = parseTaskLine('- [ ] Call the #home dentist ^mt-a1')!;
 
-    expect(formatTaskLine(withTags(task, ['home', 'urgent']))).toBe('- [ ] Call the #home dentist #urgent ^tb-a1');
+    expect(formatTaskLine(withTags(task, ['home', 'urgent']))).toBe('- [ ] Call the #home dentist #urgent ^mt-a1');
   });
 
   it('takes one tag out in place while appending another', () => {
-    const task = parseTaskLine('- [ ] #home Call the #urgent dentist ^tb-a1')!;
+    const task = parseTaskLine('- [ ] #home Call the #urgent dentist ^mt-a1')!;
 
-    expect(formatTaskLine(withTags(task, ['home', 'errands']))).toBe('- [ ] #home Call the dentist #errands ^tb-a1');
+    expect(formatTaskLine(withTags(task, ['home', 'errands']))).toBe('- [ ] #home Call the dentist #errands ^mt-a1');
   });
 });
 
@@ -416,9 +416,9 @@ describe('isRepresentableAsTag', () => {
 
 describe('collectBlockIds', () => {
   it('finds block ids on task lines and on ordinary lines alike', () => {
-    const ids = collectBlockIds(['- [ ] Buy milk ^tb-a1', 'A paragraph ^note-7', '- [ ] Bare']);
+    const ids = collectBlockIds(['- [ ] Buy milk ^mt-a1', 'A paragraph ^note-7', '- [ ] Bare']);
 
-    expect([...ids].sort()).toEqual(['note-7', 'tb-a1']);
+    expect([...ids].sort()).toEqual(['mt-a1', 'note-7']);
   });
 
   it('finds nothing in a note without anchors', () => {

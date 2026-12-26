@@ -27,7 +27,7 @@ describe('TaskSync orphan lifecycle', () => {
     const sync = makeSync(
       new FakeNote(''),
       new TaskLinkStore(),
-      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' }) },
+      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' }) },
       { orphans },
     );
 
@@ -39,12 +39,12 @@ describe('TaskSync orphan lifecycle', () => {
   it('never tracks a task whose link legitimately exists', async () => {
     const orphans = new OrphanTracker();
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
     ]);
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk ^tb-a1'),
+      new FakeNote('- [ ] Buy milk ^mt-a1'),
       links,
-      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-a1' }) },
+      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-a1' }) },
       { orphans },
     );
 
@@ -57,12 +57,12 @@ describe('TaskSync orphan lifecycle', () => {
     const orphans = new OrphanTracker();
     orphans.track(TASK_ID, 1_000);
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
     ]);
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk ^tb-a1'),
+      new FakeNote('- [ ] Buy milk ^mt-a1'),
       links,
-      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-a1' }) },
+      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-a1' }) },
       { orphans },
     );
 
@@ -79,7 +79,7 @@ describe('TaskSync orphan lifecycle', () => {
       new FakeNote(''),
       new TaskLinkStore(),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' }),
         updateTaskDescription,
       },
       { orphans },
@@ -101,7 +101,7 @@ describe('TaskSync orphan lifecycle', () => {
       new FakeNote(''),
       new TaskLinkStore(),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' }),
         updateTaskDescription,
       },
       { orphans },
@@ -114,7 +114,7 @@ describe('TaskSync orphan lifecycle', () => {
     expect(updateTaskDescription).toHaveBeenCalledTimes(1);
     const [calledTaskId, description] = updateTaskDescription.mock.calls[0] as [string, string];
     expect(calledTaskId).toBe(TASK_ID);
-    expect(description).toContain('^tb-orphan');
+    expect(description).toContain('^mt-orphan');
     expect(description.toLowerCase()).toContain('orphaned');
     expect(description.toLowerCase()).toContain('removed');
 
@@ -132,8 +132,8 @@ describe('TaskSync orphan lifecycle', () => {
         listTasks: remoteTasks({
           id: TASK_ID,
           title: 'Buy milk',
-          embeddedBlockId: 'tb-orphan',
-          description: bareBlockIdDescription('tb-orphan', 'Oat milk, not regular'),
+          embeddedBlockId: 'mt-orphan',
+          description: bareBlockIdDescription('mt-orphan', 'Oat milk, not regular'),
         }),
         updateTaskDescription,
       },
@@ -160,7 +160,7 @@ describe('TaskSync orphan lifecycle', () => {
       new FakeNote(''),
       new TaskLinkStore(),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' }),
         removeTask,
       },
       { orphans },
@@ -183,7 +183,7 @@ describe('TaskSync orphan lifecycle', () => {
       new FakeNote(''),
       new TaskLinkStore(),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' }),
         removeTask,
       },
       { orphans },
@@ -200,14 +200,14 @@ describe('TaskSync orphan lifecycle', () => {
     orphans.track(TASK_ID, 0);
     orphans.flag(TASK_ID, 999_999_999);
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
     ]);
     const updateTaskDescription = jest.fn().mockResolvedValue(undefined);
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk ^tb-a1'),
+      new FakeNote('- [ ] Buy milk ^mt-a1'),
       links,
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-a1' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-a1' }),
         updateTaskDescription,
       },
       { orphans },
@@ -215,7 +215,7 @@ describe('TaskSync orphan lifecycle', () => {
 
     await sync.run(PROJECT);
 
-    expect(updateTaskDescription).toHaveBeenCalledWith(TASK_ID, 'TaskBridge ID: ^tb-a1');
+    expect(updateTaskDescription).toHaveBeenCalledWith(TASK_ID, 'Mirror Tasks ID: ^mt-a1');
     expect(orphans.get(TASK_ID)).toBeUndefined();
   });
 
@@ -224,18 +224,18 @@ describe('TaskSync orphan lifecycle', () => {
     orphans.track(TASK_ID, 0);
     orphans.flag(TASK_ID, 999_999_999);
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
     ]);
     const updateTaskDescription = jest.fn().mockResolvedValue(undefined);
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk ^tb-a1'),
+      new FakeNote('- [ ] Buy milk ^mt-a1'),
       links,
       {
         listTasks: remoteTasks({
           id: TASK_ID,
           title: 'Buy milk',
-          embeddedBlockId: 'tb-a1',
-          description: orphanNoticeDescription('tb-a1', 999_999_999, 'Oat milk, not regular'),
+          embeddedBlockId: 'mt-a1',
+          description: orphanNoticeDescription('mt-a1', 999_999_999, 'Oat milk, not regular'),
         }),
         updateTaskDescription,
       },
@@ -246,7 +246,7 @@ describe('TaskSync orphan lifecycle', () => {
 
     expect(updateTaskDescription).toHaveBeenCalledWith(
       TASK_ID,
-      bareBlockIdDescription('tb-a1', 'Oat milk, not regular'),
+      bareBlockIdDescription('mt-a1', 'Oat milk, not regular'),
     );
     expect(orphans.get(TASK_ID)).toBeUndefined();
   });

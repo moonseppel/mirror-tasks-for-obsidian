@@ -8,7 +8,7 @@ const TASKS_ENABLED = { isTasksPluginEnabled: (): Promise<boolean> => Promise.re
 function completedOnBothSides(): TaskLinkStore {
   return new TaskLinkStore([
     {
-      blockId: 'tb-a1',
+      blockId: 'mt-a1',
       providerTaskId: TASK_ID,
       lastSyncedTitle: 'Buy milk',
       lastSyncedDone: true,
@@ -76,7 +76,7 @@ describe('TaskSync ignoring completed tasks', () => {
   describe('a task completed on both sides', () => {
     it('is not looked up in Todoist', async () => {
       const calls: string[] = [];
-      const sync = makeSync(new FakeNote('- [x] Buy milk ^tb-a1'), completedOnBothSides(), completedInTodoist(calls));
+      const sync = makeSync(new FakeNote('- [x] Buy milk ^mt-a1'), completedOnBothSides(), completedInTodoist(calls));
 
       await sync.run(PROJECT);
 
@@ -84,17 +84,17 @@ describe('TaskSync ignoring completed tasks', () => {
     });
 
     it('stays completed in the note', async () => {
-      const note = new FakeNote('- [x] Buy milk ^tb-a1');
+      const note = new FakeNote('- [x] Buy milk ^mt-a1');
       const sync = makeSync(note, completedOnBothSides(), completedInTodoist([]));
 
       await sync.run(PROJECT);
 
-      expect(note.content).toBe('- [x] Buy milk ^tb-a1');
+      expect(note.content).toBe('- [x] Buy milk ^mt-a1');
     });
 
     it('keeps its edits back while the line stays checked', async () => {
       const calls: string[] = [];
-      const note = new FakeNote('- [x] Buy oat milk ^tb-a1\n\tThe barista kind');
+      const note = new FakeNote('- [x] Buy oat milk ^mt-a1\n\tThe barista kind');
       const sync = makeSync(note, completedOnBothSides(), completedInTodoist(calls));
 
       await sync.run(PROJECT);
@@ -104,7 +104,7 @@ describe('TaskSync ignoring completed tasks', () => {
 
     it('pushes the uncheck together with the edits kept back', async () => {
       const calls: string[] = [];
-      const note = new FakeNote('- [ ] Buy oat milk ^tb-a1\n\tThe barista kind');
+      const note = new FakeNote('- [ ] Buy oat milk ^mt-a1\n\tThe barista kind');
       const sync = makeSync(note, completedOnBothSides(), completedInTodoist(calls));
 
       await sync.run(PROJECT);
@@ -116,7 +116,7 @@ describe('TaskSync ignoring completed tasks', () => {
   describe('a task deleted in Todoist', () => {
     it('is recreated with the edits kept back when its line is unchecked', async () => {
       const created: NewTask[] = [];
-      const note = new FakeNote('- [ ] Buy milk ^tb-a1\n\tThe barista kind');
+      const note = new FakeNote('- [ ] Buy milk ^mt-a1\n\tThe barista kind');
       const sync = makeSync(note, completedOnBothSides(), {
         ...deletedInTodoist(),
         createTask: (task) => {
@@ -134,7 +134,7 @@ describe('TaskSync ignoring completed tasks', () => {
 
     it('keeps the block id of the line it recreates', async () => {
       const links = completedOnBothSides();
-      const note = new FakeNote('- [ ] Buy milk ^tb-a1');
+      const note = new FakeNote('- [ ] Buy milk ^mt-a1');
       const sync = makeSync(note, links, {
         ...deletedInTodoist(),
         createTask: (task) => Promise.resolve({ id: 'task-2', title: task.title }),
@@ -142,15 +142,15 @@ describe('TaskSync ignoring completed tasks', () => {
 
       await sync.run(PROJECT);
 
-      expect([note.content, links.get('tb-a1')?.providerTaskId]).toEqual(['- [ ] Buy milk ^tb-a1', 'task-2']);
+      expect([note.content, links.get('mt-a1')?.providerTaskId]).toEqual(['- [ ] Buy milk ^mt-a1', 'task-2']);
     });
 
     it('is recreated completed when its line was checked since the last sync', async () => {
       const created: NewTask[] = [];
       const links = new TaskLinkStore([
-        { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
+        { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
       ]);
-      const sync = makeSync(new FakeNote('- [x] Buy milk ^tb-a1'), links, {
+      const sync = makeSync(new FakeNote('- [x] Buy milk ^mt-a1'), links, {
         ...deletedInTodoist(),
         createTask: (task) => {
           created.push(task);

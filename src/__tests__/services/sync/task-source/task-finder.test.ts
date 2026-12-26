@@ -121,7 +121,7 @@ describe('TaskFinder.isTagInScope', () => {
 
   it('accepts a task whose tag stands inside its text rather than trailing it', () => {
     const finder = finderWith({ files: [] }, { sourceTag: 'work' });
-    expect(finder.isTagInScope(parseTaskLine('- [ ] Call the #work dentist ^tb-a1')!)).toBe(true);
+    expect(finder.isTagInScope(parseTaskLine('- [ ] Call the #work dentist ^mt-a1')!)).toBe(true);
   });
 
   it('still rejects a # the text only reads as ordinary characters', () => {
@@ -148,44 +148,44 @@ describe('TaskFinder.describeScope', () => {
 
 describe('TaskFinder.existsOutsideIgnoredFiles', () => {
   it('finds a block id anchored in a non-ignored file', async () => {
-    const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': '- [ ] Buy milk ^tb-abc123' } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(true);
+    const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': '- [ ] Buy milk ^mt-abc123' } });
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(true);
   });
 
   it('does not find a block id anchored nowhere', async () => {
     const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': '- [ ] Buy milk' } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(false);
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(false);
   });
 
   it('ignores a match inside a file matching the ignore pattern', async () => {
     const finder = finderWith(
-      { files: ['Tasks.sync-conflict.md'], contentByFile: { 'Tasks.sync-conflict.md': '- [ ] Buy milk ^tb-abc123' } },
+      { files: ['Tasks.sync-conflict.md'], contentByFile: { 'Tasks.sync-conflict.md': '- [ ] Buy milk ^mt-abc123' } },
       { ignoreFilePatterns: '*.sync-conflict.md' },
     );
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(false);
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(false);
   });
 
   it('matches case-insensitively', async () => {
-    const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': '- [ ] Buy milk ^TB-ABC123' } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(true);
+    const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': '- [ ] Buy milk ^MT-ABC123' } });
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(true);
   });
 
   it('finds a task line whose paragraph plain indented text continues, which Obsidian indexes no block id for', async () => {
-    const content = '- [x] Buy milk  ^tb-abc123\n\tanother description without bullet point';
+    const content = '- [x] Buy milk  ^mt-abc123\n\tanother description without bullet point';
     const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': content } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(true);
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(true);
   });
 
   it('finds a task line followed by a child indented too deep to start a nested list', async () => {
-    const content = '- [ ] another nesting test ^tb-abc123\n\t\t- [ ] direct grandchild';
+    const content = '- [ ] another nesting test ^mt-abc123\n\t\t- [ ] direct grandchild';
     const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': content } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(true);
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(true);
   });
 
   it('still finds a block id carried by description text, so its task takes the out-of-scope path', async () => {
-    const content = '- [ ] Parent ^tb-p1\n\tDemoted text ^tb-abc123';
+    const content = '- [ ] Parent ^mt-p1\n\tDemoted text ^mt-abc123';
     const finder = finderWith({ files: ['Other.md'], contentByFile: { 'Other.md': content } });
-    expect(await finder.existsOutsideIgnoredFiles('tb-abc123')).toBe(true);
+    expect(await finder.existsOutsideIgnoredFiles('mt-abc123')).toBe(true);
   });
 });
 
@@ -195,18 +195,18 @@ describe('TaskFinder.locateBlockId', () => {
       {
         files: ['Tasks/A.md', 'Tasks/B.md'],
         folders: ['Tasks'],
-        contentByFile: { 'Tasks/A.md': '- [ ] Other ^tb-x1', 'Tasks/B.md': '- [ ] Parent ^tb-abc123\n\tplain text' },
+        contentByFile: { 'Tasks/A.md': '- [ ] Other ^mt-x1', 'Tasks/B.md': '- [ ] Parent ^mt-abc123\n\tplain text' },
       },
       { relativeTaskSourcePath: 'Tasks' },
     );
-    expect((await finder.locateBlockId('tb-abc123'))?.path).toBe('Tasks/B.md');
+    expect((await finder.locateBlockId('mt-abc123'))?.path).toBe('Tasks/B.md');
   });
 
   it('does not look outside the configured scope', async () => {
     const finder = finderWith(
-      { files: ['Tasks/A.md', 'Other.md'], folders: ['Tasks'], contentByFile: { 'Other.md': '- [ ] Parent ^tb-abc123' } },
+      { files: ['Tasks/A.md', 'Other.md'], folders: ['Tasks'], contentByFile: { 'Other.md': '- [ ] Parent ^mt-abc123' } },
       { relativeTaskSourcePath: 'Tasks' },
     );
-    expect(await finder.locateBlockId('tb-abc123')).toBeUndefined();
+    expect(await finder.locateBlockId('mt-abc123')).toBeUndefined();
   });
 });

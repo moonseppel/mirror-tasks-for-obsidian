@@ -3,13 +3,13 @@ import { NewTask } from '../../../../services/task-provider';
 import { FakeNote, PROJECT, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
 
 // A checked line is created only when its task is recreated: one never synced is skipped (0.11.5).
-const CHECKED_CHILD_UNDER_COMPLETED_PARENT = '- [x] Parent ^tb-parent1\n\t- [x] Child ^tb-child1';
+const CHECKED_CHILD_UNDER_COMPLETED_PARENT = '- [x] Parent ^mt-parent1\n\t- [x] Child ^mt-child1';
 const DELETED_IN_TODOIST = (): Promise<undefined> => Promise.resolve(undefined);
 
 function linksWithRenamedChild(): TaskLinkStore {
   return new TaskLinkStore([
-    { blockId: 'tb-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
-    { blockId: 'tb-child1', providerTaskId: 'deleted-task', lastSyncedTitle: 'Old child', lastSyncedDone: false },
+    { blockId: 'mt-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
+    { blockId: 'mt-child1', providerTaskId: 'deleted-task', lastSyncedTitle: 'Old child', lastSyncedDone: false },
   ]);
 }
 
@@ -19,7 +19,7 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     const links = linksWithRenamedChild();
     const created: NewTask[] = [];
     const sync = makeSync(note, links, {
-      listTasks: remoteTasks({ id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: true }),
+      listTasks: remoteTasks({ id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: true }),
       listProjects: projectExists,
       getTask: DELETED_IN_TODOIST,
       createTask: (task) => {
@@ -31,13 +31,13 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     await sync.run(PROJECT);
 
     expect(created).toMatchObject([{ title: 'Child', parentId: 'parent-task', isCompleted: true }]);
-    expect(links.get('tb-child1')).toMatchObject({ lastSyncedParentBlockId: 'tb-parent1', lastSyncedDone: true });
+    expect(links.get('mt-child1')).toMatchObject({ lastSyncedParentBlockId: 'mt-parent1', lastSyncedDone: true });
   });
 
   it('creates a checked line completed in the same call, without a separate complete request', async () => {
-    const note = new FakeNote('- [x] Buy milk ^tb-a1');
+    const note = new FakeNote('- [x] Buy milk ^mt-a1');
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: 'deleted-task', lastSyncedTitle: 'Buy bread', lastSyncedDone: false },
+      { blockId: 'mt-a1', providerTaskId: 'deleted-task', lastSyncedTitle: 'Buy bread', lastSyncedDone: false },
     ]);
     const sync = makeSync(note, links, {
       listTasks: remoteTasks(),
@@ -49,7 +49,7 @@ describe('TaskSync creating a task nested under a completed parent', () => {
 
     await sync.run(PROJECT);
 
-    expect(links.get('tb-a1')?.lastSyncedDone).toBe(true);
+    expect(links.get('mt-a1')?.lastSyncedDone).toBe(true);
   });
 
   it('pushes a completion on the next pass when the creation answer came back still open', async () => {
@@ -58,7 +58,7 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     const completed: string[] = [];
     const sync = makeSync(note, links, {
       listTasks: remoteTasks(
-        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: true },
+        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: true },
         { id: 'child-task', title: 'Child', isCompleted: false },
       ),
       listProjects: projectExists,
@@ -76,7 +76,7 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     await sync.run(PROJECT);
 
     expect(completed).toEqual(['child-task']);
-    expect(links.get('tb-child1')?.lastSyncedDone).toBe(true);
+    expect(links.get('mt-child1')?.lastSyncedDone).toBe(true);
   });
 
   it('pushes the parent again on the next pass when the creation answer came back without it', async () => {
@@ -85,7 +85,7 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     const reparented: Array<[string, string | undefined]> = [];
     const sync = makeSync(note, links, {
       listTasks: remoteTasks(
-        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: true },
+        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: true },
         { id: 'child-task', title: 'Child', isCompleted: true },
       ),
       listProjects: projectExists,
@@ -98,11 +98,11 @@ describe('TaskSync creating a task nested under a completed parent', () => {
     });
 
     await sync.run(PROJECT);
-    expect(links.get('tb-child1')?.lastSyncedParentBlockId).toBeUndefined();
+    expect(links.get('mt-child1')?.lastSyncedParentBlockId).toBeUndefined();
 
     await sync.run(PROJECT);
 
     expect(reparented).toEqual([['child-task', 'parent-task']]);
-    expect(links.get('tb-child1')?.lastSyncedParentBlockId).toBe('tb-parent1');
+    expect(links.get('mt-child1')?.lastSyncedParentBlockId).toBe('mt-parent1');
   });
 });

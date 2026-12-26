@@ -2,7 +2,7 @@ import { OrphanTracker } from '../../../../services/sync/orphans/orphan-tracker'
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { FakeNote, PROJECT, TASK_ID, makeMultiFileSync, makeSync, remoteTasks } from '../../../support/sync-harness';
 
-const ORPHAN = { id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-orphan' };
+const ORPHAN = { id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan' };
 
 import { Logger } from '../../../../utils/logger';
 
@@ -20,12 +20,12 @@ describe('TaskSync run outcome', () => {
 
   it('counts the notes scanned and the tasks linked once the run is done', async () => {
     const notes = new Map([
-      ['A.md', new FakeNote('- [ ] First ^tb-a1')],
+      ['A.md', new FakeNote('- [ ] First ^mt-a1')],
       ['B.md', new FakeNote('')],
     ]);
-    const links = new TaskLinkStore([{ blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'First' }]);
+    const links = new TaskLinkStore([{ blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'First' }]);
     const sync = makeMultiFileSync(notes, links, {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'First', embeddedBlockId: 'tb-a1' }),
+      listTasks: remoteTasks({ id: TASK_ID, title: 'First', embeddedBlockId: 'mt-a1' }),
     });
 
     const outcome = await sync.run(PROJECT);
@@ -34,16 +34,16 @@ describe('TaskSync run outcome', () => {
   });
 
   it('counts an edit left unwritten because its line changed while the sync ran', async () => {
-    const note = new FakeNote('- [ ] Milk ^tb-a');
+    const note = new FakeNote('- [ ] Milk ^mt-a');
     const readBeforeTheUserTyped = note.read.bind(note);
     note.read = async (): Promise<string> => {
       const content = await readBeforeTheUserTyped();
-      note.content = '- [ ] Milk typed meanwhile ^tb-a';
+      note.content = '- [ ] Milk typed meanwhile ^mt-a';
       return content;
     };
-    const links = new TaskLinkStore([{ blockId: 'tb-a', providerTaskId: TASK_ID, lastSyncedTitle: 'Milk' }]);
+    const links = new TaskLinkStore([{ blockId: 'mt-a', providerTaskId: TASK_ID, lastSyncedTitle: 'Milk' }]);
     const sync = makeSync(note, links, {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Oat milk', embeddedBlockId: 'tb-a' }),
+      listTasks: remoteTasks({ id: TASK_ID, title: 'Oat milk', embeddedBlockId: 'mt-a' }),
     });
 
     const outcome = await sync.run(PROJECT);
@@ -90,12 +90,12 @@ describe('TaskSync run outcome', () => {
     const orphans = new OrphanTracker();
     orphans.track(TASK_ID, 0);
     orphans.flag(TASK_ID, Date.now() + 60_000);
-    const links = new TaskLinkStore([{ blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' }]);
+    const links = new TaskLinkStore([{ blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' }]);
     const sync = makeSync(
-      new FakeNote('- [ ] Buy milk ^tb-a1'),
+      new FakeNote('- [ ] Buy milk ^mt-a1'),
       links,
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'tb-a1' }),
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-a1' }),
         updateTaskDescription: jest.fn().mockResolvedValue(undefined),
       },
       { orphans },

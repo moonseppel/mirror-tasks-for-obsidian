@@ -1,4 +1,6 @@
 /* eslint-disable no-misleading-character-class */
+import { canonicalBlockId } from '../../../migration/legacy-ids';
+
 /** A list item whose marker is followed by a single-character checkbox, e.g. `- [ ] ` or `2. [x] `. */
 const TASK_LINE = /^(\s*(?:[-*+]|\d+[.)])[ \t]+)\[(.)\][ \t]+(.*)$/;
 /** Obsidian block identifiers allow letters, numbers and dashes, and are case-insensitive. */
@@ -203,7 +205,7 @@ export function parseTaskLine(
 
   const [, prefix, checkbox, remainder] = match;
   const withBlockId = TRAILING_BLOCK_ID.exec(remainder);
-  const [text, blockId] = withBlockId === null ? [remainder, undefined] : [withBlockId[1], withBlockId[2]];
+  const [text, blockId] = withBlockId === null ? [remainder, undefined] : [withBlockId[1], canonicalBlockId(withBlockId[2])];
 
   const fieldsStart = findTrailingFields(text);
 
@@ -225,7 +227,7 @@ export function collectBlockIds(lines: readonly string[]): Set<string> {
     const match = ANY_BLOCK_ID.exec(line);
 
     if (match !== null) {
-      found.add(match[1]);
+      found.add(canonicalBlockId(match[1]));
     }
   }
 

@@ -4,12 +4,12 @@ import { FakeNote, PROJECT, makeSync, projectExists, remoteTasks } from '../../.
 
 describe('TaskSync holding an open child back from a completed parent', () => {
   it('gives a held-back line no anchor and no link', async () => {
-    const note = new FakeNote('- [x] Parent ^tb-parent1\n\t- [ ] Child');
+    const note = new FakeNote('- [x] Parent ^mt-parent1\n\t- [ ] Child');
     const links = new TaskLinkStore([
-      { blockId: 'tb-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
+      { blockId: 'mt-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
     ]);
     const sync = makeSync(note, links, {
-      listTasks: remoteTasks({ id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: true }),
+      listTasks: remoteTasks({ id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: true }),
       listProjects: projectExists,
       createTask: () => Promise.resolve(undefined),
     });
@@ -17,19 +17,19 @@ describe('TaskSync holding an open child back from a completed parent', () => {
     const outcome = await sync.run(PROJECT);
 
     expect(outcome.created).toBe(0);
-    expect(note.content).toBe('- [x] Parent ^tb-parent1\n\t- [ ] Child');
+    expect(note.content).toBe('- [x] Parent ^mt-parent1\n\t- [ ] Child');
     expect(links.size).toBe(1);
   });
 
   it('creates a task nested under a held-back line as top-level instead, and only once', async () => {
-    const note = new FakeNote('- [x] Parent ^tb-parent1\n\t- [ ] Child\n\t\t- [ ] Grandchild');
+    const note = new FakeNote('- [x] Parent ^mt-parent1\n\t- [ ] Child\n\t\t- [ ] Grandchild');
     const links = new TaskLinkStore([
-      { blockId: 'tb-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
+      { blockId: 'mt-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
     ]);
     const created: NewTask[] = [];
     const sync = makeSync(note, links, {
       listTasks: remoteTasks(
-        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: true },
+        { id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: true },
         { id: 'grandchild-task', title: 'Grandchild' },
       ),
       listProjects: projectExists,
@@ -52,16 +52,16 @@ describe('TaskSync holding an open child back from a completed parent', () => {
   });
 
   it('creates a held-back line once its parent is later reopened', async () => {
-    const note = new FakeNote('- [x] Parent ^tb-parent1\n\t- [ ] Child');
+    const note = new FakeNote('- [x] Parent ^mt-parent1\n\t- [ ] Child');
     const links = new TaskLinkStore([
-      { blockId: 'tb-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
+      { blockId: 'mt-parent1', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent', lastSyncedDone: true },
     ]);
     const created: NewTask[] = [];
     let parentCompleted = true;
     const sync = makeSync(note, links, {
       listTasks: () =>
         Promise.resolve([
-          { id: 'parent-task', title: 'Parent', embeddedBlockId: 'tb-parent1', isCompleted: parentCompleted },
+          { id: 'parent-task', title: 'Parent', embeddedBlockId: 'mt-parent1', isCompleted: parentCompleted },
         ]),
       listProjects: projectExists,
       createTask: (task) => {
@@ -78,7 +78,7 @@ describe('TaskSync holding an open child back from a completed parent', () => {
     expect(created).toEqual([]);
 
     parentCompleted = false;
-    note.content = '- [ ] Parent ^tb-parent1\n\t- [ ] Child';
+    note.content = '- [ ] Parent ^mt-parent1\n\t- [ ] Child';
     await sync.run(PROJECT);
 
     expect(created).toMatchObject([{ title: 'Child', parentId: 'parent-task' }]);

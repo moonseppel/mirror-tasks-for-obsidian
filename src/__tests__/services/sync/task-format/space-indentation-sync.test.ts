@@ -1,12 +1,12 @@
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { FakeNote, PROJECT, bareBlockIdDescription, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
 
-const TASK_LINE = '- [ ] Test for complex description ^tb-space1';
+const TASK_LINE = '- [ ] Test for complex description ^mt-space1';
 
 function linkedTask(): TaskLinkStore {
   return new TaskLinkStore([
     {
-      blockId: 'tb-space1',
+      blockId: 'mt-space1',
       providerTaskId: 'task-1',
       lastSyncedTitle: 'Test for complex description',
       lastSyncedDescription: '',
@@ -17,8 +17,8 @@ function linkedTask(): TaskLinkStore {
 const remoteTask = remoteTasks({
   id: 'task-1',
   title: 'Test for complex description',
-  embeddedBlockId: 'tb-space1',
-  description: bareBlockIdDescription('tb-space1'),
+  embeddedBlockId: 'mt-space1',
+  description: bareBlockIdDescription('mt-space1'),
 });
 
 describe('TaskSync reading the editor tab size', () => {
@@ -108,7 +108,7 @@ describe('TaskSync with a description Obsidian soft-broke into space indentation
 
     expect(updateTaskDescription).toHaveBeenCalledWith(
       'task-1',
-      bareBlockIdDescription('tb-space1', PUSHED_DESCRIPTION),
+      bareBlockIdDescription('mt-space1', PUSHED_DESCRIPTION),
     );
   });
 
@@ -119,8 +119,8 @@ describe('TaskSync with a description Obsidian soft-broke into space indentation
     const settled = remoteTasks({
       id: 'task-1',
       title: 'Test for complex description',
-      embeddedBlockId: 'tb-space1',
-      description: bareBlockIdDescription('tb-space1', PUSHED_DESCRIPTION),
+      embeddedBlockId: 'mt-space1',
+      description: bareBlockIdDescription('mt-space1', PUSHED_DESCRIPTION),
     });
 
     await makeSync(note, links, { listTasks: remoteTask, listProjects: projectExists, updateTaskDescription }).run(

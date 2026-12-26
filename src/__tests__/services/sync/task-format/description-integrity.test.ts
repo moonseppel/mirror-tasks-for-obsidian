@@ -15,7 +15,7 @@ const TASK_LINE = '- [ ] another nesting testji';
 const DESCRIPTION_LINE = '\t    - [ ] direct grandchild, now take a look at that #tag';
 const NOTE = `${TASK_LINE}\n${DESCRIPTION_LINE}`;
 
-const FOOTER_MARKER = 'TaskBridge ID: ^';
+const FOOTER_MARKER = 'Mirror Tasks ID: ^';
 
 /**
  * Stands in for Todoist closely enough to reproduce the bug: it strips the whole description it is
@@ -100,12 +100,12 @@ async function syncTwice(passes = 2): Promise<{ readonly note: FakeNote; readonl
   return { note, tasks: provider.tasks };
 }
 
-const ANCHORED_LINE = '- [ ] Buy milk ^tb-v1';
+const ANCHORED_LINE = '- [ ] Buy milk ^mt-v1';
 const NOTES_NOTE = `${ANCHORED_LINE}\n\tNotes`;
 
 function linkedToNotes(): TaskLinkStore {
   return new TaskLinkStore([
-    { blockId: 'tb-v1', providerTaskId: 'task-1', lastSyncedTitle: 'Buy milk', lastSyncedDescription: 'Notes' },
+    { blockId: 'mt-v1', providerTaskId: 'task-1', lastSyncedTitle: 'Buy milk', lastSyncedDescription: 'Notes' },
   ]);
 }
 
@@ -113,8 +113,8 @@ function describedRemotely(userText: string): () => Promise<LooseProviderTask[]>
   return remoteTasks({
     id: 'task-1',
     title: 'Buy milk',
-    embeddedBlockId: 'tb-v1',
-    description: bareBlockIdDescription('tb-v1', userText),
+    embeddedBlockId: 'mt-v1',
+    description: bareBlockIdDescription('mt-v1', userText),
   });
 }
 
@@ -162,13 +162,13 @@ describe('TaskSync comparing a description against what the provider would store
   });
 });
 
-const AFTER_FOOTER_DESCRIPTION = 'Notes\n\nTaskBridge ID: ^tb-v1\nAdded in Todoist';
+const AFTER_FOOTER_DESCRIPTION = 'Notes\n\nMirror Tasks ID: ^mt-v1\nAdded in Todoist';
 
 function taskDescribedBelowItsFooter(): ProviderTask {
   return {
     id: 'task-1',
     title: 'Buy milk',
-    embeddedBlockId: 'tb-v1',
+    embeddedBlockId: 'mt-v1',
     isCompleted: false,
     projectId: PROJECT,
     description: AFTER_FOOTER_DESCRIPTION,
@@ -178,7 +178,7 @@ function taskDescribedBelowItsFooter(): ProviderTask {
 
 function linkedWithoutDescription(): TaskLinkStore {
   return new TaskLinkStore([
-    { blockId: 'tb-v1', providerTaskId: 'task-1', lastSyncedTitle: 'Buy milk', lastSyncedDescription: '' },
+    { blockId: 'mt-v1', providerTaskId: 'task-1', lastSyncedTitle: 'Buy milk', lastSyncedDescription: '' },
   ]);
 }
 
@@ -214,7 +214,7 @@ describe('TaskSync against a description carrying text below the footer', () => 
     await makeSync(note, links, provider.options).run(PROJECT);
 
     expect(provider.tasks[0].description).toBe(
-      bareBlockIdDescription('tb-v1', 'Notes\nAdded in Todoist\nAnd one more'),
+      bareBlockIdDescription('mt-v1', 'Notes\nAdded in Todoist\nAnd one more'),
     );
   });
 });

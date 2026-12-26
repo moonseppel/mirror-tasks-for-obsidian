@@ -1,3 +1,4 @@
+import { canonicalBlockId } from '../../../migration/legacy-ids';
 import { isNonEmptyString, isRecord, isStringArray } from '../../../utils/type-guards';
 import { warnAboutUnreadableEntries } from '../../../utils/unreadable-entries';
 
@@ -98,7 +99,17 @@ export function linkIds(link: TaskLink): LinkIds {
 }
 
 function toTaskLinks(stored: unknown): TaskLink[] {
-  return Array.isArray(stored) ? stored.filter(isTaskLink) : [];
+  return Array.isArray(stored) ? stored.filter(isTaskLink).map(withCanonicalBlockIds) : [];
+}
+
+function withCanonicalBlockIds(link: TaskLink): TaskLink {
+  const { lastSyncedParentBlockId: parentBlockId } = link;
+
+  return {
+    ...link,
+    blockId: canonicalBlockId(link.blockId),
+    ...(parentBlockId === undefined ? {} : { lastSyncedParentBlockId: canonicalBlockId(parentBlockId) }),
+  };
 }
 
 function isTaskLink(value: unknown): value is TaskLink {

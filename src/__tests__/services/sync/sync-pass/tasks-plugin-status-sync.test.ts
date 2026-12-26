@@ -6,9 +6,9 @@ const TASKS_ENABLED = { isTasksPluginEnabled: (): Promise<boolean> => Promise.re
 
 describe('TaskSync with the Tasks plugin enabled, without status settings', () => {
   it.each(['/', '-', 'X'])('pushes [%s] as completed', async (marker) => {
-    const note = new FakeNote(`- [${marker}] Buy milk ^tb-a1`);
+    const note = new FakeNote(`- [${marker}] Buy milk ^mt-a1`);
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
     ]);
     const calls: string[] = [];
     const provider: StubProviderOptions = {
@@ -24,9 +24,9 @@ describe('TaskSync with the Tasks plugin enabled, without status settings', () =
   });
 
   it('leaves [/] alone when the task is completed in the provider', async () => {
-    const note = new FakeNote('- [/] Buy milk ^tb-a1');
+    const note = new FakeNote('- [/] Buy milk ^mt-a1');
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: false },
     ]);
     const sync = makeSync(
       note,
@@ -37,18 +37,18 @@ describe('TaskSync with the Tasks plugin enabled, without status settings', () =
 
     await sync.run(PROJECT);
 
-    expect(note.content).toBe('- [/] Buy milk ^tb-a1');
+    expect(note.content).toBe('- [/] Buy milk ^mt-a1');
   });
 
   it('writes [ ] when the task is reopened in the provider', async () => {
-    const note = new FakeNote('- [x] Buy milk ^tb-a1');
+    const note = new FakeNote('- [x] Buy milk ^mt-a1');
     const links = new TaskLinkStore([
-      { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: true },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDone: true },
     ]);
     const sync = makeSync(note, links, { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk' }) }, TASKS_ENABLED);
 
     await sync.run(PROJECT);
 
-    expect(note.content).toBe('- [ ] Buy milk ^tb-a1');
+    expect(note.content).toBe('- [ ] Buy milk ^mt-a1');
   });
 });

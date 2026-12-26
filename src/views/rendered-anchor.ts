@@ -1,8 +1,8 @@
 /**
- * Only this plugin's own anchors are hidden; block ids the user wrote stay visible. `ots-` is the
- * prefix minted before `tb-`, still carried by every anchor written back then.
+ * Only this plugin's own anchors are hidden; block ids the user wrote stay visible. `tb-`
+ * and `ots-` are the prefixes minted before `mt-`, still carried by anchors written back then.
  */
-const TRAILING_ANCHOR = /[ \t]*\^(?:tb|ots)-[a-z0-9-]+[ \t]*$/;
+const TRAILING_ANCHOR = /[ \t]*\^(?:mt|tb|ots)-[a-z0-9-]+[ \t]*$/;
 const TEXT_NODE = 3;
 
 export function stripTrailingAnchor(text: string): string {

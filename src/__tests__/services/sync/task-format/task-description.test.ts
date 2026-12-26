@@ -77,9 +77,9 @@ describe('readDescriptionBlock', () => {
   });
 
   it('reads a checkbox line two levels deeper as description text', () => {
-    const lines = ['- [ ] another nesting test', '\t\t- [ ] direct grandchild ^tb-n7v6x7uo'];
+    const lines = ['- [ ] another nesting test', '\t\t- [ ] direct grandchild ^mt-n7v6x7uo'];
 
-    expect(readDescriptionBlock(lines, 0).text).toBe('\t- [ ] direct grandchild ^tb-n7v6x7uo');
+    expect(readDescriptionBlock(lines, 0).text).toBe('\t- [ ] direct grandchild ^mt-n7v6x7uo');
   });
 
   it('reads a line indented with a full run of spaces as one level deeper, so it starts a description', () => {

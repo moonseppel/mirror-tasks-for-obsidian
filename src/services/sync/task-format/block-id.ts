@@ -1,7 +1,7 @@
 import { RandomSource, randomToken } from '../../../utils/random-token';
 
 /** Shared with the footer, which is found by this prefix rather than by a bare caret and id. */
-export const BLOCK_ID_PREFIX = 'tb-';
+export const BLOCK_ID_PREFIX = 'mt-';
 const LENGTH = 8;
 const MAX_ATTEMPTS = 100;
 

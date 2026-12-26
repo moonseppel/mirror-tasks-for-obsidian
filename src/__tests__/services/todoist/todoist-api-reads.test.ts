@@ -116,11 +116,11 @@ describe('TodoistApiClient reads', () => {
 
     it('finds the block id the footer names', async () => {
       const context = clientReplying(() =>
-        Promise.resolve(page([{ id: 't1', content: 'One', description: 'TaskBridge ID: ^tb-a1b2c3d4' }])),
+        Promise.resolve(page([{ id: 't1', content: 'One', description: 'Mirror Tasks ID: ^mt-a1b2c3d4' }])),
       );
 
       const [task] = await context.client.listTasks('p1');
-      expect(task.embeddedBlockId).toBe('tb-a1b2c3d4');
+      expect(task.embeddedBlockId).toBe('mt-a1b2c3d4');
     });
 
     it('finds the footer buried mid-description after a user edit', async () => {
@@ -130,14 +130,14 @@ describe('TodoistApiClient reads', () => {
             {
               id: 't1',
               content: 'One',
-              description: 'Some notes\n\nTaskBridge ID: ^tb-a1b2c3d4\nMore notes added afterward',
+              description: 'Some notes\n\nMirror Tasks ID: ^mt-a1b2c3d4\nMore notes added afterward',
             },
           ]),
         ),
       );
 
       const [task] = await context.client.listTasks('p1');
-      expect(task.embeddedBlockId).toBe('tb-a1b2c3d4');
+      expect(task.embeddedBlockId).toBe('mt-a1b2c3d4');
     });
 
     it('takes no block id from a description that carries one without the footer around it', async () => {
@@ -147,7 +147,7 @@ describe('TodoistApiClient reads', () => {
             {
               id: 't1',
               content: 'One',
-              description: 'Some notes\n^tb-a1b2c3d4\nMore notes added afterward',
+              description: 'Some notes\n^mt-a1b2c3d4\nMore notes added afterward',
             },
           ]),
         ),
@@ -164,14 +164,14 @@ describe('TodoistApiClient reads', () => {
             {
               id: 't1',
               content: 'One',
-              description: '- [ ] direct grandchild ^tb-e5f6g7h8\n\nTaskBridge ID: ^tb-a1b2c3d4\n^tb-i9j0k1l2',
+              description: '- [ ] direct grandchild ^mt-e5f6g7h8\n\nMirror Tasks ID: ^mt-a1b2c3d4\n^mt-i9j0k1l2',
             },
           ]),
         ),
       );
 
       const [task] = await context.client.listTasks('p1');
-      expect(task.embeddedBlockId).toBe('tb-a1b2c3d4');
+      expect(task.embeddedBlockId).toBe('mt-a1b2c3d4');
     });
 
     it('leaves embeddedBlockId undefined when the description carries no block id', async () => {

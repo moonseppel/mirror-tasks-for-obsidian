@@ -15,11 +15,11 @@ function everythingLogged(): () => string {
 
 async function syncTouchingEveryField(): Promise<void> {
   const links = new TaskLinkStore([
-    { blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: `${PRIVATE} title` },
+    { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: `${PRIVATE} title` },
   ]);
   const note = new FakeNote(
     [
-      `- [ ] ${PRIVATE} title #${PRIVATE}tag ^tb-a1`,
+      `- [ ] ${PRIVATE} title #${PRIVATE}tag ^mt-a1`,
       `\t${PRIVATE} description`,
       `- [ ] ${PRIVATE} brand new`,
     ].join('\n'),
@@ -28,8 +28,8 @@ async function syncTouchingEveryField(): Promise<void> {
     listTasks: remoteTasks({
       id: TASK_ID,
       title: `${PRIVATE} renamed`,
-      description: [`${PRIVATE} remote description`, '', 'TaskBridge ID: ^tb-a1'].join('\n'),
-      embeddedBlockId: 'tb-a1',
+      description: [`${PRIVATE} remote description`, '', 'Mirror Tasks ID: ^mt-a1'].join('\n'),
+      embeddedBlockId: 'mt-a1',
     }),
     listProjects: projectExists,
     createTask: (task) => Promise.resolve({ id: 'new-task', title: task.title }),
@@ -55,13 +55,13 @@ describe('Debug logging', () => {
 
     await syncTouchingEveryField();
 
-    expect(logged()).toContain('tb-a1');
+    expect(logged()).toContain('mt-a1');
   });
 
   it('records the scope settings a run applied when it starts', async () => {
     const logged = everythingLogged();
-    const note = new FakeNote('- [ ] Buy milk ^tb-a1');
-    const links = new TaskLinkStore([{ blockId: 'tb-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' }]);
+    const note = new FakeNote('- [ ] Buy milk ^mt-a1');
+    const links = new TaskLinkStore([{ blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' }]);
     const sync = makeSync(
       note,
       links,

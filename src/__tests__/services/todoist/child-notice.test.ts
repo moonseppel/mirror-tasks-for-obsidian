@@ -7,7 +7,7 @@ import {
 } from '../../../services/todoist/child-notice';
 
 const NOTICE =
-  'TaskBridge tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
+  'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
   'completed. Reopening will allow the child to be synced in the next run. Child task title: Buy milk';
 
 describe('addChildNotice', () => {
@@ -16,8 +16,8 @@ describe('addChildNotice', () => {
   });
 
   it('appends the notice below the user\'s text and the footer', () => {
-    expect(addChildNotice('Notes\n\nTaskBridge ID: ^tb-a1', 'Buy milk')).toBe(
-      `Notes\n\nTaskBridge ID: ^tb-a1\n${NOTICE}`,
+    expect(addChildNotice('Notes\n\nMirror Tasks ID: ^mt-a1', 'Buy milk')).toBe(
+      `Notes\n\nMirror Tasks ID: ^mt-a1\n${NOTICE}`,
     );
   });
 
@@ -36,16 +36,16 @@ describe('addChildNotice', () => {
 
 describe('removeChildNotice', () => {
   it('removes only the named notice, leaving the user\'s text and the footer untouched', () => {
-    const description = `Notes\n\nTaskBridge ID: ^tb-a1\n${NOTICE}`;
+    const description = `Notes\n\nMirror Tasks ID: ^mt-a1\n${NOTICE}`;
 
-    expect(removeChildNotice(description, 'Buy milk')).toBe('Notes\n\nTaskBridge ID: ^tb-a1');
+    expect(removeChildNotice(description, 'Buy milk')).toBe('Notes\n\nMirror Tasks ID: ^mt-a1');
   });
 
   it('leaves other notices alone', () => {
     const description = addChildNotice(addChildNotice('', 'Buy milk'), 'Walk the dog');
 
     expect(removeChildNotice(description, 'Buy milk')).toBe(
-      'TaskBridge tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
+      'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
         'completed. Reopening will allow the child to be synced in the next run. Child task title: Walk the dog',
     );
   });
@@ -63,30 +63,30 @@ describe('childNoticesIn', () => {
   });
 
   it('is empty without any notice', () => {
-    expect(childNoticesIn('Notes\n\nTaskBridge ID: ^tb-a1')).toEqual([]);
+    expect(childNoticesIn('Notes\n\nMirror Tasks ID: ^mt-a1')).toEqual([]);
   });
 });
 
 describe('withoutChildNotices', () => {
   it('strips every notice line, keeping the user\'s text and the footer', () => {
-    const description = `Notes\n\nTaskBridge ID: ^tb-a1\n${NOTICE}`;
+    const description = `Notes\n\nMirror Tasks ID: ^mt-a1\n${NOTICE}`;
 
-    expect(withoutChildNotices(description)).toBe('Notes\n\nTaskBridge ID: ^tb-a1');
+    expect(withoutChildNotices(description)).toBe('Notes\n\nMirror Tasks ID: ^mt-a1');
   });
 
   it('leaves a description with no notice untouched', () => {
-    expect(withoutChildNotices('Notes\n\nTaskBridge ID: ^tb-a1')).toBe('Notes\n\nTaskBridge ID: ^tb-a1');
+    expect(withoutChildNotices('Notes\n\nMirror Tasks ID: ^mt-a1')).toBe('Notes\n\nMirror Tasks ID: ^mt-a1');
   });
 });
 
 describe('withChildNotices', () => {
   it('reattaches notices below a freshly pushed description', () => {
-    expect(withChildNotices('Notes\n\nTaskBridge ID: ^tb-a1', [NOTICE])).toBe(
-      `Notes\n\nTaskBridge ID: ^tb-a1\n${NOTICE}`,
+    expect(withChildNotices('Notes\n\nMirror Tasks ID: ^mt-a1', [NOTICE])).toBe(
+      `Notes\n\nMirror Tasks ID: ^mt-a1\n${NOTICE}`,
     );
   });
 
   it('is the description unchanged without any notice to reattach', () => {
-    expect(withChildNotices('Notes\n\nTaskBridge ID: ^tb-a1', [])).toBe('Notes\n\nTaskBridge ID: ^tb-a1');
+    expect(withChildNotices('Notes\n\nMirror Tasks ID: ^mt-a1', [])).toBe('Notes\n\nMirror Tasks ID: ^mt-a1');
   });
 });
