@@ -10,6 +10,7 @@ export interface FakeVault {
   on: (event: string, cb: (...args: unknown[]) => void) => { event: string };
   trigger: (event: string, ...args: unknown[]) => void;
   getAbstractFileByPath: (path: string) => TFile | null;
+  getMarkdownFiles: () => TFile[];
   existingPaths: Set<string>;
   /** Obsidian's config folder, which holds no file at all here, so no other plugin reads as enabled. */
   configDir: string;
@@ -30,6 +31,7 @@ export function fakeVault(): FakeVault {
     existingPaths,
     configDir: '.obsidian',
     adapter: { exists: async () => false, read: async () => '' },
+    getMarkdownFiles: () => [],
     getAbstractFileByPath(path) {
       return existingPaths.has(path) ? tfile(path) : null;
     },
@@ -52,8 +54,8 @@ export function rejectingWith(failure: TaskProviderFailure): () => Promise<Provi
   return () => Promise.reject(new TaskProviderError(failure));
 }
 
-/** What `data.json` records once the user has confirmed the migration from TaskBridge. */
-export const CONFIRMED_MIGRATION = { migrationConfirmed: true };
+/** What `data.json` records once the migration from TaskBridge is through, so it stays out of the way. */
+export const FINISHED_MIGRATION = { migrationConfirmed: true, migrationCompleted: true };
 
 export function makePlugin(connect = rejectingWith('not-configured')): PluginContext {
   const vault = fakeVault();
@@ -70,8 +72,8 @@ export function makePlugin(connect = rejectingWith('not-configured')): PluginCon
   const plugin = new MirrorTasksPlugin(app, manifest);
   plugin.connection = new ProviderConnection(stubProvider({ connect }));
 
-  const loadData = jest.spyOn(plugin, 'loadData').mockResolvedValue(CONFIRMED_MIGRATION);
-  plugin.migration.restore(CONFIRMED_MIGRATION);
+  const loadData = jest.spyOn(plugin, 'loadData').mockResolvedValue(FINISHED_MIGRATION);
+  plugin.migration.restore(FINISHED_MIGRATION);
   const saveData = jest.spyOn(plugin, 'saveData').mockResolvedValue(undefined);
   const addSettingTab = jest.spyOn(plugin, 'addSettingTab').mockImplementation(() => undefined);
   jest.spyOn(plugin, 'registerEvent').mockImplementation(() => undefined);

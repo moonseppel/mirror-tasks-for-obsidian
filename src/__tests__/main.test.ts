@@ -127,6 +127,8 @@ describe('MirrorTasksPlugin', () => {
         knownProjects: [],
         providerCredentials: { apiTokenSecretName: '' },
         migrationConfirmed: true,
+        migrationCompleted: true,
+        migrationCheckedTaskIds: [],
       });
     });
 

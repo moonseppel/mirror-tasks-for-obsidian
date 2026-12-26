@@ -1,5 +1,6 @@
 import { Platform, Plugin, TFile } from 'obsidian';
 import { Migration } from './migration/migration';
+import { createTodoistRewriter } from './migration/todoist-rewriter';
 import { DEFAULT_SETTINGS, MirrorTasksSettings, MirrorTasksSettingTab } from './settings';
 import { readEditorTabSize } from './services/editor-tab-size';
 import { ProjectSelection } from './services/project-selection';
@@ -9,6 +10,7 @@ import { ProviderProject } from './services/task-provider';
 import { getDeviceTag } from './services/sync/task-format/device-tag';
 import { ObsidianSourceNote } from './services/sync/note-access/obsidian-source-note';
 import { OrphanTracker } from './services/sync/orphans/orphan-tracker';
+import { SyncOutcome } from './services/sync/sync-run/sync-outcome';
 import { SyncRunner } from './services/sync/sync-run/sync-runner';
 import { SyncScheduler } from './services/sync/sync-run/sync-scheduler';
 import { TaskCollection } from './services/sync/task-source/task-collection';
@@ -44,6 +46,8 @@ export default class MirrorTasksPlugin extends Plugin {
     saveData: (data) => this.saveData(data),
     saveSettings: () => this.saveSettings(),
     sync: () => this.syncTasks(),
+    linkedTaskIds: () => [...this.taskLinks.values()].map((link) => link.providerTaskId),
+    todoist: createTodoistRewriter(this.credentials),
     onUnload: (cleanUp) => this.register(cleanUp),
   });
   private readonly provider = createTodoistProvider(this.credentials);
@@ -94,7 +98,7 @@ export default class MirrorTasksPlugin extends Plugin {
   );
   private readonly syncRunner: SyncRunner = new SyncRunner({
     hasFilesInScope: () => this.taskCollection.filesInScope().length > 0,
-    sync: () => this.taskSync.run(this.settings.projectId),
+    sync: () => this.syncAndMigrate(),
     adoptProject: (resolution) => this.projects.adopt(resolution),
     reporter: this.reporter,
     syncWhenTypingStops: () => this.scheduler.syncWhenTypingStops(),
@@ -221,6 +225,17 @@ export default class MirrorTasksPlugin extends Plugin {
     }
 
     await this.syncTasks();
+  }
+
+  private async syncAndMigrate(): Promise<SyncOutcome> {
+    const outcome = await this.taskSync.run(this.settings.projectId);
+    const { projectResolution: resolution } = outcome;
+
+    await this.migration.rewriteAfterSync(
+      resolution.kind === 'configured' ? this.settings.projectId : resolution.project.id,
+    );
+
+    return outcome;
   }
 
   private async followRenamedLocation(newPath: string, oldPath: string): Promise<void> {

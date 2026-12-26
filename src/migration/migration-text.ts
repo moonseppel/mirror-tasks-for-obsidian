@@ -17,6 +17,8 @@ export const NOT_NOW_LABEL = "Not now. I'll do it later in the plugin's settings
 export const STILL_ACTIVE_NOTICE =
   'TaskBridge could not be disabled. Nothing is synced until you disable it under Settings → Community plugins.';
 
+export const COMPLETE_NOTICE = 'the migration from TaskBridge is complete. The next version can be installed.';
+
 export function disabledNotice(result: ImportResult): string {
   return `TaskBridge was disabled. ${IMPORT_RESULTS[result]}`;
 }

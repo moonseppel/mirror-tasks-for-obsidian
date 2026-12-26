@@ -2,7 +2,7 @@ import * as obsidian from 'obsidian';
 import { emptyOutcome } from '../../services/sync/sync-run/sync-outcome';
 import { Logger } from '../../utils/logger';
 import { CONFIRM_LABEL, EXPLANATION, NOT_NOW_LABEL } from '../../migration/migration-text';
-import { PluginContext, makePlugin } from '../support/plugin-harness';
+import { FINISHED_MIGRATION, PluginContext, makePlugin } from '../support/plugin-harness';
 import { makeTab } from '../support/settings-harness';
 
 const UNCONFIRMED = { relativeTaskSourcePath: 'Tasks.md', projectId: 'p1' };
@@ -77,7 +77,7 @@ describe('asking for confirmation', () => {
   });
 
   it('is not asked for once data.json records it, on whichever device it was given', async () => {
-    const { run } = await loadedWith({ ...UNCONFIRMED, migrationConfirmed: true });
+    const { run } = await loadedWith({ ...UNCONFIRMED, ...FINISHED_MIGRATION });
 
     expect(open).not.toHaveBeenCalled();
     expect(run).toHaveBeenCalledTimes(1);

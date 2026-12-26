@@ -1,11 +1,15 @@
 import { App } from 'obsidian';
 import { readStoredField } from '../stored-data';
 import { Logger } from '../utils/logger';
+import { isNonEmptyString } from '../utils/type-guards';
 import { announce } from '../views/notices';
+import { failureReasonOf } from '../services/task-provider-error';
 import { ConfirmMigrationModal } from './confirm-modal';
 import { ImportResult, readLegacyData } from './legacy-import';
 import { disableLegacyPlugin, isLegacyPluginActive } from './legacy-plugin';
-import { STILL_ACTIVE_NOTICE, disabledNotice } from './migration-text';
+import { COMPLETE_NOTICE, STILL_ACTIVE_NOTICE, disabledNotice } from './migration-text';
+import { NoteRewriter } from './note-rewriter';
+import { TodoistRewriter } from './todoist-rewriter';
 
 const logger = new Logger('Mirror Tasks:Migration');
 
@@ -14,12 +18,17 @@ export interface MigrationDependencies {
   readonly saveData: (data: unknown) => Promise<void>;
   readonly saveSettings: () => Promise<void>;
   readonly sync: () => Promise<void>;
+  readonly linkedTaskIds: () => readonly string[];
+  readonly todoist: TodoistRewriter;
   /** Runs when the plugin unloads. */
   readonly onUnload: (cleanUp: () => void) => void;
 }
 
 export interface StoredMigration {
   readonly migrationConfirmed: boolean;
+  readonly migrationCompleted: boolean;
+  /** The linked tasks known to carry nothing of TaskBridge's, so an interrupted migration resumes. */
+  readonly migrationCheckedTaskIds: readonly string[];
 }
 
 /** Everything the update from TaskBridge needs; the next version drops this whole folder. */
@@ -27,9 +36,14 @@ export class Migration {
   private readonly dependencies: MigrationDependencies;
   private importResult: ImportResult = 'has-own-data';
   private confirmed = false;
+  private completed = false;
+  private checkedTaskIds = new Set<string>();
+  private readonly notes: NoteRewriter;
+  private reportedFailure: string | undefined;
 
   constructor(dependencies: MigrationDependencies) {
     this.dependencies = dependencies;
+    this.notes = new NoteRewriter(dependencies.app.vault);
   }
 
   get isConfirmed(): boolean {
@@ -57,11 +71,19 @@ export class Migration {
   }
 
   restore(stored: unknown): void {
+    const checkedTaskIds = readStoredField(stored, 'migrationCheckedTaskIds');
+
     this.confirmed = readStoredField(stored, 'migrationConfirmed') === true;
+    this.completed = readStoredField(stored, 'migrationCompleted') === true;
+    this.checkedTaskIds = new Set(Array.isArray(checkedTaskIds) ? checkedTaskIds.filter(isNonEmptyString) : []);
   }
 
   toStored(): StoredMigration {
-    return { migrationConfirmed: this.confirmed };
+    return {
+      migrationConfirmed: this.confirmed,
+      migrationCompleted: this.completed,
+      migrationCheckedTaskIds: [...this.checkedTaskIds],
+    };
   }
 
   async confirm(): Promise<void> {
@@ -87,6 +109,51 @@ export class Migration {
     }
 
     return legacy.data;
+  }
+
+  /**
+   * Rewrites what TaskBridge wrote, once a sync is through with it. A failure is only logged: both
+   * spellings are read alike, so nothing depends on when the rest gets rewritten.
+   */
+  async rewriteAfterSync(projectId: string): Promise<void> {
+    const checkedBefore = this.checkedTaskIds.size;
+    const completedBefore = this.completed;
+
+    try {
+      // Notes are always looked through: a vault-sync tool may still deliver an old one later on.
+      const notesAreClean = await this.notes.run();
+      const tasksAreClean = this.completed || (await this.rewriteTasks(projectId));
+
+      this.completed ||= notesAreClean && tasksAreClean;
+      this.reportedFailure = undefined;
+    } catch (error) {
+      this.reportFailure(error);
+    }
+
+    if (this.completed !== completedBefore || this.checkedTaskIds.size !== checkedBefore) {
+      await this.dependencies.saveSettings();
+    }
+
+    if (this.completed && !completedBefore) {
+      logger.info('The migration from TaskBridge is complete');
+      announce(COMPLETE_NOTICE);
+    }
+  }
+
+  private rewriteTasks(projectId: string): Promise<boolean> {
+    return this.dependencies.todoist.run(projectId, this.dependencies.linkedTaskIds(), this.checkedTaskIds);
+  }
+
+  private reportFailure(error: unknown): void {
+    const reason = failureReasonOf(error);
+
+    if (reason === this.reportedFailure) {
+      logger.debug('The migration was interrupted again for the same reason', reason);
+      return;
+    }
+
+    this.reportedFailure = reason;
+    logger.warn('The migration was interrupted; it resumes after the next sync', error);
   }
 
   private askForConfirmation(): void {
