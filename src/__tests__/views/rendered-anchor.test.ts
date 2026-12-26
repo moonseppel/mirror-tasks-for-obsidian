@@ -24,10 +24,6 @@ describe('stripTrailingAnchor', () => {
     expect(stripTrailingAnchor('Buy milk ^mt-a1b2c3d4-dev1a')).toBe('Buy milk');
   });
 
-  it('still removes an anchor carrying the prefix minted before `mt-`', () => {
-    expect(stripTrailingAnchor('Buy milk ^ots-dev1a-a1b2c3d4')).toBe('Buy milk');
-  });
-
   it('leaves a block id the user wrote themselves alone', () => {
     expect(stripTrailingAnchor('Buy milk ^my-own-anchor')).toBe('Buy milk ^my-own-anchor');
   });

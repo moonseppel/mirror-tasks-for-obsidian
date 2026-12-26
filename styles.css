@@ -26,15 +26,3 @@ input.mirror-tasks-source-invalid {
 .mirror-tasks-ignore-ineffective .setting-item-description::before {
   content: "⚠ ";
 }
-
-.mirror-tasks-migration-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-4-2);
-}
-
-.mirror-tasks-migration-buttons button {
-  height: auto;
-  padding: var(--size-4-2) var(--size-4-4);
-  white-space: normal;
-}

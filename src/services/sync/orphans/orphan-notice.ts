@@ -1,4 +1,3 @@
-import { LEGACY_ORPHAN_NOTICE_START } from '../../../migration/legacy-texts';
 import { composeRemoteDescription } from '../task-format/task-footer';
 
 const NOTICE_START = 'This task was created by Mirror Tasks. ';
@@ -18,11 +17,6 @@ export function orphanNoticeDescription(blockId: string, removalDueAt: number, u
     `${removalDate} unless it is re-linked before then.`;
 
   return composeRemoteDescription(userText.length === 0 ? notice : `${userText}\n\n${notice}`, blockId);
-}
-
-/** A notice TaskBridge left reads as this plugin's own; any other line is returned as it is. */
-export function withCurrentOrphanNotice(line: string): string {
-  return line.replace(`${LEGACY_ORPHAN_NOTICE_START}${NOTICE_MARKER}`, `${NOTICE_START}${NOTICE_MARKER}`);
 }
 
 /** Found by its marker rather than its position, the same way the footer is. */

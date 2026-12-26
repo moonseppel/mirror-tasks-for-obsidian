@@ -1,5 +1,3 @@
-import { LEGACY_CHILD_NOTICE_PREFIX } from '../../migration/legacy-texts';
-
 /**
  * The line left on a completed parent's description while one of its children waits to be created,
  * one per held-back child, telling a user reading the task in the provider why nothing synced yet.
@@ -12,22 +10,15 @@ function noticeLine(title: string): string {
   return `${NOTICE_PREFIX}${title}`;
 }
 
-/** A notice TaskBridge left reads as this plugin's own; any other line is returned as it is. */
-export function withCurrentNotice(line: string): string {
-  return line.startsWith(LEGACY_CHILD_NOTICE_PREFIX)
-    ? `${NOTICE_PREFIX}${line.slice(LEGACY_CHILD_NOTICE_PREFIX.length)}`
-    : line;
-}
-
 function isNotice(line: string): boolean {
-  return withCurrentNotice(line).startsWith(NOTICE_PREFIX);
+  return line.startsWith(NOTICE_PREFIX);
 }
 
 /** Adds the notice for this child's title, unless the description already carries it. */
 export function addChildNotice(description: string, title: string): string {
   const line = noticeLine(title);
 
-  if (description.split('\n').map(withCurrentNotice).includes(line)) {
+  if (description.split('\n').includes(line)) {
     return description;
   }
 
@@ -40,13 +31,13 @@ export function removeChildNotice(description: string, title: string): string {
 
   return description
     .split('\n')
-    .filter((current) => withCurrentNotice(current) !== line)
+    .filter((current) => current !== line)
     .join('\n');
 }
 
 /** Every notice line, so it can be carried along when the sync engine overwrites a description. */
 export function childNoticesIn(description: string): readonly string[] {
-  return description.split('\n').filter(isNotice).map(withCurrentNotice);
+  return description.split('\n').filter(isNotice);
 }
 
 /** The description without any notice line, which is all the sync engine is ever shown. */

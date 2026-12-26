@@ -126,10 +126,23 @@ describe('MirrorTasksPlugin', () => {
         orphanedTasks: [],
         knownProjects: [],
         providerCredentials: { apiTokenSecretName: '' },
+      });
+    });
+
+    it('drops what 0.12.0 recorded about its migration, without a warning', async () => {
+      const warn = jest.spyOn(Logger.prototype, 'warn');
+      const { plugin, loadData, saveData } = makePlugin();
+      loadData.mockResolvedValue({
         migrationConfirmed: true,
         migrationCompleted: true,
-        migrationCheckedTaskIds: [],
+        migrationCheckedTaskIds: ['task-1'],
       });
+
+      await plugin.loadSettings();
+      await plugin.saveSettings();
+
+      expect(warn).not.toHaveBeenCalled();
+      expect(Object.keys(saveData.mock.calls[0][0]).filter((key) => key.startsWith('migration'))).toEqual([]);
     });
 
     it('loads the credentials the provider stored last time', async () => {

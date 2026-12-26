@@ -1,4 +1,3 @@
-import { rewrittenDescription } from '../../migration/description-rewrite';
 import { sanitizeDescription, sanitizeForDisplay, sanitizeTitle } from '../../utils/external-text';
 import { isRecord } from '../../utils/type-guards';
 import { HttpResponse } from '../http/http-client';
@@ -29,8 +28,6 @@ export interface TodoistTask {
   description: string;
   labels: string[];
   parentId?: string;
-  /** What the description should read instead, while it still carries texts TaskBridge wrote. */
-  migratedDescription?: string;
 }
 
 export interface NewTodoistTask {
@@ -114,7 +111,6 @@ export function toTodoistTask(payload: unknown): TodoistTask {
     description: sanitizeDescription(record.description),
     labels: toLabels(record.labels),
     parentId: toOptionalId(record.parent_id),
-    migratedDescription: rewrittenDescription(record.description),
   };
 }
 

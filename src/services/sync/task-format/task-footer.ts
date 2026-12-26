@@ -1,8 +1,7 @@
-import { LEGACY_FOOTER_MARKER, LEGACY_ID_LABEL } from '../../../migration/legacy-texts';
 import { BLOCK_ID_PREFIX } from './block-id';
 
 /** Labelled so the caret-prefixed id means something to a user reading the task in the provider. */
-export const ID_LABEL = 'Mirror Tasks ID: ';
+const ID_LABEL = 'Mirror Tasks ID: ';
 
 /**
  * The longest part of the footer that never varies: the label, the caret and this plugin's own
@@ -10,7 +9,7 @@ export const ID_LABEL = 'Mirror Tasks ID: ';
  * identifies it — the user's own text may carry block ids of its own, on either side of it
  * (architecture-rules.md #38).
  */
-export const FOOTER_MARKER = `${ID_LABEL}^${BLOCK_ID_PREFIX}`;
+const FOOTER_MARKER = `${ID_LABEL}^${BLOCK_ID_PREFIX}`;
 
 const BLOCK_ID_BODY = /^[A-Za-z0-9-]+/;
 
@@ -27,14 +26,13 @@ export function composeRemoteDescription(userText: string, blockId: string): str
  * last is the documented choice (spec 0.10.3, Scenario 3).
  */
 export function findFooterBlockId(description: string): string | undefined {
-  const text = description.replaceAll(LEGACY_FOOTER_MARKER, FOOTER_MARKER);
-  const markerAt = text.lastIndexOf(FOOTER_MARKER);
+  const markerAt = description.lastIndexOf(FOOTER_MARKER);
 
   if (markerAt === -1) {
     return undefined;
   }
 
-  const body = BLOCK_ID_BODY.exec(text.slice(markerAt + FOOTER_MARKER.length))?.[0];
+  const body = BLOCK_ID_BODY.exec(description.slice(markerAt + FOOTER_MARKER.length))?.[0];
 
   return body === undefined ? undefined : `${BLOCK_ID_PREFIX}${body}`;
 }
@@ -65,9 +63,9 @@ export function extractUserDescription(rawDescription: string): string {
  * wider than the marker: a footer carrying a block-id prefix this version no longer mints is still
  * the plugin's own line, and leaving it in the user's text would push it back into the note.
  */
-export function lastFooterLine(lines: readonly string[]): number {
+function lastFooterLine(lines: readonly string[]): number {
   for (let index = lines.length - 1; index >= 0; index -= 1) {
-    if (lines[index].includes(ID_LABEL) || lines[index].includes(LEGACY_ID_LABEL)) {
+    if (lines[index].includes(ID_LABEL)) {
       return index;
     }
   }

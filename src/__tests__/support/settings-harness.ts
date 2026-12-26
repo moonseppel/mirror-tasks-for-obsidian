@@ -72,7 +72,6 @@ export function makeTab(
     ensureProjectSelected,
     knownProjects,
     credentials,
-    migration: { isConfirmed: true },
   } as unknown as MirrorTasksPlugin;
 
   return {

@@ -1,4 +1,3 @@
-import { legacyDeviceTag } from '../../../migration/legacy-device-tag';
 import { RandomSource, randomToken } from '../../../utils/random-token';
 
 const LENGTH = 6;
@@ -16,7 +15,7 @@ export function getDeviceTag(storage: Storage, random: RandomSource = Math.rando
     return existing;
   }
 
-  const tag = legacyDeviceTag(storage) ?? randomToken(LENGTH, random);
+  const tag = randomToken(LENGTH, random);
   storage.setItem(STORAGE_KEY, tag);
 
   return tag;
