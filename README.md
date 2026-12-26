@@ -44,6 +44,14 @@ The token is held in Obsidian's secret storage, never in the plugin's `data.json
 local to the vault on each device, so the token has to be entered **once per device** — the upside is
 that it is not carried along by vault sync, backups, or a git repository.
 
+## Updating from TaskBridge
+
+Mirror Tasks is the new name of TaskBridge. Install it next to TaskBridge: it disables TaskBridge on that device and takes over its settings and links.
+
+1. Disable TaskBridge on every other device of the vault, then confirm the migration in the dialog or in the plugin's settings. Nothing is synced before that.
+2. With the next syncs, every `^tb-` block id in the vault becomes `^mt-`, links to it included, and the notes this plugin left in your Todoist tasks get the new name.
+3. A notice says when the migration is complete. Install a later version only after that, since only 0.12.0 migrates. TaskBridge itself can then be uninstalled.
+
 ## How syncing works
 
 Choose which tasks to sync and a Todoist project in the settings, and every checkbox line in scope

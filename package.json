@@ -1,6 +1,6 @@
 {
   "name": "mirror-tasks",
-  "version": "0.11.5",
+  "version": "0.12.0",
   "private": true,
   "description": "Obsidian plugin for syncing tasks between Obsidian notes and a cloud task management platform",
   "main": "dist/main.js",
