@@ -51,11 +51,12 @@ describe('TagSuggest', () => {
 
   it('renders a suggestion with a leading #', () => {
     const suggest = new TagSuggest({} as App, {} as HTMLInputElement, () => {});
-    const el = { setText: jest.fn() } as unknown as HTMLElement;
+    const setText = jest.fn();
+    const el = { setText } as unknown as HTMLElement;
 
     suggest.renderSuggestion('work', el);
 
-    expect(el.setText).toHaveBeenCalledWith('#work');
+    expect(setText).toHaveBeenCalledWith('#work');
   });
 
   it('passes the chosen tag to the select handler', () => {

@@ -29,7 +29,9 @@ function spyOnRequestUrl(status = 200, text = '{}'): jest.SpyInstance {
 }
 
 function firstRequestParam(spy: jest.SpyInstance): obsidian.RequestUrlParam {
-  return spy.mock.calls[0][0] as obsidian.RequestUrlParam;
+  const [[param]] = spy.mock.calls as [[obsidian.RequestUrlParam]];
+
+  return param;
 }
 
 afterEach(() => {

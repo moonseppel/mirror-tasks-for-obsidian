@@ -55,7 +55,7 @@ describe('ProviderConnection', () => {
 
   it('carries the explanation of a failure', async () => {
     const status = await failingWith('rate-limited').connect();
-    expect(status).toMatchObject({ message: expect.stringContaining('too many requests') });
+    expect(status).toMatchObject({ message: expect.stringContaining('too many requests') as unknown });
   });
 
   it('survives a provider that throws something other than a provider error', async () => {

@@ -105,7 +105,7 @@ describe('TaskSync across multiple files', () => {
     // Starts agreeing with the line, so establishing lastKnownFilePath below does not itself pull
     // a title change; only changed to a conflicting title once the line is about to disappear.
     let remoteTitle = 'Buy milk';
-    let remoteUpdatedAt: number | undefined; // eslint-disable-line prefer-const
+    let remoteUpdatedAt: number | undefined;
     const sync = makeMultiFileSync(
       new Map([
         ['A.md', fileA],

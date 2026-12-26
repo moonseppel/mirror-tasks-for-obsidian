@@ -22,7 +22,7 @@ describe('Todoist API token', () => {
 describeAgainstTodoist('Todoist API', () => {
   it('still answers the user endpoint with an account id', async () => {
     await expect(clientUsing(apiToken).fetchUser()).resolves.toMatchObject({
-      id: expect.stringMatching(/\S/) as unknown as string,
+      id: expect.stringMatching(/\S/) as unknown,
     });
   });
 

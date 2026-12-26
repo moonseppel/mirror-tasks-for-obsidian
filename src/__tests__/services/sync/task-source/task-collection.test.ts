@@ -25,7 +25,7 @@ function vaultRecordingHandlers(handlers: Map<string, (...args: unknown[]) => vo
   return {
     on: (name: string, handler: (...args: unknown[]) => void): EventRef => {
       handlers.set(name, handler);
-      return {} as EventRef;
+      return {};
     },
   } as unknown as Vault;
 }
@@ -62,12 +62,13 @@ describe('TaskCollection', () => {
 
   it('routes a relevant modify event through to the callbacks', () => {
     const handlers = new Map<string, (...args: unknown[]) => void>();
-    const callbacks = silentCallbacks();
+    const onRelevantChange = jest.fn();
+    const callbacks = { ...silentCallbacks(), onRelevantChange };
     const collection = collectionOver(vaultRecordingHandlers(handlers), jest.fn(), callbacks);
     collection.registerWatchers();
 
     handlers.get('modify')?.(tfile('Tasks.md'));
 
-    expect(callbacks.onRelevantChange).toHaveBeenCalledTimes(1);
+    expect(onRelevantChange).toHaveBeenCalledTimes(1);
   });
 });

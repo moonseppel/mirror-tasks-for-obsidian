@@ -38,13 +38,13 @@ describe('TodoistCredentials', () => {
     credentials.restore({ apiTokenSecretName: 'todoist-token' });
 
     expect(() => credentials.readToken()).toThrow(
-      expect.objectContaining({ failure: 'token-missing-on-device' }),
+      expect.objectContaining({ failure: 'token-missing-on-device' }) as Error,
     );
   });
 
   it('reports a missing configuration when no secret is selected at all', () => {
     expect(() => credentialsOver('a-token').readToken()).toThrow(
-      expect.objectContaining({ failure: 'not-configured' }),
+      expect.objectContaining({ failure: 'not-configured' }) as Error,
     );
   });
 

@@ -19,7 +19,7 @@ describe('MirrorTasksSettingTab sync section', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
     makeTab('').tab.display();
 
-    expect(setDesc.mock.calls.map((call) => String(call[0]))).toEqual(
+    expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('Defaults to the Inbox')]),
     );
   });
@@ -111,7 +111,7 @@ describe('MirrorTasksSettingTab sync section', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
     makeTab('').tab.display();
 
-    expect(setDesc.mock.calls.map((call) => String(call[0]))).toEqual(
+    expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('Set it to 0 to stop syncing automatically')]),
     );
   });
@@ -142,7 +142,7 @@ describe('MirrorTasksSettingTab debug section', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
     makeTab('').tab.display();
 
-    expect(setDesc.mock.calls.map((call) => String(call[0]))).toEqual(
+    expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('diagnosing')]),
     );
   });

@@ -128,7 +128,7 @@ describe('TaskSync ignoring completed tasks', () => {
       await sync.run(PROJECT);
 
       expect(created).toMatchObject([
-        { title: 'Buy milk', description: expect.stringContaining('The barista kind'), isCompleted: false },
+        { title: 'Buy milk', description: expect.stringContaining('The barista kind') as unknown, isCompleted: false },
       ]);
     });
 

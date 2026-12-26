@@ -135,7 +135,7 @@ function inMemoryStorage(): Storage {
     get length() {
       return values.size;
     },
-  } as Storage;
+  };
 }
 
 if ((globalThis as Record<string, unknown>).window === undefined) {

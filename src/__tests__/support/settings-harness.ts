@@ -51,7 +51,7 @@ export function makeTab(
     },
   } as unknown as App;
 
-  const saveSettings = jest.fn().mockResolvedValue(undefined);
+  const saveSettings = jest.fn<Promise<void>, []>().mockResolvedValue(undefined);
   const connection = new ProviderConnection(stubProvider({ connect }));
   const connectToTaskProvider = jest.fn().mockImplementation(() => connection.connect());
   const restartSyncSchedule = jest.fn();
@@ -96,7 +96,7 @@ export function flushPendingWork(): Promise<void> {
 
 export function spySettingNames(): () => string[] {
   const spy = jest.spyOn(Setting.prototype, 'setName');
-  return () => spy.mock.calls.map((call) => String(call[0]));
+  return () => spy.mock.calls.map(([name]) => (typeof name === 'string' ? name : ''));
 }
 
 interface SettingInternals {
@@ -182,7 +182,7 @@ export interface TestFragment {
 
 export function tokenDescription(setDesc: jest.SpyInstance): TestFragment {
   const fragment = setDesc.mock.calls
-    .map((call) => call[0] as unknown)
+    .map(([description]: unknown[]) => description)
     .find((value) => typeof value !== 'string');
 
   return fragment as TestFragment;
