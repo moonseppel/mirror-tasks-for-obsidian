@@ -5,13 +5,10 @@ are using tasks in Obsidian and want also to have the full feature set of a task
 create a few tasks in Obsidian and mainly are using a task manager, this plugin might be the right
 choice for you.
 
-This plugin currently is in public beta. I thoroughly tested it, but since that was just in
-configurations, data loss might happen. So please use with care for now and please
+Install it from Obsidian's Community directory, see [Installation](#installation). Please
 [report any bugs you may find](https://github.com/moonseppel/mirror-tasks-for-obsidian/issues).
-Thank you :) Installation should happen via BRAT, see
-[Installation using BRAT](#installation-using-brat).
 
-Created and maintaned by Jan Pralle, [www.jpcloudsolutions.de](www.jpcloudsolutions.de).
+Created and maintained by Jan Pralle, [www.jpcloudsolutions.de](https://www.jpcloudsolutions.de).
 
 ## Features
 
@@ -21,7 +18,7 @@ Created and maintaned by Jan Pralle, [www.jpcloudsolutions.de](www.jpcloudsoluti
 
 ### Details
 
-- Full vault sync, folder sync or single not sync.
+- Full vault sync, folder sync or single note sync.
 - Filter synced tasks by tag.
 - Ignore pattern for files (e.g. for conflict files from third party sync tool for vaults).
 - Syncs title, description, nested tasks and state.
@@ -43,6 +40,18 @@ Requires Obsidian 1.11.4 or newer.
 The token is held in Obsidian's secret storage, never in the plugin's `data.json`. That storage is
 local to the vault on each device, so the token has to be entered **once per device** — the upside is
 that it is not carried along by vault sync, backups, or a git repository.
+
+## Disclosures
+
+- **Account**: a Todoist account is required.
+- **Network use**: the plugin connects only to the Todoist API, to read and write your tasks. That includes reading your projects and your account name.
+- **Telemetry**: none is collected.
+- **Changes to your notes**: the plugin writes a block id such as `^mt-a1b2c3` at the end of every task line it syncs.
+
+## Compatibility
+
+From version 1.0.0 on, the data the plugin stores and the format it writes into your notes and into
+Todoist stay compatible. An incompatible change comes with a migration or a new major version.
 
 ## How syncing works
 
@@ -79,9 +88,9 @@ interval, and whenever you run **Sync now** from the command palette. Editing a 
 already running schedules another pass, so a change made in that window is not left waiting for the
 next poll.
 
-### Howe task status is interpreted
+### How task status is interpreted
 
-An empty echckox ('[ ]') means "todo" state. Everything else inside the brackets means "done", whether or not the [Tasks](https://publish.obsidian.md/tasks/) plugin is installed.
+An empty checkbox (`[ ]`) means "todo" state. Everything else inside the brackets means "done", whether or not the [Tasks](https://publish.obsidian.md/tasks/) plugin is installed.
 
 ### Which tasks are synced
 
@@ -126,11 +135,11 @@ there is nothing to reconcile and neither side is touched.
 ### Orphaned tasks
 
 A task that carries this plugin's block id but has no live link back to it — because the line was
-edited out from under it, or `data.json` (the plugins internal settings store) was reset — is orphaned.
+edited out from under it, or `data.json` (the plugin's internal settings store) was reset — is orphaned.
 After an hour, its description is updated with a notice that it will be removed in two days, and
 that date is recorded in the plugin's own data, never read back from the notice text. If it is
 re-linked before then, the notice is reverted and nothing more happens; otherwise it is removed
-once the date passes. You can stop the deletion process if you delete the ID from the tasks
+once the date passes. You can stop the deletion process if you delete the ID from the task's
 description.
 
 ### Task deletion
@@ -215,17 +224,20 @@ of it.
 - An open task indented under a parent that is completed in Todoist is not created at all, since Todoist itself never allows that; a courtesy notice on the parent explains why, until the parent is reopened
 - A task completed on both sides is no longer looked up in Todoist. It needs to be reopened on at least one side to be synced again.
 
-## Installation using BRAT
+## Installation
 
-1. Install the BRAT community plugin from Settings → Community plugins and enable it.
-2. Open BRAT's settings, or run BRAT: Add a beta plugin for testing from the command palette.
+1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
+2. Search for **Mirror Tasks**, install it and enable it.
+3. Continue with [Connecting to Todoist](#connecting-to-todoist).
+
+### Alternative: BRAT
+
+1. Install the BRAT community plugin from **Settings → Community plugins** and enable it.
+2. Open BRAT's settings, or run **BRAT: Add a beta plugin for testing** from the command palette.
 3. Enter `moonseppel/mirror-tasks-for-obsidian` as the repository and confirm.
-4. Enable Mirror Tasks under Settings → Community plugins.
+4. Enable **Mirror Tasks** under **Settings → Community plugins**.
 
-BRAT installs the latest release and checks for updates automatically, so this is the recommended
-way to install while the plugin is in public beta.
-
-## Manual Local Installation
+### Alternative: manual installation
 
 1. Clone this repository
 2. Run `npm install`
@@ -258,7 +270,7 @@ The plugin uses a provider abstraction pattern to support multiple task managers
 - **Providers authenticate themselves** — how a provider is authenticated varies too much to model centrally, so the provider draws its own credential rows and owns the values behind them; the settings tab only asks whether it is ready to connect
 - **Transport port** — provider clients speak to an `HttpClient` rather than to a concrete transport, so the plugin can use Obsidian's `requestUrl` (CORS-free, works on desktop and mobile) while the integration tests drive the identical code over `fetch`
 - **Clear error handling and user feedback** — failures are typed (`not-configured`, `project-missing`, `invalid-credentials`, `rate-limited`, `unreachable`, `server-error`, `unexpected`) and surfaced in the settings tab
-- **Tasks plugin support** — reading whether the Tasks plugin is enabled and recognising its fields lives in a module of its own, `src/services/tasks-plugin/`
+- **Tasks plugin support** — reading whether the Tasks plugin is enabled and recognizing its fields lives in a module of its own, `src/services/tasks-plugin/`
 - **Task source** — one module decides which tasks are in scope and which vault changes matter, derived fresh from the settings every time rather than stored
 - **Task identity** — each synced line carries an Obsidian block id such as `^mt-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
 - **Duplicate avoidance** — the same block id is also embedded in the provider task's description, so a line `data.json` has lost track of can be found and re-linked instead of duplicated, and a per-device tag keeps two devices from ever minting the same id in the first place
@@ -343,14 +355,14 @@ may survive and can be deleted by hand.
 ## Use of AI
 
 Most of this repository is AI coded. I started this project to improve my skills using AI coding
-and out of need for a actually working task sync tool for Obsidian. I tried to ge the AI to develop
-the project according to Software Craftmanship standards. It is not vibe-coded in a sense that you
+and out of need for an actually working task sync tool for Obsidian. I tried to get the AI to develop
+the project according to Software Craftsmanship standards. It is not vibe-coded in a sense that you
 just prompt the AI what to do and then what to change and so on. Every step is started by a feature
-description in 'docs/features/' and governed by a set of coding guidelines in 'docs/coding.-guides' 
-of which I commited only a part. Rules on Clean Code and general development best practices are 
+description in 'docs/features/' and governed by a set of coding guidelines in 'docs/coding-guides'
+of which I committed only a part. Rules on Clean Code and general development best practices are 
 missing. 'style_guide.md' is a file that Claude generated by and for itself. I did not review that 
 one.
 
 Since my TypeScript skills are limited, I did not review the code extensively and after some tries
-to permanently get the AI to improve naming and strcture, I gave up on this. So the code and the
-use of comments is somehwat mediocre, as most projects are (guess where the AI learned, huh?).
+to permanently get the AI to improve naming and structure, I gave up on this. So the code and the
+use of comments is somewhat mediocre, as most projects are (guess where the AI learned, huh?).
