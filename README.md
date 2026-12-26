@@ -193,9 +193,9 @@ The debug log records every decision a sync makes — which field was pushed or 
 task created, re-linked, removed or resurrected, every step of the orphan lifecycle — and every
 request to Todoist with its status and duration. Tasks are named by block id and Todoist task id
 only: titles, descriptions, tags, note text and your API token never appear in it, so it is safe to
-attach to a bug report. Without debug mode the console still shows the plugin loading, connection
-and project changes, every task and task line created or deleted, failures, and a summary of every
-sync that changed something.
+attach to a bug report. Without debug mode the plugin still logs its loading, every task and task
+line created or deleted, failures, and a summary of every sync that changed something. The console
+shows everything but failures only while its level filter includes **Verbose**.
 
 Reading view offers no CSS hook for a block identifier, so while debug mode is off the plugin edits
 the rendered text instead, matching on the `mt-` prefix.

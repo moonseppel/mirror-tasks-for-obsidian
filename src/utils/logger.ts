@@ -32,8 +32,9 @@ export class Logger {
     this.write(console.warn, "[WARN ] " + message, data);
   }
 
+  /** Written at the console's debug level, which Obsidian's guidelines ask for, whether debug mode is on or not. */
   info(message: string, data?: unknown): void {
-    this.write(console.info, "[INFO ] " + message, data);
+    this.write(console.debug, "[INFO ] " + message, data);
   }
 
   debug(message: string, data?: unknown): void {
