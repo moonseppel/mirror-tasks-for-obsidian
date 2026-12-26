@@ -23,7 +23,6 @@ import { announce, inform } from './views/notices';
 import { hideRenderedAnchors } from './views/rendered-anchor';
 
 const logger = new Logger('Mirror Tasks');
-const DEBUG_BODY_CLASS = 'mirror-tasks-debug';
 const LOAD_FAILED_NOTICE =
   'failed to load. Check the console for details, or contact the author with the console output.';
 const UNREADABLE_SETTINGS_LOG =
@@ -113,7 +112,6 @@ export default class MirrorTasksPlugin extends Plugin {
   }
 
   onunload(): void {
-    document.body.removeClass(DEBUG_BODY_CLASS);
     logger.info('Mirror Tasks plugin unloaded');
   }
 
@@ -127,7 +125,6 @@ export default class MirrorTasksPlugin extends Plugin {
 
   applyDebugMode(): void {
     setDebugLogging(this.settings.debugMode);
-    document.body.toggleClass(DEBUG_BODY_CLASS, this.settings.debugMode);
     logger.debug(this.settings.debugMode ? 'Debug mode is on' : 'Debug mode is off');
   }
 

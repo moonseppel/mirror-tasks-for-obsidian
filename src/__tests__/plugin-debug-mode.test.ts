@@ -12,13 +12,8 @@ afterEach(() => {
 });
 
 describe('MirrorTasksPlugin debug mode', () => {
-  function bodyClasses(): { hasClass(cls: string): boolean } {
-    return document.body;
-  }
-
   afterEach(() => {
     setDebugLogging(false);
-    document.body.removeClass('mirror-tasks-debug');
   });
 
   it.each([[false], [true]])('mirrors debug mode %s into debug logging', (debugMode) => {
@@ -28,15 +23,6 @@ describe('MirrorTasksPlugin debug mode', () => {
     plugin.applyDebugMode();
 
     expect(isDebugLogging()).toBe(debugMode);
-  });
-
-  it.each([[false], [true]])('mirrors debug mode %s into anchor visibility', (debugMode) => {
-    const { plugin } = makePlugin();
-    plugin.settings = settingsWith({ debugMode });
-
-    plugin.applyDebugMode();
-
-    expect(bodyClasses().hasClass('mirror-tasks-debug')).toBe(debugMode);
   });
 
   it('remembers the stored choice', async () => {
@@ -55,15 +41,5 @@ describe('MirrorTasksPlugin debug mode', () => {
     await plugin.loadSettings();
 
     expect(plugin.settings.debugMode).toBe(false);
-  });
-
-  it('stops marking the body once the plugin unloads', async () => {
-    const { plugin } = makePlugin();
-    plugin.settings = settingsWith({ debugMode: true });
-    plugin.applyDebugMode();
-
-    plugin.onunload();
-
-    expect(bodyClasses().hasClass('mirror-tasks-debug')).toBe(false);
   });
 });
