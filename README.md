@@ -144,16 +144,21 @@ description.
 
 ### Task deletion
 
-Deleting a task line in a note removes its linked Todoist task; deleting a task in Todoist removes
-its linked line. Either way, the deletion is only acted on once it has held for 60 seconds across
-passes. Moving a task to a different Todoist project is not treated as a deletion: the line and
-the link are both left exactly as they are, and are picked up again if the task ever moves back. A
-deletion that conflicts with a concurrent edit on the other side is resolved by the same recency
-rule as a title conflict, except the newer edit resurrects what the older side deleted — recreating
-the task from an edited line, or re-appending a line (at the end of the note it was last seen in)
-from an edited task — instead of the edit being silently lost. Deleting a task that still has
-synced sub-tasks does not take them down with it: they are promoted to top-level in Todoist first,
-since Todoist itself would otherwise delete every descendant of a removed task along with it.
+Deleting a task line in a note removes its linked Todoist task, once the line has been missing for
+60 seconds. Deleting a task in Todoist removes its linked line with the next sync.
+
+Moving a task to a different Todoist project is not a deletion: it stays in that project and keeps
+syncing with its line as before. Only if you then delete the line as well is the task left alone in
+Todoist instead of being removed.
+
+An edit made on the other side can undo a deletion instead of being silently lost. If you changed a
+line's title or checkbox since the last sync, its task deleted in Todoist is created again. If a
+task was renamed in Todoist after its note was last modified, its deleted line is added again at the
+end of the note it was last seen in.
+
+Deleting a task line whose sub-tasks are still synced does not take them down with it: they are
+promoted to top-level in Todoist first, since Todoist itself would otherwise delete every descendant
+of a removed task along with it.
 
 ### Nested tasks
 
