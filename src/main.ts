@@ -42,6 +42,9 @@ export default class MirrorTasksPlugin extends Plugin {
   readonly migration = new Migration({
     app: this.app,
     saveData: (data) => this.saveData(data),
+    saveSettings: () => this.saveSettings(),
+    sync: () => this.syncTasks(),
+    onUnload: (cleanUp) => this.register(cleanUp),
   });
   private readonly provider = createTodoistProvider(this.credentials);
   connection = new ProviderConnection(this.provider);
@@ -174,6 +177,7 @@ export default class MirrorTasksPlugin extends Plugin {
       inform(UNREADABLE_SETTINGS_NOTICE);
     }
 
+    this.migration.restore(stored);
     this.settings = toSettings(stored);
     this.credentials.restore(readProviderCredentials(stored));
     this.taskLinks.replaceAll(readStoredField(stored, 'taskLinks'));
@@ -188,6 +192,7 @@ export default class MirrorTasksPlugin extends Plugin {
       orphanedTasks: this.orphanedTasks.toStored(),
       knownProjects: this.projects.knownProjects,
       providerCredentials: this.credentials.toStored(),
+      ...this.migration.toStored(),
     });
   }
 

@@ -19,6 +19,15 @@ export class MockElement {
     this.textContent = '';
   }
 
+  createEl(_tag: string, info: { text?: string } = {}): HTMLElement {
+    this.textContent += info.text ?? '';
+    return createMockElement();
+  }
+
+  createDiv(): HTMLElement {
+    return createMockElement();
+  }
+
   setText(value: string | DocumentFragment): void {
     this.textContent = typeof value === 'string' ? value : '';
   }
@@ -323,6 +332,12 @@ export class ToggleComponent {
 export class ButtonComponent {
   buttonEl: HTMLElement = createMockElement();
 
+  constructor(_containerEl: HTMLElement) {}
+
+  setCta(): this {
+    return this;
+  }
+
   setButtonText(_text: string): this {
     return this;
   }
@@ -375,7 +390,7 @@ export class Setting {
   }
 
   addButton(callback: (component: ButtonComponent) => void): this {
-    callback(new ButtonComponent());
+    callback(new ButtonComponent(createMockElement()));
     return this;
   }
 
@@ -383,6 +398,27 @@ export class Setting {
     callback(createMockElement());
     return this;
   }
+}
+
+export class Modal {
+  app: App;
+  contentEl: HTMLElement = createMockElement();
+
+  constructor(app: App) {
+    this.app = app;
+  }
+
+  open(): void {
+    this.onOpen();
+  }
+
+  close(): void {
+    this.onClose();
+  }
+
+  onOpen(): void {}
+
+  onClose(): void {}
 }
 
 export abstract class AbstractInputSuggest<T> {

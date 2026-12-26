@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import type MirrorTasksPlugin from './main';
+import { displayMigrationConfirmation } from './migration/confirm-setting';
 import { toSyncIntervalMinutes } from './utils/sync-interval';
 import { ProviderSettings } from './views/provider-settings';
 import * as text from './views/settings-text';
@@ -51,6 +52,7 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
     }
 
     this.containerEl.empty();
+    displayMigrationConfirmation(this.containerEl, this.plugin.migration, () => this.display());
     this.sourceScope.display(this.containerEl);
     this.providerSettings.display(this.containerEl);
     this.displaySyncSettings();

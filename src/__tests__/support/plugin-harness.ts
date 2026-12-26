@@ -52,6 +52,9 @@ export function rejectingWith(failure: TaskProviderFailure): () => Promise<Provi
   return () => Promise.reject(new TaskProviderError(failure));
 }
 
+/** What `data.json` records once the user has confirmed the migration from TaskBridge. */
+export const CONFIRMED_MIGRATION = { migrationConfirmed: true };
+
 export function makePlugin(connect = rejectingWith('not-configured')): PluginContext {
   const vault = fakeVault();
   const app = { vault, workspace: { onLayoutReady: (callback: () => void) => callback() } } as unknown as App;
@@ -67,7 +70,8 @@ export function makePlugin(connect = rejectingWith('not-configured')): PluginCon
   const plugin = new MirrorTasksPlugin(app, manifest);
   plugin.connection = new ProviderConnection(stubProvider({ connect }));
 
-  const loadData = jest.spyOn(plugin, 'loadData').mockResolvedValue(null);
+  const loadData = jest.spyOn(plugin, 'loadData').mockResolvedValue(CONFIRMED_MIGRATION);
+  plugin.migration.restore(CONFIRMED_MIGRATION);
   const saveData = jest.spyOn(plugin, 'saveData').mockResolvedValue(undefined);
   const addSettingTab = jest.spyOn(plugin, 'addSettingTab').mockImplementation(() => undefined);
   jest.spyOn(plugin, 'registerEvent').mockImplementation(() => undefined);
