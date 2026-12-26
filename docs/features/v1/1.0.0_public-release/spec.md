@@ -10,7 +10,7 @@
 7. The README states what 1.0.0 promises: the stored data and the format written into notes and Todoist stay compatible, and an incompatible change comes with a migration or a new major version.
 8. The README has no spelling mistakes, and every link in it works on the Community directory's listing page.
 9. The release workflow refuses a tag that does not equal the version in `manifest.json` character for character, a leading `v` included.
-10. The migration from TaskBridge (spec 0.12.0) is removed, together with everything that recognizes TaskBridge's `data.json`, device tag key, `tb-` block ids, footer and notices.
+10. The migration from TaskBridge (spec 0.12.0) is removed, together with everything that recognizes TaskBridge's `data.json`, device tag key, `tb-` block ids, footer and notices, and everything 0.12.0 added for the migration: the confirmation modal, the confirmation section in the settings tab, the migration's entries in `data.json`, disabling TaskBridge and its notice, and hiding `tb-` and `ots-` block ids in reading view.
 11. The version is 1.0.0 in `manifest.json`, `package.json` and `versions.json`.
 12. `npm run build` and `npm run test:all` pass.
 
