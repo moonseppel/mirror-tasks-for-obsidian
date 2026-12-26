@@ -7,7 +7,7 @@ choice for you.
 
 This plugin currently is in public beta. I thoroughly tested it, but since that was just in
 configurations, data loss might happen. So please use with care for now and please
-[report any bugs you may find](https://github.com/moonseppel/obsidian-task-bridge/issues).
+[report any bugs you may find](https://github.com/moonseppel/mirror-tasks-for-obsidian/issues).
 Thank you :) Installation should happen via BRAT, see
 [Installation using BRAT](#installation-using-brat).
 
@@ -227,7 +227,7 @@ of it.
 
 1. Install the BRAT community plugin from Settings → Community plugins and enable it.
 2. Open BRAT's settings, or run BRAT: Add a beta plugin for testing from the command palette.
-3. Enter `moonseppel/obsidian-task-bridge` as the repository and confirm.
+3. Enter `moonseppel/mirror-tasks-for-obsidian` as the repository and confirm.
 4. Enable Mirror Tasks under Settings → Community plugins.
 
 BRAT installs the latest release and checks for updates automatically, so this is the recommended
