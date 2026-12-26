@@ -11,9 +11,9 @@ const config = {
   displayName: 'integration',
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
-  testMatch: ['**/__integration__/**/*.test.ts'],
+  testMatch: ['**/__tests__/integration/**/*.test.ts'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
-  setupFilesAfterEnv: ['<rootDir>/src/__integration__/test-timeout.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/__tests__/integration/test-timeout.ts'],
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',

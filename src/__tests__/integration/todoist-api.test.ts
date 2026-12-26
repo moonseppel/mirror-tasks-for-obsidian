@@ -1,4 +1,4 @@
-import { TodoistApiClient, TodoistProject } from '../services/todoist/todoist-api-client';
+import { TodoistApiClient, TodoistProject } from '../../services/todoist/todoist-api-client';
 import { MISSING_TOKEN_MESSAGE, apiToken, hasApiToken } from './api-token';
 import { FetchHttpClient } from './fetch-http-client';
 

@@ -1,4 +1,4 @@
-import { HttpClient, HttpRequest, HttpResponse } from '../services/http/http-client';
+import { HttpClient, HttpRequest, HttpResponse } from '../../services/http/http-client';
 
 export class FetchHttpClient implements HttpClient {
   async send(request: HttpRequest): Promise<HttpResponse> {

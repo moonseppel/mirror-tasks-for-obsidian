@@ -4,6 +4,7 @@ const config = {
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
   testMatch: ['**/__tests__/**/*.test.ts'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/__tests__/integration/'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
     '^obsidian$': '<rootDir>/src/__mocks__/obsidian.ts',
@@ -12,7 +13,6 @@ const config = {
     'src/**/*.ts',
     '!src/**/*.d.ts',
     '!src/__tests__/**',
-    '!src/__integration__/**',
   ],
   transform: {
     '^.+\\.tsx?$': [
