@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe('MirrorTasksPlugin debug mode', () => {
   function bodyClasses(): { hasClass(cls: string): boolean } {
-    return document.body as unknown as { hasClass(cls: string): boolean };
+    return document.body;
   }
 
   afterEach(() => {
@@ -62,7 +62,7 @@ describe('MirrorTasksPlugin debug mode', () => {
     plugin.settings = settingsWith({ debugMode: true });
     plugin.applyDebugMode();
 
-    await plugin.onunload();
+    plugin.onunload();
 
     expect(bodyClasses().hasClass('mirror-tasks-debug')).toBe(false);
   });

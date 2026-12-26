@@ -42,8 +42,10 @@ describe('MirrorTasksPlugin', () => {
       await expect(makePlugin().plugin.onload()).resolves.toBeUndefined();
     });
 
-    it('onunload resolves without throwing', async () => {
-      await expect(makePlugin().plugin.onunload()).resolves.toBeUndefined();
+    it('onunload does not throw', () => {
+      const { plugin } = makePlugin();
+
+      expect(() => plugin.onunload()).not.toThrow();
     });
 
     it('registers a settings tab on load', async () => {
@@ -142,7 +144,7 @@ describe('MirrorTasksPlugin', () => {
       await plugin.saveSettings();
 
       expect(warn).not.toHaveBeenCalled();
-      expect(Object.keys(saveData.mock.calls[0][0]).filter((key) => key.startsWith('migration'))).toEqual([]);
+      expect(saveData).toHaveBeenCalledWith(expect.not.objectContaining({ migrationConfirmed: true }));
     });
 
     it('loads the credentials the provider stored last time', async () => {

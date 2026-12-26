@@ -1,4 +1,3 @@
-/* eslint-disable no-misleading-character-class */
 /** A list item whose marker is followed by a single-character checkbox, e.g. `- [ ] ` or `2. [x] `. */
 const TASK_LINE = /^(\s*(?:[-*+]|\d+[.)])[ \t]+)\[(.)\][ \t]+(.*)$/;
 /** Obsidian block identifiers allow letters, numbers and dashes, and are case-insensitive. */
@@ -9,7 +8,7 @@ const ANY_BLOCK_ID = /[ \t]\^([A-Za-z0-9-]+)[ \t]*$/;
  * emoji, `_`, `-`, `/`. Kept as a source fragment so the forms below cannot drift apart.
  */
 const TAG_BODY =
-  '[\\p{L}\\p{N}_/\\-\\p{Extended_Pictographic}\\p{Emoji_Modifier}\\p{Regional_Indicator}\\u200D\\uFE0F]+';
+  '[\\uFE0F\\u200D\\p{L}\\p{N}_/\\-\\p{Extended_Pictographic}\\p{Emoji_Modifier}\\p{Regional_Indicator}]+';
 /**
  * A `#` opening a tag stands at the start of the text or directly after a space or a tab, which is
  * what tells `#errands` from `C#`, `foo#bar` and a URL's `/#section`.

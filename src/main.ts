@@ -112,7 +112,7 @@ export default class MirrorTasksPlugin extends Plugin {
     }
   }
 
-  async onunload(): Promise<void> {
+  onunload(): void {
     document.body.removeClass(DEBUG_BODY_CLASS);
     logger.info('Mirror Tasks plugin unloaded');
   }
