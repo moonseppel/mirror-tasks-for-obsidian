@@ -101,6 +101,7 @@ export class TaskSync {
   private readonly missingLineSync: MissingLineSync;
   private readonly remoteChildSync: RemoteChildSync;
   private readonly crossFileParentSync: CrossFileParentSync;
+  private readonly orphans: OrphanTracker;
   private readonly orphanHousekeeping: OrphanHousekeeping;
   private readonly noteFailures: NoteFailureReporter;
   private readonly duplicates: DuplicateAnchors;
@@ -109,7 +110,7 @@ export class TaskSync {
 
   constructor(dependencies: TaskSyncDependencies) {
     const getDeviceTag = dependencies.getDeviceTag ?? (() => '');
-    const orphans = dependencies.orphans ?? new OrphanTracker();
+    this.orphans = dependencies.orphans ?? new OrphanTracker();
     this.filesInScope = dependencies.filesInScope;
     this.noteFor = dependencies.noteFor;
     this.provider = dependencies.provider;
@@ -135,7 +136,7 @@ export class TaskSync {
     });
     this.remoteChildSync = new RemoteChildSync(this.links, getDeviceTag);
     this.crossFileParentSync = new CrossFileParentSync({ links: this.links, noteFor: this.noteFor });
-    this.orphanHousekeeping = new OrphanHousekeeping(this.provider, this.links, orphans);
+    this.orphanHousekeeping = new OrphanHousekeeping(this.provider, this.links, this.orphans);
     this.noteFailures = new NoteFailureReporter(this.links);
     this.duplicates = new DuplicateAnchors(this.links, new GracePeriod(CREATION_GRACE_PERIOD_MS));
     this.copiedLineSync = new CopiedLineSync({ noteFor: this.noteFor, getDeviceTag });
@@ -188,11 +189,26 @@ export class TaskSync {
     scope.outcomes.push({ ...emptyOutcome(scope.project.resolution), ...reminted });
   }
 
-  /** Links are saved before housekeeping, since an unsaved link would get its task created a second time. */
+  /**
+   * Links are saved before housekeeping, since an unsaved link would get its task created a second
+   * time. What the housekeeping marked is saved right after it, even if it failed partway: a mark lost
+   * in a restart would have its task wait all over again.
+   */
   private async commitRun(scope: RunScope): Promise<void> {
     this.creationGrace.sweep();
     await this.saveLinks();
-    scope.outcomes.push(await this.orphanHousekeeping.run(scope.project, scope.scannedBlockIds));
+    const savedOrphans = JSON.stringify(this.orphans.toStored());
+
+    await runThenCommit(
+      async () => {
+        scope.outcomes.push(await this.orphanHousekeeping.run(scope.project, scope.scannedBlockIds));
+      },
+      async () => {
+        if (JSON.stringify(this.orphans.toStored()) !== savedOrphans) {
+          await this.saveLinks();
+        }
+      },
+    );
   }
 
   /**

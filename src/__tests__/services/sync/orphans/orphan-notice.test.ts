@@ -1,12 +1,12 @@
 import { orphanNoticeDescription, stripOrphanNotice } from '../../../../services/sync/orphans/orphan-notice';
 
 describe('orphanNoticeDescription', () => {
-  it('names when the task was created and that it is now orphaned', () => {
-    const description = orphanNoticeDescription('mt-a1b2c3d4', Date.parse('2026-01-15T00:00:00.000Z'));
+  it('names the time of the removal on this device and that the task is now orphaned', () => {
+    const description = orphanNoticeDescription('mt-a1b2c3d4', new Date(2026, 0, 15, 20, 5).getTime());
 
     expect(description).toContain('Mirror Tasks');
     expect(description.toLowerCase()).toContain('orphaned');
-    expect(description).toContain('2026-01-15 00:00');
+    expect(description).toContain('2026-01-15 20:05');
   });
 
   it('still embeds the block id, so a re-link lookup keeps finding this task', () => {
@@ -33,6 +33,12 @@ describe('stripOrphanNotice', () => {
     const withoutFooter = notice.replace(/\n\nMirror Tasks ID: \^mt-a1$/, '');
 
     expect(stripOrphanNotice(withoutFooter)).toBe('');
+  });
+
+  it('removes every notice there is, whatever text stands around them', () => {
+    const notice = orphanNoticeDescription('mt-a1', Date.now()).split('\n')[0];
+
+    expect(stripOrphanNotice(`Above\n\n${notice}\n\nBetween\n\n${notice}\n\nBelow`)).toBe('Above\nBetween\nBelow');
   });
 
   it('recovers user text placed before the notice, dropping the blank line between them', () => {

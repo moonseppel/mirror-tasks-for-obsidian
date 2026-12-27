@@ -250,4 +250,60 @@ describe('TaskSync orphan lifecycle', () => {
     );
     expect(orphans.get(TASK_ID)).toBeUndefined();
   });
+
+  it('shows one notice, with the new date, on a task marked again after the stored data was lost', async () => {
+    jest.useFakeTimers();
+    const marked = orphanNoticeDescription('mt-orphan', Date.now(), 'My notes');
+    const orphans = new OrphanTracker();
+    const updateTaskDescription = jest.fn().mockResolvedValue(undefined);
+    const sync = makeSync(
+      new FakeNote(''),
+      new TaskLinkStore(),
+      {
+        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', embeddedBlockId: 'mt-orphan', description: marked }),
+        updateTaskDescription,
+      },
+      { orphans },
+    );
+
+    await sync.run(PROJECT);
+    jest.advanceTimersByTime(60 * 60_000);
+    await sync.run(PROJECT);
+
+    const removalDueAt = orphans.get(TASK_ID)?.removalDueAt ?? 0;
+    expect(updateTaskDescription).toHaveBeenCalledTimes(1);
+    expect(updateTaskDescription).toHaveBeenCalledWith(
+      TASK_ID,
+      orphanNoticeDescription('mt-orphan', removalDueAt, 'My notes'),
+    );
+  });
+
+  it('saves what it marked at once, even when marking the next task fails, and nothing on a quiet run', async () => {
+    jest.useFakeTimers();
+    const orphans = new OrphanTracker();
+    const saved: Array<number | undefined> = [];
+    const sync = makeSync(
+      new FakeNote(''),
+      new TaskLinkStore(),
+      {
+        listTasks: remoteTasks(
+          { id: 'first', title: 'Buy milk', embeddedBlockId: 'mt-1' },
+          { id: 'second', title: 'Call Sam', embeddedBlockId: 'mt-2' },
+        ),
+        updateTaskDescription: (id) => (id === 'first' ? Promise.resolve() : Promise.reject(new Error('offline'))),
+      },
+      { orphans, onSave: () => saved.push(orphans.get('first')?.removalDueAt) },
+    );
+
+    await sync.run(PROJECT);
+    expect(saved).toHaveLength(2);
+    await sync.run(PROJECT);
+    expect(saved).toHaveLength(3);
+
+    jest.advanceTimersByTime(60 * 60_000);
+    await expect(sync.run(PROJECT)).rejects.toThrow('offline');
+
+    expect(saved.at(-1)).toBe(orphans.get('first')?.removalDueAt);
+    expect(saved.at(-1)).toBeDefined();
+  });
 });

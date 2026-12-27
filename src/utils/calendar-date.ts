@@ -5,6 +5,11 @@ export function localDateOf(time: Date): string {
   return `${year}-${twoDigits(time.getMonth() + 1)}-${twoDigits(time.getDate())}`;
 }
 
+/** A moment as `2026-09-20 14:05`, in the time zone of the device this runs on. */
+export function localDateTimeOf(time: Date): string {
+  return `${localDateOf(time)} ${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}`;
+}
+
 /** The moment a day reaches the given time on this device, midnight where none is given. */
 export function localTimeOn(date: string, hours = 0, minutes = 0, seconds = 0): Date {
   const [year, month, day] = date.split('-').map(Number);

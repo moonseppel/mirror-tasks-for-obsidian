@@ -105,7 +105,8 @@ export class OrphanHousekeeping {
     }
 
     const removalDueAt = sweep.now + REMOVAL_GRACE_MS;
-    const userText = extractUserDescription(anchored.description);
+    // A notice may be there already, its record lost along with the plugin's stored data.
+    const userText = stripOrphanNotice(extractUserDescription(anchored.description));
     const notice = orphanNoticeDescription(anchored.blockId, removalDueAt, userText);
 
     await this.provider.updateTaskDescription(anchored.id, notice);
