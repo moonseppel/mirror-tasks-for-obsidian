@@ -175,8 +175,8 @@ take until the following sync. The rules both sides can express are listed in `r
 Todoist keeps a rule in the language it was entered in. English and German ones are read, the German
 ones listed in `german-wording.test.ts`; rules the plugin writes are always English, which works in an
 account of any language. Todoist also rewords some rules, and not every wording means what it seems to,
-so only those are read whose dates were checked against Todoist. `every weekend`, for one, is not: which
-day it falls on is a setting of the account.
+so only those are read whose dates were checked against Todoist. `every weekend` always becomes
+`every week on Saturday`, also in an account whose settings start the weekend on another day.
 
 A series only one side knows goes on when the task is completed on the other:
 

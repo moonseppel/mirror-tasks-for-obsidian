@@ -4,6 +4,7 @@ import {
   RecurrencePattern,
   RecurrenceRule,
   WEEKDAYS,
+  WEEKEND,
   monthDaysPattern,
   monthOf,
   nthWeekdayPattern,
@@ -51,6 +52,10 @@ export function toTodoistWording(rule: RecurrenceRule): string {
 function patternOf(text: string): RecurrencePattern | undefined {
   if (/^(?:week|work)days?$/.test(text)) {
     return { interval: 1, unit: 'weekday' };
+  }
+
+  if (text === 'weekend') {
+    return WEEKEND;
   }
 
   if (text === 'quarter') {

@@ -87,6 +87,8 @@ describe('translating a recurrence rule', () => {
     ['every other year', 'every 2 years'],
     ['every other fri', 'every 2 weeks on Friday'],
     ['every month on the 27th', 'every month on the 27th'],
+    ['every weekend', 'every week on Saturday'],
+    ['every! weekend at 9am', 'every week on Saturday when done'],
   ])('reads what Todoist also stores: "%s" is "%s"', (todoist, tasks) => {
     expect(toTasks(todoist)).toBe(tasks);
   });
@@ -118,7 +120,6 @@ describe('translating a recurrence rule', () => {
     'every hour',
     'every 3rd workday',
     'every 1st monday, 3rd friday',
-    'every weekend',
     'every other 2 days',
     'every other weekday',
     'every 2 weeks on monday, thursday',

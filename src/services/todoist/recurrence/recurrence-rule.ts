@@ -62,6 +62,12 @@ export function plainPattern(text: string): RecurrencePattern | undefined {
 }
 
 /**
+ * The Tasks plugin knows no weekend, so it is always taken for its Saturday, although a setting of
+ * the Todoist account can start it on another day.
+ */
+export const WEEKEND: RecurrencePattern = { interval: 1, unit: 'week', on: { kind: 'weekdays', weekdays: [5] } };
+
+/**
  * All five working days are a rule of their own on both sides, and all seven days simply every day.
  * Several weekdays with weeks between them are none Todoist can express: it stores `every 2 weeks on
  * monday, thursday` and `alle 2 wochen montag, donnerstag` alike, but repeats both every week.

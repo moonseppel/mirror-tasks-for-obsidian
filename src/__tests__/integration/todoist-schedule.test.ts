@@ -42,6 +42,7 @@ const STORED_ENGLISH_RULES: ReadonlyArray<readonly [given: string, stored: strin
   ['every other year', 'every 2 years'],
   ['every other fri', 'every other fri'],
   ['every month on the 27th', 'every 27th'],
+  ['every weekend', 'every weekend'],
 ];
 const STORED_GERMAN_RULES: ReadonlyArray<readonly [given: string, stored: string]> = [
   ['täglich', 'jeden Tag'],
@@ -64,6 +65,7 @@ const STORED_GERMAN_RULES: ReadonlyArray<readonly [given: string, stored: string
   ['jeden 2., 15., 27.', 'jeden 2., 15., 27.'],
   ['jeden letzten Tag', 'jeden letzten Tag'],
   ['jeden 15. Januar', 'jeden 15. Januar'],
+  ['jedes Wochenende', 'jedes Wochenende'],
 ];
 const describeAgainstTodoist = hasApiToken ? describe : describe.skip;
 

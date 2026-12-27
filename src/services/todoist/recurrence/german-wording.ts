@@ -2,6 +2,7 @@ import {
   LAST,
   RecurrencePattern,
   RecurrenceRule,
+  WEEKEND,
   monthDaysPattern,
   nthWeekdayOf,
   readList,
@@ -31,6 +32,7 @@ const SINGLE_WORDS: Readonly<Record<string, string>> = {
 /** Rules Todoist words in a way of their own. */
 const FIXED_PATTERNS: Readonly<Record<string, RecurrencePattern>> = {
   werktag: { interval: 1, unit: 'weekday' },
+  wochenende: WEEKEND,
   quartal: { interval: 3, unit: 'month' },
   'zweiten tag': { interval: 2, unit: 'day' },
   'andere tag': { interval: 2, unit: 'day' },
