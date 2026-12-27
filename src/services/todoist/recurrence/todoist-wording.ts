@@ -17,9 +17,18 @@ import {
 } from './recurrence-rule';
 
 const RULE = /^(?:every|ev)(!?) (.+)$/;
+/** The rules Todoist takes as a single word, `yearly` being one it also stores that way. */
+const SINGLE_WORDS: Readonly<Record<string, string>> = {
+  daily: 'every day',
+  weekly: 'every week',
+  monthly: 'every month',
+  quarterly: 'every quarter',
+  yearly: 'every year',
+};
 /** `at 9`, `at 9:30 pm`, `9:30` or `9am`; a bare number is a day of the month instead. */
 const TIME_OF_DAY = / (?:(?:at |@ ?)\d{1,2}(?::\d{2})?(?: ?[ap]m)?|\d{1,2}(?::\d{2}(?: ?[ap]m)?| ?[ap]m))$/;
 const WEEKLY = /^([1-9]\d{0,2}) weeks?(?: on)? (.+)$/;
+const OTHER = /^other (.+)$/;
 const LAST_DAY = 'last day';
 
 /**
@@ -27,7 +36,8 @@ const LAST_DAY = 'last day';
  * time of day is left out: it is no part of when the task recurs, and Todoist keeps it with the date.
  */
 export function parseTodoistWording(text: string): RecurrenceRule | undefined {
-  const match = RULE.exec(text.trim().toLowerCase().replace(/\s+/g, ' ').replace(TIME_OF_DAY, ''));
+  const wording = text.trim().toLowerCase().replace(/\s+/g, ' ').replace(TIME_OF_DAY, '');
+  const match = RULE.exec(SINGLE_WORDS[wording] ?? wording);
   const pattern = match === null ? undefined : patternOf(match[2]);
 
   return pattern === undefined ? undefined : { ...pattern, whenDone: match?.[1] === '!' };
@@ -43,7 +53,31 @@ function patternOf(text: string): RecurrencePattern | undefined {
     return { interval: 1, unit: 'weekday' };
   }
 
-  return plainPattern(text) ?? weeklyOf(text) ?? monthlyOf(text) ?? nthWeekdayPattern(text) ?? yearlyOf(text);
+  if (text === 'quarter') {
+    return { interval: 3, unit: 'month' };
+  }
+
+  return (
+    plainPattern(text) ??
+    everyOther(text) ??
+    weeklyOf(text) ??
+    monthlyOf(text) ??
+    nthWeekdayPattern(text) ??
+    yearlyOf(text)
+  );
+}
+
+/** `other day`, `other month` or `other fri`, which skips every second one. */
+function everyOther(text: string): RecurrencePattern | undefined {
+  const skipped = OTHER.exec(text)?.[1];
+
+  if (skipped === undefined) {
+    return undefined;
+  }
+
+  const weekdays = readList(skipped, weekdayOf);
+
+  return weekdays === undefined ? plainPattern(`2 ${skipped}`) : weeklyPattern(2, weekdays);
 }
 
 function weeklyOf(text: string): RecurrencePattern | undefined {
@@ -54,7 +88,7 @@ function weeklyOf(text: string): RecurrencePattern | undefined {
 }
 
 function monthlyOf(text: string): RecurrencePattern | undefined {
-  const days = readList(text, (item) => (item === LAST_DAY ? LAST : dayOf(item)));
+  const days = readList(text.replace(/^month on (?:the )?/, ''), (item) => (item === LAST_DAY ? LAST : dayOf(item)));
 
   return days === undefined ? undefined : monthDaysPattern(days);
 }
