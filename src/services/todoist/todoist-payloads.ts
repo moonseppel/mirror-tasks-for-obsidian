@@ -28,6 +28,22 @@ export interface TodoistTask {
   description: string;
   labels: string[];
   parentId?: string;
+  /** 1 to 4, where 4 is what Todoist shows as priority 1; left out by an answer that names none. */
+  priority?: number;
+  due?: TodoistDue;
+  /** Epoch ms the task was completed, while it is completed at all. */
+  completedAt?: number;
+}
+
+/** Todoist keeps the due date and the recurrence of a task in this one value. */
+export interface TodoistDue {
+  /** `2026-09-20`, `2026-09-20T09:00:00`, or the same in UTC with a `Z` where a time zone is fixed. */
+  readonly date: string;
+  /** The recurrence rule as Todoist words it, or the date again on a task that does not recur. */
+  readonly string: string;
+  readonly lang: string;
+  readonly isRecurring: boolean;
+  readonly timezone?: string;
 }
 
 export interface NewTodoistTask {
@@ -36,6 +52,10 @@ export interface NewTodoistTask {
   readonly description?: string;
   readonly labels?: readonly string[];
   readonly parentId?: string;
+  readonly priority?: number;
+  readonly dueDate?: string;
+  /** A recurrence rule Todoist finds the first date of itself; sent with a date, it would not recur. */
+  readonly dueString?: string;
 }
 
 export interface Page {
@@ -111,6 +131,9 @@ export function toTodoistTask(payload: unknown): TodoistTask {
     description: sanitizeDescription(record.description),
     labels: toLabels(record.labels),
     parentId: toOptionalId(record.parent_id),
+    priority: typeof record.priority === 'number' ? record.priority : undefined,
+    due: toDue(record.due),
+    completedAt: toEpochMs(record.completed_at),
   };
 }
 
@@ -121,7 +144,37 @@ export function toCreateTaskPayload(task: NewTodoistTask): Record<string, unknow
     ...(task.description === undefined ? {} : { description: task.description }),
     ...(task.labels === undefined || task.labels.length === 0 ? {} : { labels: task.labels }),
     ...(task.parentId === undefined ? {} : { parent_id: task.parentId }),
+    ...(task.priority === undefined ? {} : { priority: task.priority }),
+    ...(task.dueDate === undefined ? {} : { due_date: task.dueDate }),
+    ...(task.dueString === undefined ? {} : { due_string: task.dueString, due_lang: 'en' }),
   };
+}
+
+export function toDuePayload(due: TodoistDue): Record<string, unknown> {
+  return {
+    date: due.date,
+    string: due.string,
+    lang: due.lang,
+    is_recurring: due.isRecurring,
+    ...(due.timezone === undefined ? {} : { timezone: due.timezone }),
+  };
+}
+
+/** A failed Sync API command still answers with HTTP 200; its error stands under the command's own uuid. */
+export function throwOnFailedCommand(payload: unknown, uuid: string): void {
+  const statuses = isRecord(payload) ? payload.sync_status : undefined;
+  const status = isRecord(statuses) ? statuses[uuid] : undefined;
+
+  if (status === 'ok') {
+    return;
+  }
+
+  const code = isRecord(status) && typeof status.http_code === 'number' ? status.http_code : 0;
+
+  throw new TaskProviderError(
+    failureForStatus(code, 'unexpected'),
+    isRecord(status) ? sanitizeForDisplay(status.error) : 'A command was answered without a status.',
+  );
 }
 
 export function parseJson(body: string): unknown {
@@ -176,6 +229,21 @@ function toOptionalId(value: unknown): string | undefined {
   const id = typeof value === 'number' ? String(value) : value;
 
   return typeof id === 'string' && id.length > 0 ? id : undefined;
+}
+
+/** Tolerant like the labels: a due value without a usable date counts as no due date at all. */
+function toDue(value: unknown): TodoistDue | undefined {
+  if (!isRecord(value) || typeof value.date !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(value.date)) {
+    return undefined;
+  }
+
+  return {
+    date: value.date,
+    string: sanitizeTitle(value.string),
+    lang: typeof value.lang === 'string' ? value.lang : 'en',
+    isRecurring: value.is_recurring === true,
+    timezone: typeof value.timezone === 'string' ? value.timezone : undefined,
+  };
 }
 
 function toEpochMs(value: unknown): number | undefined {

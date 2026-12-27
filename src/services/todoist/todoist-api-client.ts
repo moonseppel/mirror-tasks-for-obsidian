@@ -1,9 +1,11 @@
 import { sanitizeForDisplay } from '../../utils/external-text';
 import { Logger } from '../../utils/logger';
+import { randomToken } from '../../utils/random-token';
 import { HttpClient, HttpResponse } from '../http/http-client';
 import { TaskProviderError, TaskProviderFailure } from '../task-provider-error';
 import {
   NewTodoistTask,
+  TodoistDue,
   TodoistProject,
   TodoistTask,
   TodoistUser,
@@ -11,7 +13,9 @@ import {
   isDeletedTaskPayload,
   parseJson,
   throwOnErrorStatus,
+  throwOnFailedCommand,
   toCreateTaskPayload,
+  toDuePayload,
   toPage,
   toTodoistProject,
   toTodoistTask,
@@ -19,13 +23,17 @@ import {
   withQuery,
 } from './todoist-payloads';
 
-export type { TodoistProject, TodoistTask, TodoistUser } from './todoist-payloads';
+export type { TodoistDue, TodoistProject, TodoistTask, TodoistUser } from './todoist-payloads';
 
 const API_BASE_URL = 'https://api.todoist.com/api/v1';
 const JSON_CONTENT_TYPE = 'application/json';
 const PAGE_SIZE = 200;
 /** Guards against a server that keeps handing back a cursor; 200 pages is far past any real vault. */
 const MAX_PAGES = 200;
+/** Todoist runs a command only once per uuid, so a random one keeps two commands from being taken for one. */
+const COMMAND_UUID_LENGTH = 32;
+/** The one wording Todoist clears a due date by; a null date is accepted and ignored. */
+const NO_DUE_DATE = 'no date';
 
 const logger = new Logger('Mirror Tasks:Todoist');
 
@@ -84,6 +92,24 @@ export class TodoistApiClient {
     return toTodoistTask(await this.post(taskPath(taskId), { labels }));
   }
 
+  async updateTaskPriority(taskId: string, priority: number): Promise<void> {
+    await this.post(taskPath(taskId), { priority });
+  }
+
+  /** Through the Sync API, the only place that takes a date and a recurrence together and keeps both. */
+  async updateTaskDue(taskId: string, due: TodoistDue): Promise<void> {
+    await this.runCommand('item_update', { id: taskId, due: toDuePayload(due) });
+  }
+
+  /** Lets Todoist find the first date of a recurrence rule itself. */
+  async updateTaskDueString(taskId: string, dueString: string, lang: string): Promise<void> {
+    await this.post(taskPath(taskId), { due_string: dueString, due_lang: lang });
+  }
+
+  async clearTaskDue(taskId: string): Promise<void> {
+    await this.post(taskPath(taskId), { due_string: NO_DUE_DATE, due_lang: 'en' });
+  }
+
   async deleteTask(taskId: string): Promise<void> {
     await this.request({ method: 'DELETE', path: taskPath(taskId) });
   }
@@ -91,6 +117,17 @@ export class TodoistApiClient {
   /** Todoist completes a task through this dedicated action, not a general field update. */
   async completeTask(taskId: string): Promise<void> {
     await this.request({ method: 'POST', path: taskPath(taskId, 'close') });
+  }
+
+  /**
+   * Completes a recurring task as well, which the close action would only move to its next date, and
+   * is the only way to say when a task was completed.
+   */
+  async completeTaskForGood(taskId: string, completedAt?: string): Promise<void> {
+    await this.runCommand('item_complete', {
+      id: taskId,
+      ...(completedAt === undefined ? {} : { completed_at: completedAt }),
+    });
   }
 
   async reopenTask(taskId: string): Promise<void> {
@@ -157,6 +194,12 @@ export class TodoistApiClient {
 
   private async post(path: string, payload: Record<string, unknown>): Promise<unknown> {
     return this.request({ method: 'POST', path, payload });
+  }
+
+  private async runCommand(type: string, args: Record<string, unknown>): Promise<void> {
+    const uuid = randomToken(COMMAND_UUID_LENGTH, Math.random);
+
+    throwOnFailedCommand(await this.post('/sync', { commands: [{ type, uuid, args }] }), uuid);
   }
 
   private async request(call: ApiCall): Promise<unknown> {
