@@ -4,53 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "789d31e979307ad1",
+        "id": "ae42b1a9b5373d58",
         "type": "tabs",
         "children": [
           {
-            "id": "80fffa0d1a0c7068",
+            "id": "b5d9a92c58d2143d",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Test Note.md",
-                "mode": "source",
+                "file": "Weekend plans.md",
+                "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Test Note"
-            }
-          },
-          {
-            "id": "c374b55ec6c7961f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "move tasks test area/Another test note.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Another test note"
-            }
-          },
-          {
-            "id": "8bba283d37a5eff3",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Repro completed tree.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Repro completed tree"
+              "title": "Weekend plans"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -217,10 +188,11 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "8bba283d37a5eff3",
+  "active": "b5d9a92c58d2143d",
   "lastOpenFiles": [
-    "Test Note.md",
+    "Weekend plans.md",
     "Repro completed tree.md",
+    "Test Note.md",
     "move tasks test area/Direkt Grandchild test.md",
     "move tasks test area/Another test note.md",
     "move tasks test area",

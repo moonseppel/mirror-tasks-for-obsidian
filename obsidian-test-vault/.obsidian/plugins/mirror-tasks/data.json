@@ -1,0 +1,393 @@
+{
+  "relativeTaskSourcePath": "",
+  "syncWholeVault": true,
+  "sourceTag": "",
+  "ignoreFilePatterns": "",
+  "projectId": "6hRvxww6q685Jg2c",
+  "projectName": "Inbox",
+  "syncIntervalMinutes": 5,
+  "debugMode": false,
+  "lastCredentialReminderAt": 0,
+  "taskLinks": [
+    {
+      "blockId": "mt-mkkiji-130i3esb",
+      "providerTaskId": "6jGG7wQWf3Wvwprc",
+      "lastSyncedTitle": "another nesting testji",
+      "lastSyncedDescription": "\t- [ ] direct grandchild, now take a look at that #tag",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "move tasks test area/Direkt Grandchild test.md"
+    },
+    {
+      "blockId": "mt-mkkiji-peeq20ts",
+      "providerTaskId": "6jGG7wXcJX5cvQ8c",
+      "lastSyncedTitle": "but this is a task that should now get synced.",
+      "lastSyncedDescription": "Obsidian Task Sync ID: \nTestitesti",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "move tasks test area/Another test note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-shkp0s67",
+      "providerTaskId": "6jGG7wWMPjMQG636",
+      "lastSyncedTitle": "Call the dentist",
+      "lastSyncedDescription": "- task description\n\nObsidian Task Sync ID: ",
+      "lastSyncedTags": [
+        "taginthemiddle"
+      ],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-07azhgbi",
+      "providerTaskId": "6jGG7wg5wpCX26Pc",
+      "lastSyncedTitle": "Nested parent changed in Todoist",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-1xo2s7hz",
+      "providerTaskId": "6jGG7whR4MmF56f6",
+      "lastSyncedTitle": "Nested child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-rtq5idhe",
+      "providerTaskId": "6jGG7wjQxvGPcVx6",
+      "lastSyncedTitle": "neuer task",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-ve7fum34",
+      "providerTaskId": "6jGG7whjCmx6qXq6",
+      "lastSyncedTitle": "this is a nested task that now gets synced.",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-mkkiji-rtq5idhe",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-9u5h27dw",
+      "providerTaskId": "6jGG7wpwPh935Cvc",
+      "lastSyncedTitle": "not nested grandchild 2",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-ckdsm19x",
+      "providerTaskId": "6jGG7wwfqJCW5PR6",
+      "lastSyncedTitle": "nest great-grandchild",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-mkkiji-9u5h27dw",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-y8b9i9bf",
+      "providerTaskId": "6jGG7x492hQwcJwc",
+      "lastSyncedTitle": "some description",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-mkkiji-ckdsm19x",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-y6e8mrc5",
+      "providerTaskId": "6jGG7x4Rj7PfxR46",
+      "lastSyncedTitle": "another nesting testji",
+      "lastSyncedDescription": "\t- [ ] direct grandchild, now take a look at that #tag ",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-b9tg19cg",
+      "providerTaskId": "6jGG7x3FppFhQMcc",
+      "lastSyncedTitle": "Test for complex description",
+      "lastSyncedDescription": "- this is a bullet point in the description.\n  This should still be part of the bullet point. I pressed shift + enter for new line here.\nThis should not be part of the bullet point, but part of the description. It is still indented as the bullet point, but a new paragraph or something in Obsidian. I pressed enter and then backspace twice to remove the bullet point.\n\nThis should also be part of the description. I pressed enter and then shift+ enter, to keep the indention. The description should not end on new lines, but on less (not more!) intendtion.",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "mt-mkkiji-3b691g5t",
+      "providerTaskId": "6jGHp4C5RhpQXmGc",
+      "lastSyncedTitle": "Repro parent",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-kb72j9vy",
+      "providerTaskId": "6jGHp4Hq4jm48vH6",
+      "lastSyncedTitle": "Repro child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-qhiaoqda",
+      "providerTaskId": "6jGHp4M58m2MrWpc",
+      "lastSyncedTitle": "Repro grandchild",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-mkkiji-kb72j9vy",
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-c7hmzorn",
+      "providerTaskId": "6jGHp4W6wC2xFm6c",
+      "lastSyncedTitle": "Repro open parent (poll test)",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-t04m3q7y",
+      "providerTaskId": "6jGHp4XpqW7G3gC6",
+      "lastSyncedTitle": "Repro done child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-mkkiji-c7hmzorn",
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-53uec5rh",
+      "providerTaskId": "6jGHp4jM9Cc5Crmc",
+      "lastSyncedTitle": "Repro done parent",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-4jzueua1",
+      "providerTaskId": "6jGHp4r87QfFjxc6",
+      "lastSyncedTitle": "Repro open child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-90na0zwf",
+      "providerTaskId": "6jGHp4rJxHXx8jr6",
+      "lastSyncedTitle": "This ist a test with 📅 2026-09-21 today",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-mkkiji-hbwrsg7v",
+      "providerTaskId": "6jGHp4vCVfCf8Gv6",
+      "lastSyncedTitle": "this is one from yesterday in the end",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Repro completed tree.md"
+    },
+    {
+      "blockId": "mt-ghneuc-ar1r3yp0",
+      "providerTaskId": "6jGHpvgXmXpjP7V6",
+      "lastSyncedTitle": "Plan the garden party",
+      "lastSyncedDescription": "Keep it small this year:\n- eight guests at most\n- start at 4 pm",
+      "lastSyncedTags": [
+        "garden"
+      ],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-dswfcs5v",
+      "providerTaskId": "6jGHpvhCMwCF9vmc",
+      "lastSyncedTitle": "Send the invitations",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-ghneuc-ar1r3yp0",
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-enrz67ee",
+      "providerTaskId": "6jGHpvpJqVjfq2F6",
+      "lastSyncedTitle": "Buy charcoal and drinks",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [
+        "shopping"
+      ],
+      "lastSyncedParentBlockId": "mt-ghneuc-ar1r3yp0",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-kk8pqv2k",
+      "providerTaskId": "6jGHpvr5C7WG52pc",
+      "lastSyncedTitle": "Repair the bike",
+      "lastSyncedDescription": "The rear brake is squeaking.",
+      "lastSyncedTags": [
+        "home"
+      ],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-5nlvegaw",
+      "providerTaskId": "6jGHpvpr4FCCfW9c",
+      "lastSyncedTitle": "Return the library books",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-oywbzykh",
+      "providerTaskId": "6jGHpvwX2J6RJW86",
+      "lastSyncedTitle": "Call Grandma",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Weekend plans.md"
+    }
+  ],
+  "orphanedTasks": [
+    {
+      "providerTaskId": "6hXqmX9XpgHgqPV6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmXGvjXp6Gq66",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmXPmG2wvWwHc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmXRCX3MFqXwc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmXVQgjhXX466",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmXcWRXmMwMR6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798484737175
+    },
+    {
+      "providerTaskId": "6hXqmc4gvp2372Mc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmc9jmMRVjpVc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmcF6XP6FR986",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmcGm6h9893cc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmcQwMxxqQvMc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmf5Fcr83wQW6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmcvQFj9rpp4c",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmqVcMPh2r5mc",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmfCvjFv72Mv6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqmfPRRwQJQ3P6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    },
+    {
+      "providerTaskId": "6hXqp7x7jqV8Rgg6",
+      "firstSeenOrphanedAt": 1798306056183,
+      "removalDueAt": 1798497327726
+    }
+  ],
+  "knownProjects": [
+    {
+      "id": "6hRvxww6q685Jg2c",
+      "name": "Inbox",
+      "isDefault": true
+    },
+    {
+      "id": "6hWW87wv5jWrrQPV",
+      "name": "totodistproject",
+      "isDefault": false
+    },
+    {
+      "id": "6hWXgJfjCPMq468v",
+      "name": "task-bridge test 1789561298279",
+      "isDefault": false
+    },
+    {
+      "id": "6hWr5V2QhcjMGfRQ",
+      "name": "task-bridge test 1789658265200",
+      "isDefault": false
+    },
+    {
+      "id": "6jGHr4xpXv48gPwm",
+      "name": "City trip",
+      "isDefault": false
+    },
+    {
+      "id": "6jGJ6F7Q9JJ43XHJ",
+      "name": "Weekend plans",
+      "isDefault": false
+    }
+  ],
+  "providerCredentials": {
+    "apiTokenSecretName": "todoist-test-token"
+  }
+}

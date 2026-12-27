@@ -15,7 +15,10 @@
               "state": {
                 "file": "Test Note.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "Test Note"
@@ -173,6 +176,6 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "43b8ea10c62b694b",
+  "active": "9f9ef32205bb7afa",
   "lastOpenFiles": []
 }
