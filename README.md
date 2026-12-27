@@ -9,7 +9,7 @@ Created by [Jan Pralle](https://www.linkedin.com/in/jan-pralle/). Please [report
 - Syncs titles, completion, descriptions, tags, subtasks and deletions in both directions
 - Syncs the whole vault, a folder or a single note, optionally only tasks with a certain tag
 - Works on desktop and mobile
-- Works alongside the [Tasks](https://publish.obsidian.md/tasks/) plugin
+- Compatible with the [Tasks](https://publish.obsidian.md/tasks/) plugin: syncs its due date, recurrence, priority and completion date
 
 ## Installation
 
@@ -60,9 +60,24 @@ In **Settings → Mirror Tasks**:
 | Indented task below the task | Sub-task |
 
 - **When it syncs**: when Obsidian starts, shortly after you edit a note, at the interval you set, and when you run **Sync now** from the command palette.
-- **Changes on both sides**: the newer one wins, separately for title, completion, description, tags and parent task.
+- **Changes on both sides**: the newer one wins, separately for title, completion, description, tags, parent task and each field of the Tasks plugin.
 - **Deleting**: a task deleted on one side is deleted on the other, unless it was renamed there in the meantime.
 - **Moving a task out of the synced notes**: its Todoist task is removed after about two days, unless you move it back.
+
+## With the Tasks plugin
+
+Mirror Tasks is compatible with the [Tasks](https://publish.obsidian.md/tasks/) plugin. While it is enabled, these of its fields sync in both directions, in its emoji and its Dataview format:
+
+| Tasks plugin | In Todoist |
+| --- | --- |
+| Due date | Due date. A time set in Todoist is kept there |
+| Recurrence | Recurring due date |
+| Priority: highest or high / medium / low or lowest / none | Priority 1 / 2 / 3 / 4 |
+| Completion date | Completion date, sent when you complete the task |
+
+- **Completing a recurring task**: in Obsidian, the task is completed in Todoist and the new line of the Tasks plugin becomes a new task. In Todoist, the line stays open and gets the next due date.
+- **Recurrence the other side does not support**, such as `every 2 months on the 15th` in Todoist: it is only named in the task's description there.
+- **Not synced**: a completion date you change later, and all other fields, such as the created, scheduled and start dates.
 
 ## Good to know
 
@@ -72,7 +87,6 @@ In **Settings → Mirror Tasks**:
 - Changes to a completed task sync only after you reopen it.
 - An open task below a completed one is not created in Todoist until the parent is reopened.
 - Any mark in the checkbox counts as completed, including custom ones such as `[/]`.
-- Dates and other fields of the Tasks plugin stay in your notes, but are not synced yet.
 - Todoist labels that are not valid Obsidian tags, such as labels with spaces, stay in Todoist only.
 
 ## Disclosures

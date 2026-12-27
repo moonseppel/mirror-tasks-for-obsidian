@@ -106,7 +106,7 @@ The plugin uses a provider abstraction pattern to support multiple task managers
 - **Providers authenticate themselves** — how a provider is authenticated varies too much to model centrally, so the provider draws its own credential rows and owns the values behind them; the settings tab only asks whether it is ready to connect
 - **Transport port** — provider clients speak to an `HttpClient` rather than to a concrete transport, so the plugin can use Obsidian's `requestUrl` (CORS-free, works on desktop and mobile) while the integration tests drive the identical code over `fetch`
 - **Clear error handling and user feedback** — failures are typed (`not-configured`, `project-missing`, `invalid-credentials`, `rate-limited`, `unreachable`, `server-error`, `unexpected`) and surfaced in the settings tab
-- **Tasks plugin support** — reading whether the Tasks plugin is enabled and recognizing its fields lives in a module of its own, `src/services/tasks-plugin/`
+- **Tasks plugin support** — reading whether the Tasks plugin is enabled and which format it writes, and reading and writing its fields, lives in a module of its own, `src/services/tasks-plugin/`; how priorities and recurrence rules translate is the provider's business, in `src/services/todoist/`
 - **Task source** — one module decides which tasks are in scope and which vault changes matter, derived fresh from the settings every time rather than stored
 - **Task identity** — each synced line carries an Obsidian block id such as `^mt-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
 - **Duplicate avoidance** — the same block id is also embedded in the provider task's description, so a line `data.json` has lost track of can be found and re-linked instead of duplicated, and a per-device tag keeps two devices from ever minting the same id in the first place
@@ -152,6 +152,25 @@ next poll.
 
 An empty checkbox (`[ ]`) means "todo" state. Everything else inside the brackets means "done", whether or not the [Tasks](https://publish.obsidian.md/tasks/) plugin is installed.
 
+### Fields of the Tasks plugin
+
+While the Tasks plugin is enabled, its due date, recurrence, priority and completion date sync as well.
+Without it, they are ordinary text in the title. A changed field is replaced where it stands, and a
+new one is written where the Tasks plugin would put it, in the format its settings name.
+
+- **Due date** — only the day is compared, in the device's time zone. A time of day in Todoist is kept when a new day is pushed
+- **Recurrence** — compared by meaning, so your own wording stays. `when done` is Todoist's `every!`. Todoist keeps date and rule as one value, so both are always written together. A rule without a due date gets the first date Todoist finds for it
+- **Priority** — highest and high are both Todoist's priority 1, low and lowest both 3. A pulled 1 is written as high and a pulled 3 as low, and neither replaces a level that already means the same
+- **Completion date** — sent together with the completion, as midnight. Todoist ignores a later change, so that stays in the note. Completing in Todoist writes the date along with the checkbox, and reopening there removes it
+
+A line that recurs is completed in Todoist for good, since the Tasks plugin writes the next occurrence
+as a line of its own, which becomes a new task. Completing it in Todoist moves the due date instead, and
+the line follows.
+
+A rule only one side can express stays there. The other side does not recur, and its description gets a
+sentence naming the rule, which is never synced back and goes away when it no longer applies. The rules
+both sides can express are listed in `recurrence-wording.test.ts`.
+
 ### Which tasks are synced
 
 - **Note or folder** — a note syncs just that note; a folder syncs every note under it, however deeply nested
@@ -183,7 +202,7 @@ that, and tells you once so the change is never silent.
 
 ### What wins when both sides changed
 
-Title, state, description, tags and parent are each judged on their own: a conflict on one field
+Title, state, description, tags, parent, priority, due date and recurrence are each judged on their own: a conflict on one field
 never affects what happens to another. A change on only one side always wins outright: it is pushed
 or pulled, no contest. When both sides changed a field since they last agreed, and to different
 values, it is a genuine conflict, and the newer edit wins — the note's modification time against
@@ -287,8 +306,9 @@ of it.
 ## Known limitations in detail
 
 - Any checkbox character other than a space counts as done, so a custom state such as `[/]` or `[-]` syncs as a completed task
-- The values of the Tasks plugin's fields, such as a due date, are not synced yet; they stay in the line untouched
-- A line resurrected from a Todoist edit is appended as a plain `- [ ]` line at the end of its note, carrying only the title; its original position and list marker are not restored
+- Of the Tasks plugin's fields, only the due date, recurrence, priority and completion date are synced; the others stay in the line untouched. The created date cannot be synced, since Todoist does not allow setting it
+- A due date that does not exist, such as `2026-02-31`, is left alone on both sides
+- A line resurrected from a Todoist edit is appended as a plain `- [ ]` line at the end of its note, carrying only the title at first, with the fields of the Tasks plugin following on the next sync; its original position and list marker are not restored
 - A Todoist label containing a space, any other character a `#tag` cannot hold, or nothing but digits is left untouched in Todoist rather than synced into the note
 - Tasks created directly in Todoist are not pulled into a note, unless they are a sub-task nested under a task this plugin already syncs. Otherwise, only tasks this plugin created are followed, which is what "partial two-way sync" means
 - Conflicts are resolved by comparing the device's clock with Todoist's, so a device whose clock is badly off can pick the wrong winner

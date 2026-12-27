@@ -43,3 +43,11 @@
 41. The changes needed to support the Tasks plugin should be placed in a separate module, if possible. Or as separate sub-modules of existing modules, if an own module if not possible.
 42. Nesting a child under a completed parant behaves unexpected in Todoist. The parent is ignored on the first try and the child has to be again moved under its intended parent again tom ake it work. Since this is a Todoist specialty, it has to reside in the Todoist module.
 43. When any integration test is run against the Todoist API, it should time out after 10 seconds.
+44. Priorities are matched like in the list below (Obsidian to Todoist). When syncing back from Todoist, be sure that a 1 does not overwrite a "high" and so on.
+- Highest = 1
+- High = 1
+- Medium = 2
+- Low = 3
+- Lowest = 3
+- None = 4
+45. Datetimes just lose their time, when synced to date, but may not overwrite a time whne being synced back. When date syncs to datetime, datetime gets 0:00:00 time. Timezone is always local time of the device in which the code runs.
