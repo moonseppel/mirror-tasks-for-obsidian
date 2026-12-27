@@ -76,7 +76,7 @@ Mirror Tasks is compatible with the [Tasks](https://publish.obsidian.md/tasks/) 
 | Completion date | Completion date, sent when you complete the task |
 
 - **Completing a recurring task**: in Obsidian, the task is completed in Todoist and the new line of the Tasks plugin becomes a new task. In Todoist, the line stays open and gets the next due date.
-- **Recurrence the other side does not support**, such as `every 2 months on the 15th` in Todoist: it is only named in the task's description there.
+- **Recurrence the other side does not support**, such as `every 2 months on the 15th` in Todoist: it is only named in the task's description there. Recurrence rules from Todoist are read in English and German only.
 - **Not synced**: a completion date you change later, and all other fields, such as the created, scheduled and start dates.
 
 ## Good to know

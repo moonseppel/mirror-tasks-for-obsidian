@@ -159,7 +159,7 @@ Without it, they are ordinary text in the title. A changed field is replaced whe
 new one is written where the Tasks plugin would put it, in the format its settings name.
 
 - **Due date** — only the day is compared, in the device's time zone. A time of day in Todoist is kept when a new day is pushed
-- **Recurrence** — compared by meaning, so your own wording stays. `when done` is Todoist's `every!`. Todoist keeps date and rule as one value, so both are always written together. A rule without a due date gets the first date Todoist finds for it
+- **Recurrence** — compared by meaning, so your own wording stays. `when done` is Todoist's `every!`. Todoist keeps date and rule as one value, so both are always written together. A rule without a due date gets the first date Todoist finds for it, also when the line has a scheduled or start date: those mean something else and are never sent as a due date. So the first date can lie before them, and taking only the due date out of a recurring line gives it a new one
 - **Priority** — highest and high are both Todoist's priority 1, low and lowest both 3. A pulled 1 is written as high and a pulled 3 as low, and neither replaces a level that already means the same
 - **Completion date** — sent together with the completion, as midnight. Todoist ignores a later change, so that stays in the note. Completing in Todoist writes the date along with the checkbox, and reopening there removes it
 
@@ -168,8 +168,26 @@ as a line of its own, which becomes a new task. Completing it in Todoist moves t
 the line follows.
 
 A rule only one side can express stays there. The other side does not recur, and its description gets a
-sentence naming the rule, which is never synced back and goes away when it no longer applies. The rules
-both sides can express are listed in `recurrence-wording.test.ts`.
+sentence naming the rule, which is never synced back and goes away when it no longer applies, which can
+take until the following sync. The rules both sides can express are listed in `recurrence-wording.test.ts`.
+`every 2 weeks on Monday, Thursday` is not one of them: Todoist accepts it, but repeats it every week.
+
+Todoist keeps a rule in the language it was entered in. English and German ones are read, the German
+ones listed in `german-wording.test.ts`; rules the plugin writes are always English, which works in an
+account of any language. Todoist also rewords some rules, and not every wording means what it seems to,
+so only those are read whose dates were checked against Todoist. `every weekend`, for one, is not: which
+day it falls on is a setting of the account.
+
+A series only one side knows goes on when the task is completed on the other:
+
+- **Only Todoist knows the rule** — completing the line, with any checkbox mark, moves the task to its next date. The line is opened again with that date, and a done or cancelled date is taken off. After the last occurrence it stays checked
+- **Only the Tasks plugin knows the rule** — completing the task in Todoist completes the line through the Tasks plugin, which adds the next occurrence where its settings say. If those lead through other statuses first, such as `[/]`, the line goes on until it is done. A rule with `when done` counts from the day of the sync. If the Tasks plugin cannot be asked, the line is only checked, with a warning in the log. A line with `🏁 delete` is removed as the Tasks plugin would, and the completed task stays in Todoist
+
+Some consequences of how the two plugins and Todoist work together:
+
+- Completing a line with `🏁 delete` in Obsidian makes the Tasks plugin remove it, so its task is deleted in Todoist rather than completed
+- Completing a parent task in Obsidian completes its open sub-tasks in Todoist, and the next sync checks them in the note. The next occurrence of a recurring parent has no sub-tasks, whereas completing the parent in Todoist reopens them
+- Todoist's activity list shows a completion under the day of the sync, not under the completion date
 
 ### Which tasks are synced
 
@@ -215,8 +233,9 @@ there is nothing to reconcile and neither side is touched.
 
 A task that carries this plugin's block id but has no live link back to it — because the line was
 edited out from under it, or `data.json` (the plugin's internal settings store) was reset — is orphaned.
-After an hour, its description is updated with a notice that it will be removed in two days, and
-that date is recorded in the plugin's own data, never read back from the notice text. If it is
+After an hour, its description is updated with a notice that it will be removed in two days, naming
+the time on the device that wrote it, and that date is recorded in the plugin's own data at once,
+never read back from the notice text. A notice already there, its record lost, is replaced. If it is
 re-linked before then, the notice is reverted and nothing more happens; otherwise it is removed
 once the date passes. You can stop the deletion process if you delete the ID from the task's
 description.
@@ -232,7 +251,18 @@ Todoist instead of being removed.
 
 Deleting a line always wins over an edit made in Todoist in the meantime: the task is deleted with
 that edit, and the line never comes back. The other way round, the line wins as well: if you changed
-its title or checkbox since the last sync, its task deleted in Todoist is created again.
+its title, checkbox, description, tags, due date, priority or recurrence since the last sync, its task
+deleted in Todoist is created again. Moving the line below another task does not count, and neither
+does swapping one rule Todoist does not support for another.
+
+Todoist deletes sub-tasks along with their parent. When a parent is created again, its deleted
+sub-tasks are too, at every depth and as the note shows them; the ones already checked stay as they are.
+When a line is removed, its description goes with it, and any sub-task that remains, because it was
+changed, completed or never synced, moves up to its level.
+
+A task created again has everything its line shows. What only Todoist knew is lost: comments, the time
+of day, labels that are no valid tags, and a recurrence rule the line could not express, together with
+the sentence naming it.
 
 Deleting a task line whose sub-tasks are still synced does not take them down with it: they are
 promoted to top-level in Todoist first, since Todoist itself would otherwise delete every descendant
