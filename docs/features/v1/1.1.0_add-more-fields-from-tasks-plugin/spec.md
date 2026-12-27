@@ -20,14 +20,21 @@
 - **WHEN** these changes are synced
 - **THEN** the task in Obsidian also gets the recurrence setting from task provider
 
-### Scenario: Add Created Date
-- **GIVEN** a task in Obsidian has a created date
-- **WHEN** a task is synced
-- **THEN** the task in the task provider also gets the created date from Obsidian
+### Scenario: Complete a Recurring Task
+- **GIVEN** a recurring task is synced
+- **WHEN** it is completed in Obsidian, where the Tasks plugin adds a new line for the next occurrence
+- **THEN** the task in the task provider is completed for good
+- **AND** the new line is synced as a new task
 
-- **GIVEN** a task in the task provider has a created date
-- **WHEN** a task is synced
-- **THEN** the task in Obsidian also gets the created date from taks provider
+- **WHEN** it is completed in the task provider, which moves it to its next date
+- **THEN** the line in Obsidian stays open and gets the next due date
+
+### Scenario: Recurrence the Other Side Does Not Support
+- **GIVEN** a task has a recurrence setting that cannot be expressed on the other side
+- **WHEN** the task is synced
+- **THEN** a warning is logged and a sentence naming that recurrence setting is added to the description on the other side
+- **AND** the sentence is never synced back, is updated when the recurrence setting changes, and is removed when it no longer applies
+- **AND** all other fields of the task are still synced
 
 ### Scenario: Add Completion Date
 - **GIVEN** a task in Obsidian has a completion date
@@ -61,3 +68,10 @@
 - Lowest = 3
 - None = 4
 2. Datetimes just lose their time, when synced to date, but may not overwrite a time whne being synced back. When date syncs to datetime, datetime gets 0:00:00 time. Timezone is always local time of the device in which the code runs.
+
+## Requirements
+1. The new fields are synced only while the Tasks plugin is enabled. Without it, everything works as before.
+2. A completion date is sent to Todoist together with the completion. Changing it afterwards has no effect in Todoist, so such a change stays in the note.
+
+## Non-Features
+1. The created date is not synced in either direction. Todoist does not allow setting it.
