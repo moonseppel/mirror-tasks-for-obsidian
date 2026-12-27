@@ -65,7 +65,6 @@ export interface SyncPass {
   readonly editedDescriptions: Map<number, EditedDescription>;
   readonly removals: LineRemoval[];
   readonly structure: StructuralEdit[];
-  readonly appended: string[];
   /** A remote reparent onto a parent living in another in-scope file, queued for `CrossFileParentSync`. */
   readonly pendingParentRelocations: PendingRelocation[];
   readonly outcome: SyncOutcome;
@@ -130,7 +129,6 @@ export function createSyncPass(
     editedDescriptions: new Map(),
     removals: [],
     structure: [],
-    appended: [],
     pendingParentRelocations: [],
     outcome: emptyOutcome(project.resolution),
   };
@@ -158,7 +156,6 @@ export function collectedEdits(pass: SyncPass): NoteEdits {
     removals: pass.removals,
     blocks: descriptionReplacements(pass),
     structure: pass.structure,
-    appended: pass.appended,
   };
 }
 

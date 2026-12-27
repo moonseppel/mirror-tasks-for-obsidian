@@ -15,7 +15,7 @@
 ### Scenario: Sync Conflicts
 - **GIVEN** a deletion and another change are synced together
 - **WHEN** a sync conflict arises
-- **THEN** the conflict is handled by the conflict resolution established in feature 5
+- **THEN** the note wins: a deleted line deletes its task, and an edited line recreates its deleted task
 
 ### Scenario: A task moved out of the synced project is not deleted
 - **GIVEN** a task created by this plugin is linked to a line in the source note
@@ -28,10 +28,10 @@
 
 1. A block id missing from the note counts as deleted only after staying absent for 60 seconds across passes, the same debounce `firstSeenUnrecognized` already gives creation, since a vault-sync tool can briefly deliver a stale note.
 2. A linked task missing from the project's fetched list is checked by a direct id lookup before any deletion: not found means genuinely deleted; found elsewhere means moved, and is left untouched with its link intact. Skipped once the note line is also already gone, since the outcome doesn't depend on the answer either way.
-3. A deletion conflicts with a concurrent edit by the same recency rule Feature 5 already uses for titles — note `stat.mtime` versus task `updated_at`, local winning on a tie or a missing timestamp — rather than a separate rule.
+3. A deletion conflicting with a concurrent edit is not resolved by recency: the note wins either way. A deleted line removes its task, and a line whose title or checkbox changed since the last sync recreates its deleted task.
 4. Remote deleted, local title changed: no remote timestamp exists to compare, so local wins — the task is recreated from the line and re-linked.
-5. Local line missing, remote title changed: compared against the note's overall last-modified time. Remote newer resurrects the line, appended with the task's current title; otherwise local wins and the task is deleted.
-6. Line removal and appending a resurrected line are new note-edit capabilities, applied with the same `vault.process`-based safety net as today's replacements.
+5. A local line deletion racing a remote edit of any field removes the task, and the edit with it. A deleted line is never added back to a note.
+6. Line removal is a note-edit capability applied with the same `vault.process`-based safety net as existing line replacements.
 
 ## Non-Features
 

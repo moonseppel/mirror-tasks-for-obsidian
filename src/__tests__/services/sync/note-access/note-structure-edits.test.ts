@@ -1,7 +1,7 @@
 import { LineGuard, NoteEdits, applyNoteEdits } from '../../../../services/sync/note-access/note-edits';
 
 function noteEdits(edits: Partial<NoteEdits>): NoteEdits {
-  return { replacements: [], removals: [], blocks: [], structure: [], appended: [], ...edits };
+  return { replacements: [], removals: [], blocks: [], structure: [], ...edits };
 }
 
 function guard(lines: readonly string[], lineNumber: number): LineGuard {

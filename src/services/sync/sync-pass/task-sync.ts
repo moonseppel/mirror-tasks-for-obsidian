@@ -126,7 +126,6 @@ export class TaskSync {
       provider: this.provider,
       links: this.links,
       grace: new GracePeriod(CREATION_GRACE_PERIOD_MS),
-      noteFor: this.noteFor,
       existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles ?? (() => Promise.resolve(false)),
     });
     this.remoteChildSync = new RemoteChildSync(this.links, getDeviceTag);
@@ -177,8 +176,6 @@ export class TaskSync {
     const context = {
       project: scope.project,
       takenBlockIds: scope.scannedBlockIds,
-      scannedPaths: scope.paths,
-      indentation: scope.indentation,
     };
     scope.outcomes.push(await this.missingLineSync.run(context));
 
@@ -248,7 +245,7 @@ export class TaskSync {
     }
   }
 
-  /** Lets a later run's missing-line sweep resurrect a deleted-but-conflicting line into the right file. */
+  /** Lets a later run tell which file a linked line lived in, even one that cannot be read then. */
   private recordLastKnownFile(pass: SyncPass, path: string): void {
     for (const blockId of pass.blockIdByLineNumber.values()) {
       const link = this.links.get(blockId);

@@ -92,55 +92,6 @@ describe('TaskSync across multiple files', () => {
     expect(note.content).not.toMatch(/Untagged task \^mt-/);
   });
 
-  it('resurrects a deleted-but-conflicting line into its last anchored file, not the first in scope', async () => {
-    jest.useFakeTimers();
-    const fileA = new FakeNote('- [ ] Unrelated ^mt-other');
-    const fileB = new FakeNote('- [ ] Buy milk ^mt-a1');
-    fileB.modifiedAt = 1_000;
-    const links = new TaskLinkStore([
-      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
-      { blockId: 'mt-other', providerTaskId: 'other-id', lastSyncedTitle: 'Unrelated' },
-    ]);
-    const removeTask = jest.fn().mockResolvedValue(undefined);
-    // Starts agreeing with the line, so establishing lastKnownFilePath below does not itself pull
-    // a title change; only changed to a conflicting title once the line is about to disappear.
-    let remoteTitle = 'Buy milk';
-    let remoteUpdatedAt: number | undefined;
-    const sync = makeMultiFileSync(
-      new Map([
-        ['A.md', fileA],
-        ['B.md', fileB],
-      ]),
-      links,
-      {
-        listTasks: () =>
-          Promise.resolve([
-            { id: TASK_ID, title: remoteTitle, updatedAt: remoteUpdatedAt },
-            { id: 'other-id', title: 'Unrelated' },
-          ]),
-        removeTask,
-      },
-    );
-
-    // Establishes mt-a1's lastKnownFilePath as B.md.
-    await sync.run(PROJECT);
-    expect(links.get('mt-a1')?.lastKnownFilePath).toBe('B.md');
-
-    // The line disappears from B.md, racing a remote title change newer than B.md's mtime.
-    fileB.content = '';
-    remoteTitle = 'Buy oat milk';
-    remoteUpdatedAt = 2_000;
-    await sync.run(PROJECT); // first pass to notice it missing, starting its grace period
-    jest.advanceTimersByTime(60_000);
-
-    const outcome = await sync.run(PROJECT);
-
-    expect(outcome).toMatchObject({ conflicted: 1, resurrectedLine: 1, removedTask: 0 });
-    expect(removeTask).not.toHaveBeenCalledWith(TASK_ID);
-    expect(fileB.content).toBe('- [ ] Buy oat milk ^mt-a1');
-    expect(fileA.content).toBe('- [ ] Unrelated ^mt-other');
-  });
-
   it('pulls a remote-only sub-task into the file its linked parent lives in, not another file in scope', async () => {
     const fileA = new FakeNote('- [ ] Unrelated ^mt-other');
     const fileB = new FakeNote('- [ ] Parent ^mt-parent1');

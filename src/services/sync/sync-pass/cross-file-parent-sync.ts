@@ -152,7 +152,6 @@ function insertUnderEdit(anchorLineNumber: number, expectedAnchorLine: string, l
     removals: [],
     blocks: [],
     structure: [{ kind: 'insert-under', anchor: { lineNumber: anchorLineNumber, expected: expectedAnchorLine }, lines }],
-    appended: [],
   };
 }
 
@@ -162,5 +161,5 @@ function removalEdit(lines: readonly string[], startLine: number, lineCount: num
     expected: lines[startLine + offset],
   }));
 
-  return { replacements: [], removals, blocks: [], structure: [], appended: [] };
+  return { replacements: [], removals, blocks: [], structure: [] };
 }

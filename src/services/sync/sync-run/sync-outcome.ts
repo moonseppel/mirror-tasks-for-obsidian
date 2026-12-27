@@ -11,8 +11,6 @@ export interface SyncOutcome {
   removedTask: number;
   /** A task recreated because it was deleted remotely while its line carried a newer local edit. */
   recreatedTask: number;
-  /** A line re-appended because its task carried a newer remote edit after the line was deleted. */
-  resurrectedLine: number;
   /** An orphaned or out-of-scope task given its removal notice. */
   flaggedOrphans: number;
   /** A flagged task that came back before its removal date, its notice reverted. */
@@ -42,7 +40,6 @@ const COUNTERS: readonly Counter[] = [
   'removedLine',
   'removedTask',
   'recreatedTask',
-  'resurrectedLine',
   'flaggedOrphans',
   'unflaggedOrphans',
   'removedOrphans',
@@ -60,7 +57,6 @@ export function emptyOutcome(projectResolution: ProjectResolution): SyncOutcome 
     removedLine: 0,
     removedTask: 0,
     recreatedTask: 0,
-    resurrectedLine: 0,
     flaggedOrphans: 0,
     unflaggedOrphans: 0,
     removedOrphans: 0,

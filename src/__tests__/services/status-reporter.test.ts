@@ -84,7 +84,6 @@ describe('StatusReporter.reportSyncOutcome for a sync that changed something', (
     ['removedLine', { removedLine: 1 }],
     ['removedTask', { removedTask: 1 }],
     ['recreatedTask', { recreatedTask: 1 }],
-    ['resurrectedLine', { resurrectedLine: 1 }],
     ['flaggedOrphans', { flaggedOrphans: 1 }],
     ['unflaggedOrphans', { unflaggedOrphans: 1 }],
     ['removedOrphans', { removedOrphans: 1 }],

@@ -122,7 +122,7 @@ export class CopiedLineSync {
     }
 
     const skipped = await this.noteFor(path).applyEdits(
-      { replacements: file.edits, removals: [], blocks: [], structure: [], appended: [] },
+      { replacements: file.edits, removals: [], blocks: [], structure: [] },
       indentation,
     );
 

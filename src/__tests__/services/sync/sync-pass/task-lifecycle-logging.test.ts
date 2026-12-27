@@ -114,23 +114,6 @@ describe('TaskSync logs every task and task line it creates or deletes at info',
     );
   });
 
-  it('logs a deleted line added back because its task was edited in Todoist afterwards', async () => {
-    jest.useFakeTimers();
-    const info = infoLogged();
-    const sync = makeSync(new FakeNote(''), linkedTo('Buy milk'), {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy oat milk', embeddedBlockId: 'mt-a1', updatedAt: 1_000 }),
-    });
-
-    await sync.run(PROJECT);
-    jest.advanceTimersByTime(GRACE_MS);
-    await sync.run(PROJECT);
-
-    expect(info).toHaveBeenCalledWith(
-      'Re-added a deleted line, since its task was edited in Todoist afterwards',
-      expect.objectContaining({ blockId: 'mt-a1' }),
-    );
-  });
-
   it('logs a line added for a sub-task created in Todoist', async () => {
     const info = infoLogged();
     const links = new TaskLinkStore([{ blockId: 'mt-p', providerTaskId: 'parent-task', lastSyncedTitle: 'Parent' }]);

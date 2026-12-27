@@ -61,7 +61,7 @@ In **Settings → Mirror Tasks**:
 
 - **When it syncs**: when Obsidian starts, shortly after you edit a note, at the interval you set, and when you run **Sync now** from the command palette.
 - **Changes on both sides**: the newer one wins, separately for title, completion, description, tags, parent task and each field of the Tasks plugin.
-- **Deleting**: a task deleted on one side is deleted on the other, unless it was renamed there in the meantime.
+- **Deleting**: a task deleted on one side is deleted on the other. Only a line you changed in the meantime is kept, and its task is created again.
 - **Moving a task out of the synced notes**: its Todoist task is removed after about two days, unless you move it back.
 
 ## With the Tasks plugin

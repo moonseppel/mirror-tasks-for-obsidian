@@ -230,10 +230,9 @@ Moving a task to a different Todoist project is not a deletion: it stays in that
 syncing with its line as before. Only if you then delete the line as well is the task left alone in
 Todoist instead of being removed.
 
-An edit made on the other side can undo a deletion instead of being silently lost. If you changed a
-line's title or checkbox since the last sync, its task deleted in Todoist is created again. If a
-task was renamed in Todoist after its note was last modified, its deleted line is added again at the
-end of the note it was last seen in.
+Deleting a line always wins over an edit made in Todoist in the meantime: the task is deleted with
+that edit, and the line never comes back. The other way round, the line wins as well: if you changed
+its title or checkbox since the last sync, its task deleted in Todoist is created again.
 
 Deleting a task line whose sub-tasks are still synced does not take them down with it: they are
 promoted to top-level in Todoist first, since Todoist itself would otherwise delete every descendant
@@ -285,7 +284,7 @@ it reveals this plugin's `^mt-` anchors in reading view, and it prints this plug
 to the developer console.
 
 The debug log records every decision a sync makes — which field was pushed or pulled and why, every
-task created, re-linked, removed or resurrected, every step of the orphan lifecycle — and every
+task created, re-linked or removed, every step of the orphan lifecycle — and every
 request to Todoist with its status and duration. Tasks are named by block id and Todoist task id
 only: titles, descriptions, tags, note text and your API token never appear in it, so it is safe to
 attach to a bug report. Without debug mode the plugin still logs its loading, every task and task
@@ -308,7 +307,6 @@ of it.
 - Any checkbox character other than a space counts as done, so a custom state such as `[/]` or `[-]` syncs as a completed task
 - Of the Tasks plugin's fields, only the due date, recurrence, priority and completion date are synced; the others stay in the line untouched. The created date cannot be synced, since Todoist does not allow setting it
 - A due date that does not exist, such as `2026-02-31`, is left alone on both sides
-- A line resurrected from a Todoist edit is appended as a plain `- [ ]` line at the end of its note, carrying only the title at first, with the fields of the Tasks plugin following on the next sync; its original position and list marker are not restored
 - A Todoist label containing a space, any other character a `#tag` cannot hold, or nothing but digits is left untouched in Todoist rather than synced into the note
 - Tasks created directly in Todoist are not pulled into a note, unless they are a sub-task nested under a task this plugin already syncs. Otherwise, only tasks this plugin created are followed, which is what "partial two-way sync" means
 - Conflicts are resolved by comparing the device's clock with Todoist's, so a device whose clock is badly off can pick the wrong winner

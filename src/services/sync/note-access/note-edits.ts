@@ -42,17 +42,12 @@ export interface NoteEdits {
   readonly removals: readonly LineRemoval[];
   readonly blocks: readonly BlockEdit[];
   readonly structure: readonly StructuralEdit[];
-  readonly appended: readonly string[];
 }
 
 export function hasAnyEdit(edits: NoteEdits): boolean {
-  const { replacements, removals, blocks, structure, appended } = edits;
+  const { replacements, removals, blocks, structure } = edits;
 
-  return replacements.length + removals.length + blocks.length + structure.length + appended.length > 0;
-}
-
-export function appendingOnly(lines: readonly string[]): NoteEdits {
-  return { replacements: [], removals: [], blocks: [], structure: [], appended: lines };
+  return replacements.length + removals.length + blocks.length + structure.length > 0;
 }
 
 /**
@@ -70,7 +65,7 @@ export function applyNoteEdits(content: string, edits: NoteEdits, indentation = 
   edits.blocks.filter((block) => stillReads(anchorOf(block))).forEach((block) => replaceBlock(lines, block));
   edits.structure.filter((edit) => guardsOf(edit).every(stillReads)).forEach((edit) => applyStructure(lines, edit));
 
-  return appendLines(lines.texts().join('\n'), edits.appended);
+  return lines.texts().join('\n');
 }
 
 /** The edits applyNoteEdits leaves out because a line guarding them no longer reads as the pass saw it. */
@@ -117,12 +112,4 @@ function applyStructure(lines: EditableLines, edit: StructuralEdit): void {
     case 'reindent':
       lines.reindent(edit.task.lineNumber, edit.indent);
   }
-}
-
-function appendLines(content: string, lines: readonly string[]): string {
-  if (lines.length === 0) {
-    return content;
-  }
-
-  return content.length === 0 ? lines.join('\n') : [content, ...lines].join('\n');
 }

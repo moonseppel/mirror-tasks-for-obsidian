@@ -1,5 +1,5 @@
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
-import { NewTask } from '../../../../services/task-provider';
+import { NewTask, ProviderTask } from '../../../../services/task-provider';
 import {
   FakeNote,
   PROJECT,
@@ -222,65 +222,30 @@ describe('TaskSync deletion and completion', () => {
     expect(links.get('mt-a1')).toBeUndefined();
   });
 
-  it('resurrects the line when the remote edit is newer than the note', async () => {
+  it.each<[string, Partial<ProviderTask>]>([
+    ['title', { title: 'Buy oat milk' }],
+    ['description', { description: 'Two bottles' }],
+    ['labels', { labels: ['shopping'] }],
+  ])('deletes the task of a deleted line even when its %s was edited in the provider afterwards', async (_field, edit) => {
     jest.useFakeTimers();
     const links = new TaskLinkStore([
-      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
+      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk', lastSyncedDescription: '', lastSyncedTags: [] },
     ]);
     const note = new FakeNote('# Nothing here');
     note.modifiedAt = 1_000;
-    const removeTask = jest.fn();
-    const sync = makeSync(note, links, {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy oat milk', updatedAt: 2_000 }),
-      removeTask,
-    });
-
-    await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
-
-    expect(await sync.run(PROJECT)).toMatchObject({ conflicted: 1, resurrectedLine: 1, removedTask: 0 });
-    expect(removeTask).not.toHaveBeenCalled();
-    expect(note.content).toBe('# Nothing here\n- [ ] Buy oat milk ^mt-a1');
-    expect(links.get('mt-a1')?.lastSyncedTitle).toBe('Buy oat milk');
-  });
-
-  it('deletes the task instead of resurrecting the line when the note is no older than the remote edit', async () => {
-    jest.useFakeTimers();
-    const links = new TaskLinkStore([
-      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
-    ]);
-    const note = new FakeNote('# Nothing here');
-    note.modifiedAt = 2_000;
     const removeTask = jest.fn().mockResolvedValue(undefined);
     const sync = makeSync(note, links, {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy oat milk', updatedAt: 2_000 }),
+      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk', updatedAt: 2_000, ...edit }),
       removeTask,
     });
 
     await sync.run(PROJECT);
     jest.advanceTimersByTime(60_000);
 
-    expect(await sync.run(PROJECT)).toMatchObject({ conflicted: 1, removedTask: 1, resurrectedLine: 0 });
+    expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 1 });
     expect(removeTask).toHaveBeenCalledWith(TASK_ID);
+    expect(note.content).toBe('# Nothing here');
     expect(links.get('mt-a1')).toBeUndefined();
-  });
-
-  it('deletes the task when the remote edit carries no last-modified time to compare', async () => {
-    jest.useFakeTimers();
-    const links = new TaskLinkStore([
-      { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
-    ]);
-    const removeTask = jest.fn().mockResolvedValue(undefined);
-    const sync = makeSync(new FakeNote('# Nothing here'), links, {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy oat milk' }),
-      removeTask,
-    });
-
-    await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
-
-    expect(await sync.run(PROJECT)).toMatchObject({ conflicted: 1, removedTask: 1 });
-    expect(removeTask).toHaveBeenCalledWith(TASK_ID);
   });
 
   it('drops the link without calling removeTask once a direct lookup confirms the task is gone too', async () => {

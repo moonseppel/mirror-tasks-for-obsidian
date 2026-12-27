@@ -107,28 +107,6 @@ describe('TaskSync syncing the due date', () => {
     expect(note.saves).toBe(0);
   });
 
-  it('gives a line restored from its task the due date and priority back', async () => {
-    jest.useFakeTimers();
-    const note = new FakeNote('Nothing here');
-    const links = linked({ lastSyncedDueDate: '2026-09-20', lastSyncedPriority: 'high', lastKnownFilePath: 'Tasks.md' });
-    const listTasks = remoteTasks({
-      id: TASK_ID,
-      title: 'Buy oat milk',
-      embeddedBlockId: 'mt-a1',
-      updatedAt: 1000,
-      dueDate: '2026-09-20',
-      priority: 'high',
-    });
-    const sync = makeSync(note, links, { listTasks }, TASKS_ENABLED);
-
-    await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
-    await sync.run(PROJECT);
-    await sync.run(PROJECT);
-
-    expect(note.content).toBe('Nothing here\n- [ ] Buy oat milk ⏫ 📅 2026-09-20 ^mt-a1');
-  });
-
   it('syncs nothing while the Tasks plugin is off', async () => {
     const note = new FakeNote('- [ ] Buy milk ^mt-a1');
 
