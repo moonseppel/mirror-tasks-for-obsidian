@@ -1,7 +1,7 @@
 {
   "id": "mirror-tasks",
   "name": "Mirror Tasks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.11.4",
   "description": "Sync the tasks in your notes with Todoist. Changes to titles, completion, descriptions, tags and subtasks go both ways.",
   "author": "Jan Pralle",
