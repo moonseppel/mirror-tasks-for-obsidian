@@ -3,6 +3,7 @@ import {
   ProviderAccount,
   ProviderProject,
   ProviderTask,
+  ScheduleChange,
   TaskPriority,
   TaskProvider,
 } from '../../services/task-provider';
@@ -20,6 +21,7 @@ export interface StubProviderOptions {
   updateTaskDescription?: (taskId: string, description: string) => Promise<void>;
   updateTaskLabels?: (taskId: string, labels: readonly string[]) => Promise<void>;
   updateTaskPriority?: (taskId: string, priority: TaskPriority | undefined) => Promise<void>;
+  updateTaskSchedule?: (taskId: string, change: ScheduleChange) => Promise<void>;
   completeTask?: (taskId: string) => Promise<void>;
   reopenTask?: (taskId: string) => Promise<void>;
   reparentTask?: (taskId: string, parentId: string | undefined, projectId: string) => Promise<boolean>;
@@ -50,6 +52,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
     updateTaskDescription: options.updateTaskDescription ?? notStubbed('updateTaskDescription'),
     updateTaskLabels: options.updateTaskLabels ?? notStubbed('updateTaskLabels'),
     updateTaskPriority: options.updateTaskPriority ?? notStubbed('updateTaskPriority'),
+    updateTaskSchedule: options.updateTaskSchedule ?? notStubbed('updateTaskSchedule'),
     completeTask: options.completeTask ?? notStubbed('completeTask'),
     reopenTask: options.reopenTask ?? notStubbed('reopenTask'),
     reparentTask: options.reparentTask ?? notStubbed('reparentTask'),
@@ -72,7 +75,7 @@ function withTaskDefaults(task: LooseProviderTask): ProviderTask {
 
 /** Todoist answers a create with the parent, state and fields it was actually given, unless a test overrides either. */
 function withCreatedTaskDefaults(requested: NewTask, created: LooseProviderTask): ProviderTask {
-  const { isCompleted, parentId, priority } = requested;
+  const { isCompleted, parentId, priority, dueDate } = requested;
 
-  return withTaskDefaults({ isCompleted, parentId, priority, ...created });
+  return withTaskDefaults({ isCompleted, parentId, priority, dueDate, ...created });
 }

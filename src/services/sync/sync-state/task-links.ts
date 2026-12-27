@@ -18,6 +18,7 @@ export interface TaskLink {
   /** The block id of the parent task both sides last agreed on, or undefined for top-level. */
   lastSyncedParentBlockId?: string;
   lastSyncedPriority?: TaskPriority;
+  lastSyncedDueDate?: string;
   /** The path of the file this block id was last found anchored in, across any pass. */
   lastKnownFilePath?: string;
 }
@@ -118,6 +119,7 @@ function isTaskLink(value: unknown): value is TaskLink {
     (value.lastSyncedTags === undefined || isStringArray(value.lastSyncedTags)) &&
     (value.lastSyncedParentBlockId === undefined || isNonEmptyString(value.lastSyncedParentBlockId)) &&
     (value.lastSyncedPriority === undefined || isTaskPriority(value.lastSyncedPriority)) &&
+    (value.lastSyncedDueDate === undefined || isNonEmptyString(value.lastSyncedDueDate)) &&
     (value.lastKnownFilePath === undefined || isNonEmptyString(value.lastKnownFilePath))
   );
 }

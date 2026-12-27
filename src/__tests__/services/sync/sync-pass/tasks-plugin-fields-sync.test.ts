@@ -3,9 +3,13 @@ import { NewTask } from '../../../../services/task-provider';
 import { FakeNote, PROJECT, TASK_ID, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
 
 const TASKS_ENABLED = { isTasksPluginEnabled: (): Promise<boolean> => Promise.resolve(true) };
+const DUE_DATE = '2026-09-20';
 
+/** The title and tags are what these scenarios are about; the due date is settled on both sides. */
 function linkedAs(lastSyncedTitle: string, lastSyncedTags: string[] = []): TaskLinkStore {
-  return new TaskLinkStore([{ blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle, lastSyncedTags }]);
+  return new TaskLinkStore([
+    { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle, lastSyncedTags, lastSyncedDueDate: DUE_DATE },
+  ]);
 }
 
 describe('TaskSync with Tasks plugin fields in a line', () => {
@@ -36,7 +40,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
       new FakeNote('- [ ] Buy milk 📅 2026-09-20 #errands ^mt-a1'),
       linkedAs('Buy milk'),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk' }),
+        listTasks: remoteTasks({ id: TASK_ID, dueDate: DUE_DATE, title: 'Buy milk' }),
         updateTaskLabels: async (_id, pushed) => {
           labels.push(pushed);
         },
@@ -54,7 +58,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
     const sync = makeSync(
       note,
       linkedAs('Buy milk', ['errands']),
-      { listTasks: remoteTasks({ id: TASK_ID, title: 'Buy oat milk', labels: ['errands'] }) },
+      { listTasks: remoteTasks({ id: TASK_ID, dueDate: DUE_DATE, title: 'Buy oat milk', labels: ['errands'] }) },
       TASKS_ENABLED,
     );
 
@@ -69,7 +73,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
       new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1'),
       linkedAs('Buy milk 📅 2026-09-20'),
       {
-        listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk 📅 2026-09-20' }),
+        listTasks: remoteTasks({ id: TASK_ID, dueDate: DUE_DATE, title: 'Buy milk 📅 2026-09-20' }),
         updateTaskTitle: async (_id, title) => {
           titles.push(title);
         },
@@ -85,7 +89,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
   it('stays settled once the cleaned title is in the provider', async () => {
     const links = linkedAs('Buy milk 📅 2026-09-20');
     const note = new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1');
-    const remote = { id: TASK_ID, title: 'Buy milk 📅 2026-09-20' };
+    const remote = { id: TASK_ID, dueDate: DUE_DATE, title: 'Buy milk 📅 2026-09-20' };
     const sync = makeSync(
       note,
       links,
@@ -104,7 +108,7 @@ describe('TaskSync with Tasks plugin fields in a line', () => {
 
   it('keeps the fields part of the title without the Tasks plugin', async () => {
     const sync = makeSync(new FakeNote('- [ ] Buy milk 📅 2026-09-20 ^mt-a1'), linkedAs('Buy milk 📅 2026-09-20'), {
-      listTasks: remoteTasks({ id: TASK_ID, title: 'Buy milk 📅 2026-09-20' }),
+      listTasks: remoteTasks({ id: TASK_ID, dueDate: DUE_DATE, title: 'Buy milk 📅 2026-09-20' }),
     });
 
     expect(await sync.run(PROJECT)).toMatchObject({ pushed: 0, pulled: 0, conflicted: 0 });

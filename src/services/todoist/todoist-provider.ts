@@ -1,8 +1,9 @@
 import { ObsidianHttpClient } from '../http/obsidian-http-client';
-import { NewTask, ProviderAccount, ProviderProject, ProviderTask, TaskPriority, TaskProvider } from '../task-provider';
+import { NewTask, ProviderAccount, ProviderProject, ProviderTask, ScheduleChange, TaskPriority, TaskProvider } from '../task-provider';
 import { childNoticesIn, withChildNotices, withoutChildNotices } from './child-notice';
 import { TodoistApiClient, TodoistProject, TodoistTask, TodoistUser } from './todoist-api-client';
 import { TodoistCredentials } from './todoist-credentials';
+import { localDueDate, onDate } from './todoist-due';
 import { TodoistNesting } from './todoist-nesting';
 import { fromApiPriority, toApiPriority } from './todoist-priority';
 
@@ -65,6 +66,21 @@ export class TodoistProvider implements TaskProvider {
     await this.api.updateTaskPriority(taskId, toApiPriority(priority));
   }
 
+  /** Reads the task first, so what the change leaves out, such as a time of day, is written back with it. */
+  async updateTaskSchedule(taskId: string, change: ScheduleChange): Promise<void> {
+    const due = (await this.api.getTask(taskId))?.due;
+
+    if (typeof change.dueDate === 'string') {
+      await this.api.updateTaskDue(taskId, onDate(due, change.dueDate));
+      return;
+    }
+
+    // A recurring task has to have a date, so removing it leaves the rule to find a new one.
+    await (due?.isRecurring === true
+      ? this.api.updateTaskDueString(taskId, due.string, due.lang)
+      : this.api.clearTaskDue(taskId));
+  }
+
   async completeTask(taskId: string): Promise<void> {
     await this.api.completeTask(taskId);
   }
@@ -109,6 +125,7 @@ function toProviderTask(task: TodoistTask): ProviderTask {
     labels: task.labels,
     parentId: task.parentId,
     priority: fromApiPriority(task.priority),
+    dueDate: task.due === undefined ? undefined : localDueDate(task.due),
   };
 }
 

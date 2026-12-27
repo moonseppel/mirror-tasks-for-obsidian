@@ -1,10 +1,17 @@
-import { taskFieldsOf, withTaskField } from '../../tasks-plugin/task-line-fields';
+import { hasImpossibleDueDate, taskFieldsOf, withTaskField } from '../../tasks-plugin/task-line-fields';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
-import { ProviderTask, TaskProvider } from '../../task-provider';
-import { TaskLinkStore } from '../sync-state/task-links';
+import { ProviderTask, ScheduleChange, TaskProvider } from '../../task-provider';
+import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
 import { samePriority } from './agreed-task-fields';
 import { syncField } from './field-sync';
-import { LinkedLine, recordTaskEdit } from './sync-pass';
+import { LinkedLine, recordTaskEdit, withLatestLink } from './sync-pass';
+
+/** The local changes to when a task is due, gathered so they reach the provider as one. */
+interface SchedulePush {
+  change: ScheduleChange;
+  agreed: Partial<TaskLink>;
+  fields: number;
+}
 
 /** Syncs the values of the Tasks plugin's fields, each on its own like every other field of a task. */
 export class TasksFieldSync {
@@ -18,6 +25,7 @@ export class TasksFieldSync {
 
   async sync(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
     await this.syncPriority(linked, remoteTask, format);
+    await this.syncSchedule(withLatestLink(linked, this.links), remoteTask, format);
   }
 
   private async syncPriority(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
@@ -41,6 +49,58 @@ export class TasksFieldSync {
       pull: () => {
         this.links.set({ ...link, lastSyncedPriority: remote });
         recordTaskEdit(line, (task) => withTaskField(task, 'priority', remote, format));
+        line.pass.outcome.pulled += 1;
+      },
+    });
+  }
+
+  /** Todoist keeps everything about when a task is due as one value, so it is written in one go. */
+  private async syncSchedule(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
+    const push: SchedulePush = { change: {}, agreed: {}, fields: 0 };
+
+    await this.syncDueDate(linked, remoteTask, format, push);
+
+    if (push.fields === 0) {
+      return;
+    }
+
+    const { line, link } = withLatestLink(linked, this.links);
+
+    await this.provider.updateTaskSchedule(link.providerTaskId, push.change);
+    this.links.set({ ...link, ...push.agreed });
+    line.pass.outcome.pushed += push.fields;
+  }
+
+  private async syncDueDate(
+    linked: LinkedLine,
+    remoteTask: ProviderTask,
+    format: TaskFieldFormat,
+    push: SchedulePush,
+  ): Promise<void> {
+    const { line, link } = linked;
+    const local = taskFieldsOf(line.task).dueDate;
+    const remote = remoteTask.dueDate;
+
+    if (hasImpossibleDueDate(line.task)) {
+      return;
+    }
+
+    await syncField(line, {
+      field: 'due date',
+      local,
+      remote,
+      lastSynced: link.lastSyncedDueDate,
+      remoteUpdatedAt: remoteTask.updatedAt,
+      settle: () => this.links.set({ ...link, lastSyncedDueDate: remote }),
+      push: () => {
+        push.change = { ...push.change, dueDate: local ?? null };
+        push.agreed = { ...push.agreed, lastSyncedDueDate: local };
+        push.fields += 1;
+        return Promise.resolve();
+      },
+      pull: () => {
+        this.links.set({ ...link, lastSyncedDueDate: remote });
+        recordTaskEdit(line, (task) => withTaskField(task, 'due', remote, format));
         line.pass.outcome.pulled += 1;
       },
     });

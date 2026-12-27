@@ -130,5 +130,6 @@ function toNewTodoistTask(task: NewTask, parentId: string | undefined): NewTodoi
     labels: task.labels,
     parentId,
     ...(task.priority === undefined ? {} : { priority: toApiPriority(task.priority) }),
+    ...(task.dueDate === undefined ? {} : { dueDate: task.dueDate }),
   };
 }

@@ -20,6 +20,13 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 /** What the Tasks plugin's fields say about a task, in the plugin's own terms. */
 export interface TaskFieldValues {
   readonly priority?: TaskPriority;
+  /** A day such as `2026-09-20`, in the device's time zone. */
+  readonly dueDate?: string;
+}
+
+/** What to change about when a task is due: a value left out stays as the provider has it, null removes it. */
+export interface ScheduleChange {
+  readonly dueDate?: string | null;
 }
 
 export interface ProviderTask extends TaskFieldValues {
@@ -83,6 +90,7 @@ export interface TaskProvider {
   updateTaskDescription(taskId: string, description: string): Promise<void>;
   updateTaskLabels(taskId: string, labels: readonly string[]): Promise<void>;
   updateTaskPriority(taskId: string, priority: TaskPriority | undefined): Promise<void>;
+  updateTaskSchedule(taskId: string, change: ScheduleChange): Promise<void>;
   /** A dedicated action rather than a field update, because that is how Todoist completes a task. */
   completeTask(taskId: string): Promise<void>;
   reopenTask(taskId: string): Promise<void>;

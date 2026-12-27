@@ -188,6 +188,7 @@ export class MissingLineSync {
       lastKnownFilePath: path,
       // The line carries only the title so far, so what the task holds has to read as still to be pulled.
       lastSyncedPriority: undefined,
+      lastSyncedDueDate: undefined,
     });
     logger.info('Re-added a deleted line, since its task was edited in Todoist afterwards', { ...linkIds(link), path });
   }

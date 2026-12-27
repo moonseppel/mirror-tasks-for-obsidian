@@ -1,7 +1,7 @@
 import { TaskFieldValues, TaskPriority, TaskProvider } from '../../task-provider';
 import { TaskLink } from '../sync-state/task-links';
 
-type AgreedTaskFields = Pick<TaskLink, 'lastSyncedPriority'>;
+type AgreedTaskFields = Pick<TaskLink, 'lastSyncedPriority' | 'lastSyncedDueDate'>;
 
 /** A provider with fewer levels keeps two priorities as one, which then count as the same. */
 export function samePriority(
@@ -26,5 +26,6 @@ export function agreedTaskFields(
 ): AgreedTaskFields {
   return {
     lastSyncedPriority: samePriority(provider, line.priority, created.priority) ? line.priority : undefined,
+    lastSyncedDueDate: line.dueDate === created.dueDate ? line.dueDate : undefined,
   };
 }
