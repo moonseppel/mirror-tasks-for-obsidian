@@ -1,4 +1,4 @@
-import { trailingFieldsStart } from '../../../services/tasks-plugin/tasks-fields';
+import { readField, removeField, trailingFieldsStart, writeField } from '../../../services/tasks-plugin/tasks-fields';
 
 /** What `trailingFieldsStart` reads as the run of fields, so a case can be stated as text. */
 function fieldsOf(text: string): string {
@@ -82,5 +82,74 @@ describe('trailingFieldsStart', () => {
 
   it('stops the run at plain text, leaving an earlier field in the title', () => {
     expect(fieldsOf('Pay 📅 2026-09-20 at the bank ✅ 2026-09-21')).toBe('✅ 2026-09-21');
+  });
+});
+
+describe('readField', () => {
+  it.each([
+    ['🔺', 'priority', 'highest'],
+    ['⏫', 'priority', 'high'],
+    ['🔼', 'priority', 'medium'],
+    ['🔽', 'priority', 'low'],
+    ['⏬️', 'priority', 'lowest'],
+    ['[priority:: lowest]', 'priority', 'lowest'],
+    ['🔁 every week on Monday, Friday when done', 'recurrence', 'every week on Monday, Friday when done'],
+    ['[repeat:: every day]', 'recurrence', 'every day'],
+    ['🗓️ 2026-09-20', 'due', '2026-09-20'],
+    ['(due:: 2026-09-20)', 'due', '2026-09-20'],
+    ['🔼 📅 2026-09-20 #errands ✅ 2026-09-21', 'completion', '2026-09-21'],
+  ] as const)('reads out of "%s" the %s %s', (fields, name, value) => {
+    expect(readField(fields, name)).toBe(value);
+  });
+
+  it('is nothing where the field is missing', () => {
+    expect(readField('⏳ 2026-09-20', 'due')).toBeUndefined();
+  });
+
+  it('counts the first of two, as the Tasks plugin does', () => {
+    expect(readField('📅 2026-09-20 📅 2026-09-21', 'due')).toBe('2026-09-20');
+  });
+});
+
+describe('writeField', () => {
+  it.each([
+    ['priority', 'high', 'emoji', '⏫'],
+    ['recurrence', 'every day', 'emoji', '🔁 every day'],
+    ['due', '2026-09-20', 'emoji', '📅 2026-09-20'],
+    ['completion', '2026-09-20', 'emoji', '✅ 2026-09-20'],
+    ['priority', 'high', 'dataview', '[priority:: high]'],
+    ['recurrence', 'every day', 'dataview', '[repeat:: every day]'],
+    ['due', '2026-09-20', 'dataview', '[due:: 2026-09-20]'],
+    ['completion', '2026-09-20', 'dataview', '[completion:: 2026-09-20]'],
+  ] as const)('writes %s %s in %s format so it reads back the same', (name, value, format, written) => {
+    expect(writeField('', name, value, format)).toBe(written);
+    expect(readField(written, name)).toBe(value);
+  });
+
+  it('replaces a field where it stands', () => {
+    expect(writeField('✅ 2026-09-21 📅 2026-09-20 #errands 🔼', 'due', '2026-10-01', 'emoji')).toBe(
+      '✅ 2026-09-21 📅 2026-10-01 #errands 🔼',
+    );
+  });
+
+  it('adds a field in the order the Tasks plugin writes them', () => {
+    expect(writeField('🆔 abc 🛫 2026-09-01 ✅ 2026-09-21', 'due', '2026-09-20', 'emoji')).toBe(
+      '🆔 abc 🛫 2026-09-01 📅 2026-09-20 ✅ 2026-09-21',
+    );
+    expect(writeField('📅 2026-09-20 #errands', 'priority', 'low', 'emoji')).toBe('🔽 📅 2026-09-20 #errands');
+  });
+});
+
+describe('removeField', () => {
+  it('takes the field out together with its space', () => {
+    expect(removeField('🔼 📅 2026-09-20 ✅ 2026-09-21', 'due')).toBe('🔼 ✅ 2026-09-21');
+  });
+
+  it('takes out every occurrence', () => {
+    expect(removeField('📅 2026-09-20 🔼 [due:: 2026-09-21]', 'due')).toBe('🔼');
+  });
+
+  it('leaves the text alone where the field is missing', () => {
+    expect(removeField('🔼  ✅ 2026-09-21', 'due')).toBe('🔼  ✅ 2026-09-21');
   });
 });

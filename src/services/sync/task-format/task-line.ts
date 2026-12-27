@@ -90,6 +90,11 @@ export function withTags(task: ParsedTaskLine, tags: readonly string[]): ParsedT
   return withText(task, appendTags(keptBody, tags.filter((tag) => !task.tags.includes(tag))), keptFields);
 }
 
+/** The line with its run of trailing fields rewritten, and everything else as it stands. */
+export function withFields(task: ParsedTaskLine, fields: string): ParsedTaskLine {
+  return fields === task.fields ? task : withText(task, task.body.trimEnd(), fields);
+}
+
 function withText(task: ParsedTaskLine, body: string, fields: string): ParsedTaskLine {
   const separator = body.length > 0 && fields.length > 0 ? ' ' : '';
   const { prefix, checkbox, blockId } = task;
