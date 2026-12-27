@@ -2,7 +2,7 @@ import { Logger } from '../../../utils/logger';
 import { TaskLineCompleter } from '../../tasks-plugin/task-line-completer';
 import { withTaskField } from '../../tasks-plugin/task-line-fields';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
-import { formatTaskLine, parseTaskLine } from '../task-format/task-line';
+import { ParsedTaskLine, formatTaskLine, parseTaskLine } from '../task-format/task-line';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 import { LinkedLine, latestTask, recordInsertBeside, recordRemoval, recordTaskEdit } from './sync-pass';
 
@@ -37,8 +37,7 @@ export class NextOccurrence {
     const completed = parsed[position];
 
     if (completed === undefined) {
-      recordInsertBeside(line, lines, []);
-      this.removeLine(linked);
+      this.replaceLine(linked, parsed[0], lines.slice(1));
       return true;
     }
 
@@ -49,11 +48,21 @@ export class NextOccurrence {
     return true;
   }
 
-  /** The line's own fields say to delete it once it is done. */
-  private removeLine({ line, link }: LinkedLine): void {
+  /**
+   * The line's own fields say to delete it once it is done. The next occurrence takes its place, and
+   * so what stands below it; the completed task is no longer followed and stays in the provider.
+   */
+  private replaceLine({ line, link }: LinkedLine, next: ParsedTaskLine | undefined, others: readonly string[]): void {
     logger.info('Removing a completed line, since its Tasks plugin fields say so', linkIds(link));
-    recordRemoval(line);
     this.links.delete(link.blockId);
-    line.pass.outcome.removedLine += 1;
+
+    if (next === undefined) {
+      recordRemoval(line);
+      line.pass.outcome.removedLine += 1;
+      return;
+    }
+
+    recordTaskEdit(line, () => next);
+    recordInsertBeside(line, [], others);
   }
 }

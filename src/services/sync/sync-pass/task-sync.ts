@@ -31,7 +31,8 @@ import {
 import { NO_TRAILING_FIELDS, ParsedTaskLine, TrailingFieldsFinder, isDone, parseTaskLine } from '../task-format/task-line';
 import { TaskLineCompleter } from '../../tasks-plugin/task-line-completer';
 import { TaskFieldFormat, trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
-import { TaskLinkStore, linkIds } from '../sync-state/task-links';
+import { subtreeSpan } from '../task-format/task-tree';
+import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 
 const logger = new Logger('Mirror Tasks:Sync');
 
@@ -309,8 +310,10 @@ export class TaskSync {
       return;
     }
 
-    if (line.task.blockId !== undefined && this.creationGrace.isPending(line.task.blockId)) {
-      logger.debug('New line waiting out the creation grace period', { blockId: line.task.blockId });
+    const { blockId } = line.task;
+
+    if (blockId !== undefined && !line.pass.lostWithParent.has(blockId) && this.creationGrace.isPending(blockId)) {
+      logger.debug('New line waiting out the creation grace period', { blockId });
       return;
     }
 
@@ -349,7 +352,7 @@ export class TaskSync {
     }
 
     if (this.lineSync.hasLocalEdit(linked)) {
-      await this.lineLinker.recreate(linked);
+      await this.recreateWithSubTasks(linked);
       return;
     }
 
@@ -360,6 +363,39 @@ export class TaskSync {
   }
 
   /**
+   * Todoist deletes sub-tasks along with their parent, so the ones of a line that is kept are created
+   * again too. Their links are dropped at once: should the pass fail before it reaches them, they are
+   * lines without a task by then, rather than lines whose task was deleted.
+   */
+  private async recreateWithSubTasks(linked: LinkedLine): Promise<void> {
+    const { pass } = linked.line;
+    const lost = await this.deletedSubTasksOf(linked.line);
+
+    await this.lineLinker.recreate(linked);
+
+    for (const link of lost) {
+      this.links.delete(link.blockId);
+      pass.lostWithParent.add(link.blockId);
+      logger.debug('A sub-task was deleted with its parent; creating it again', linkIds(link));
+    }
+  }
+
+  /** Checked sub-tasks stay as they are, and one Todoist still has was not deleted at all. */
+  private async deletedSubTasksOf(line: LineUnderSync): Promise<TaskLink[]> {
+    const deleted: TaskLink[] = [];
+
+    for (const link of openLinksBelow(line, this.links)) {
+      const isActive = line.pass.remoteTasks.has(link.providerTaskId);
+
+      if (!isActive && (await this.provider.getTask(link.providerTaskId)) === undefined) {
+        deleted.push(link);
+      }
+    }
+
+    return deleted;
+  }
+
+  /**
    * A task the active-list fetch didn't return but a direct lookup still finds — completed, moved
    * to another project, or both — still carries this plugin's block id, so it keeps syncing exactly
    * like a task found in the configured project.
@@ -367,6 +403,25 @@ export class TaskSync {
   private async syncAgainstTaskFoundElsewhere(linked: LinkedLine, found: ProviderTask): Promise<void> {
     await this.lineSync.syncEveryField(linked, found);
   }
+}
+
+/** A copied line is left out: its block id, and so the link, belongs to the line it was copied from. */
+function openLinksBelow({ pass, lineNumber }: LineUnderSync, links: TaskLinkStore): TaskLink[] {
+  const { endLineExclusive } = subtreeSpan(pass.lines, lineNumber, pass.indentation);
+  const found: TaskLink[] = [];
+
+  for (const [blockId, position] of pass.lineNumberByBlockId) {
+    const link = links.get(blockId);
+    const isBelow = position > lineNumber && position < endLineExclusive;
+    const isOwnLine = (link?.lastKnownFilePath ?? pass.path) === pass.path;
+    const task = parseTaskLine(pass.lines[position]);
+
+    if (link !== undefined && isBelow && isOwnLine && task !== undefined && !isDone(task)) {
+      found.push(link);
+    }
+  }
+
+  return found;
 }
 
 /** Resolves to how many edits were left unwritten because their lines changed while the pass ran. */

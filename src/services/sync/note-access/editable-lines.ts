@@ -1,5 +1,5 @@
 import { DEFAULT_INDENTATION, Indentation } from '../task-format/indentation';
-import { leadingWhitespace } from '../task-format/task-description';
+import { leadingWhitespace, readDescriptionBlock } from '../task-format/task-description';
 import { reindentBlock, subtreeSpan } from '../task-format/task-tree';
 
 interface Line {
@@ -34,6 +34,29 @@ export class EditableLines {
     const removed = new Set(origins);
 
     this.lines = this.lines.filter((line) => line.origin === undefined || !removed.has(line.origin));
+  }
+
+  /**
+   * Takes out a task line with its description, which would otherwise count as the description of the
+   * task above, and moves whatever else is nested under it up to its level.
+   */
+  removeTask(origin: number): void {
+    const position = this.positionOf(origin);
+
+    if (position === undefined) {
+      return;
+    }
+
+    const texts = this.texts();
+    const taskLine = texts[position];
+    const contentStart = position + 1 + readDescriptionBlock(texts, position, this.indentation).lineCount;
+    const removedLevels = this.indentation.levelOf(taskLine) + 1;
+
+    for (const line of this.lines.slice(contentStart, this.subtreeEnd(position))) {
+      line.text = leadingWhitespace(taskLine) + this.indentation.removeLevels(line.text, removedLevels);
+    }
+
+    this.lines.splice(position, contentStart - position);
   }
 
   insertBefore(origin: number, texts: readonly string[]): void {

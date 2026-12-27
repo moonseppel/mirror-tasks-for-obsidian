@@ -41,7 +41,12 @@ export type StructuralEdit =
   | { readonly kind: 'insert-under'; readonly anchor: LineGuard; readonly lines: readonly string[] }
   | { readonly kind: 'move-under'; readonly task: LineGuard; readonly newParent: LineGuard }
   | { readonly kind: 'reindent'; readonly task: LineGuard; readonly indent: string }
-  | { readonly kind: 'remove-task'; readonly task: LineGuard };
+  | {
+      readonly kind: 'remove-task';
+      readonly task: LineGuard;
+      /** Guarded line by line, since they go too: a description edited meanwhile keeps the whole task. */
+      readonly description: readonly LineGuard[];
+    };
 
 /** Everything one pass wants done to the note, applied together in the same atomic write. */
 export interface NoteEdits {
@@ -105,8 +110,9 @@ function guardsOf(edit: StructuralEdit): readonly LineGuard[] {
     case 'move-under':
       return [edit.task, edit.newParent];
     case 'reindent':
-    case 'remove-task':
       return [edit.task];
+    case 'remove-task':
+      return [edit.task, ...edit.description];
   }
 }
 
@@ -126,6 +132,6 @@ function applyStructure(lines: EditableLines, edit: StructuralEdit): void {
       lines.reindent(edit.task.lineNumber, edit.indent);
       return;
     case 'remove-task':
-      lines.removeAll([edit.task.lineNumber]);
+      lines.removeTask(edit.task.lineNumber);
   }
 }

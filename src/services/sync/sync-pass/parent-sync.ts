@@ -1,7 +1,7 @@
 import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
-import { LinkedLine, localParentBlockId, recordMoveUnder, recordPendingRelocation, recordReindent } from './sync-pass';
+import { LinkedLine, localParentBlockId, localParentLineNumber, recordMoveUnder, recordPendingRelocation, recordReindent } from './sync-pass';
 import { leadingWhitespace } from '../task-format/task-description';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
@@ -92,7 +92,7 @@ export class ParentSync {
   /** The line stays exactly where it is; only its own indentation and its subtree's move. */
   private pullToTopLevel(linked: LinkedLine): void {
     const { line, link } = linked;
-    const oldParentLineNumber = line.pass.parentLineNumbers.get(line.lineNumber);
+    const oldParentLineNumber = localParentLineNumber(line.pass, line.lineNumber);
 
     if (oldParentLineNumber === undefined) {
       // The note already reads as top-level; only the stored link disagreed.

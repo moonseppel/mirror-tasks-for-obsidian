@@ -16,6 +16,7 @@ import {
   DescriptionBlock,
   DescriptionContent,
   leadingWhitespace,
+  readDescriptionBlock,
   renderDescriptionBlock,
 } from '../task-format/task-description';
 import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
@@ -63,8 +64,13 @@ export interface SyncPass {
   readonly editedTasks: Map<number, ParsedTaskLine>;
   /** Each edited description's latest form, for the same reason. */
   readonly editedDescriptions: Map<number, EditedDescription>;
-  /** The task lines to take out, by line number: only once every other edit found its lines. */
+  /**
+   * The task lines to take out, applied last and from the top down: a parent's description has to be
+   * told from what stands below its sub-tasks before any of those are gone.
+   */
   readonly removedLineNumbers: Set<number>;
+  /** The sub-tasks deleted along with a parent that is created again, which need no grace period. */
+  readonly lostWithParent: Set<string>;
   readonly structure: StructuralEdit[];
   /** A remote reparent onto a parent living in another in-scope file, queued for `CrossFileParentSync`. */
   readonly pendingParentRelocations: PendingRelocation[];
@@ -129,6 +135,7 @@ export function createSyncPass(
     editedTasks: new Map(),
     editedDescriptions: new Map(),
     removedLineNumbers: new Set(),
+    lostWithParent: new Set(),
     structure: [],
     pendingParentRelocations: [],
     outcome: emptyOutcome(project.resolution),
@@ -233,12 +240,19 @@ export function recordPendingRelocation(line: LineUnderSync, newParentBlockId: s
   });
 }
 
+/** The line a task is nested under once this pass is done: one being removed leaves its place to its own parent. */
+export function localParentLineNumber(pass: SyncPass, lineNumber: number): number | undefined {
+  const parent = pass.parentLineNumbers.get(lineNumber);
+
+  return parent !== undefined && pass.removedLineNumbers.has(parent) ? localParentLineNumber(pass, parent) : parent;
+}
+
 /**
  * The block id of a line's nearest ancestor task line, or undefined for a top-level line or one
  * whose ancestor has no block id of its own yet (an empty-titled line, or one not synced at all).
  */
 export function localParentBlockId(pass: SyncPass, lineNumber: number): string | undefined {
-  const parentLineNumber = pass.parentLineNumbers.get(lineNumber);
+  const parentLineNumber = localParentLineNumber(pass, lineNumber);
 
   return parentLineNumber === undefined ? undefined : pass.blockIdByLineNumber.get(parentLineNumber);
 }
@@ -260,7 +274,12 @@ function taskLineReplacements(pass: SyncPass): LineEdit[] {
 }
 
 function taskRemovals(pass: SyncPass): StructuralEdit[] {
-  return [...pass.removedLineNumbers].map((lineNumber) => ({ kind: 'remove-task', task: guardAt(pass, lineNumber) }));
+  return [...pass.removedLineNumbers].map((lineNumber) => {
+    const { startLine, lineCount } = readDescriptionBlock(pass.lines, lineNumber, pass.indentation);
+    const description = Array.from({ length: lineCount }, (_, offset) => guardAt(pass, startLine + offset));
+
+    return { kind: 'remove-task', task: guardAt(pass, lineNumber), description };
+  });
 }
 
 function descriptionReplacements(pass: SyncPass): BlockEdit[] {

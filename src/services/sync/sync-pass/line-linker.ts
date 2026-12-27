@@ -92,6 +92,8 @@ export class LineLinker {
     const recreated = await this.createAndLink(line, link.blockId);
 
     if (recreated === undefined) {
+      // Its link still names the deleted task, which nothing can be nested under.
+      line.pass.blockIdByLineNumber.delete(line.lineNumber);
       logger.debug('Provider held the recreation back; the link stays as it is', linkIds(link));
       return;
     }

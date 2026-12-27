@@ -166,6 +166,17 @@ describe('TaskSync pulling the completion of a line whose recurrence only the Ta
     expect(complete).not.toHaveBeenCalled();
   });
 
+  it('hands the description of a line that is to be deleted to the next occurrence', async () => {
+    const { sync, note, task } = scenario(`${LINE}\n\tMy notes`, () => [NEXT], {
+      link: { lastSyncedDescription: 'My notes' },
+    });
+    task.description = `My notes\n\n${DESCRIPTION}`;
+
+    await sync.run(PROJECT);
+
+    expect(note.content).toBe(`${NEXT}\n\tMy notes`);
+  });
+
   it.each([
     ['the next occurrence in its place', [NEXT], `Start\n${NEXT}\nEnd`],
     ['nothing', [], 'Start\nEnd'],
