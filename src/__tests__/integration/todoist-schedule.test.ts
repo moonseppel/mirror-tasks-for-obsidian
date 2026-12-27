@@ -3,6 +3,24 @@ import { NewTodoistTask } from '../../services/todoist/todoist-payloads';
 import { apiToken, hasApiToken } from './api-token';
 import { FetchHttpClient } from './fetch-http-client';
 
+/** One of every kind of wording the plugin sends, whose acceptance it cannot check at runtime. */
+const SENT_RULES = [
+  'every day',
+  'every 3 days',
+  'every weekday',
+  'every 2 weeks',
+  'every monday, wednesday',
+  'every 2 weeks on monday, thursday',
+  'every 3 months',
+  'every 1st, 22nd, last day',
+  'every last day',
+  'every 2nd wednesday',
+  'every last friday',
+  'every 2 years',
+  'every january 15th',
+  'every! 3 days',
+  'every! monday',
+];
 const describeAgainstTodoist = hasApiToken ? describe : describe.skip;
 
 /** Runs in a project of its own, so it can run beside the other integration suite. */
@@ -72,6 +90,12 @@ describeAgainstTodoist('Todoist priority, due date, recurrence and completion ti
     const created = await create({ dueString: 'every day' });
 
     expect(created.due).toMatchObject({ isRecurring: true, date: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as unknown });
+  });
+
+  it('understands every kind of rule the plugin sends', async () => {
+    const tasks = await Promise.all(SENT_RULES.map((dueString) => create({ dueString })));
+
+    expect(tasks.map((task) => task.due?.isRecurring)).toEqual(SENT_RULES.map(() => true));
   });
 
   it('moves a recurring task to its next date on close, but completes it for good on item_complete', async () => {

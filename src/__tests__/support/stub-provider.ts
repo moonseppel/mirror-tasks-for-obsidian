@@ -4,6 +4,7 @@ import {
   ProviderProject,
   ProviderTask,
   ScheduleChange,
+  TaskCompletion,
   TaskPriority,
   TaskProvider,
 } from '../../services/task-provider';
@@ -22,7 +23,7 @@ export interface StubProviderOptions {
   updateTaskLabels?: (taskId: string, labels: readonly string[]) => Promise<void>;
   updateTaskPriority?: (taskId: string, priority: TaskPriority | undefined) => Promise<void>;
   updateTaskSchedule?: (taskId: string, change: ScheduleChange) => Promise<void>;
-  completeTask?: (taskId: string) => Promise<void>;
+  completeTask?: (taskId: string, completion?: TaskCompletion) => Promise<void>;
   reopenTask?: (taskId: string) => Promise<void>;
   reparentTask?: (taskId: string, parentId: string | undefined, projectId: string) => Promise<boolean>;
   removeTask?: (taskId: string) => Promise<void>;
@@ -30,6 +31,7 @@ export interface StubProviderOptions {
   /** Left out by a stub standing in for a provider that stores a description exactly as given. */
   storedDescription?: (description: string) => string;
   storedPriority?: (priority: TaskPriority) => TaskPriority;
+  storedRecurrence?: (recurrence: string) => string | undefined;
 }
 
 /** Every port method, so a test only has to spell out the ones it actually exercises. */
@@ -40,6 +42,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
     description: { displayName: 'Todoist', defaultProjectName: 'Inbox' },
     storedDescription: options.storedDescription,
     storedPriority: options.storedPriority,
+    storedRecurrence: options.storedRecurrence,
     connect: options.connect ?? notStubbed('connect'),
     listProjects: options.listProjects ?? notStubbed('listProjects'),
     listTasks: listTasks
@@ -75,7 +78,7 @@ function withTaskDefaults(task: LooseProviderTask): ProviderTask {
 
 /** Todoist answers a create with the parent, state and fields it was actually given, unless a test overrides either. */
 function withCreatedTaskDefaults(requested: NewTask, created: LooseProviderTask): ProviderTask {
-  const { isCompleted, parentId, priority, dueDate } = requested;
+  const { isCompleted, parentId, priority, dueDate, recurrence } = requested;
 
-  return withTaskDefaults({ isCompleted, parentId, priority, dueDate, ...created });
+  return withTaskDefaults({ isCompleted, parentId, priority, dueDate, recurrence, ...created });
 }

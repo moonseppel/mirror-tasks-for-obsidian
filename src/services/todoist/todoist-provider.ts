@@ -1,11 +1,21 @@
 import { ObsidianHttpClient } from '../http/obsidian-http-client';
-import { NewTask, ProviderAccount, ProviderProject, ProviderTask, ScheduleChange, TaskPriority, TaskProvider } from '../task-provider';
+import {
+  NewTask,
+  ProviderAccount,
+  ProviderProject,
+  ProviderTask,
+  ScheduleChange,
+  TaskCompletion,
+  TaskPriority,
+  TaskProvider,
+} from '../task-provider';
 import { childNoticesIn, withChildNotices, withoutChildNotices } from './child-notice';
 import { TodoistApiClient, TodoistProject, TodoistTask, TodoistUser } from './todoist-api-client';
 import { TodoistCredentials } from './todoist-credentials';
-import { localDueDate, onDate } from './todoist-due';
+import { localDueDate, onDate, ruleOf, withRule } from './todoist-due';
 import { TodoistNesting } from './todoist-nesting';
 import { fromApiPriority, toApiPriority } from './todoist-priority';
+import { recurrenceOf, storedRecurrence, toTodoistRule } from './todoist-recurrence';
 
 export class TodoistProvider implements TaskProvider {
   readonly description = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
@@ -24,6 +34,10 @@ export class TodoistProvider implements TaskProvider {
 
   storedPriority(priority: TaskPriority): TaskPriority {
     return fromApiPriority(toApiPriority(priority)) ?? priority;
+  }
+
+  storedRecurrence(recurrence: string): string | undefined {
+    return storedRecurrence(recurrence);
   }
 
   async connect(): Promise<ProviderAccount> {
@@ -69,20 +83,21 @@ export class TodoistProvider implements TaskProvider {
   /** Reads the task first, so what the change leaves out, such as a time of day, is written back with it. */
   async updateTaskSchedule(taskId: string, change: ScheduleChange): Promise<void> {
     const due = (await this.api.getTask(taskId))?.due;
+    const date = changed(change.dueDate, due === undefined ? undefined : localDueDate(due));
+    const rule = change.recurrence === undefined ? ruleOf(due) : toTodoistRule(change.recurrence ?? '');
 
-    if (typeof change.dueDate === 'string') {
-      await this.api.updateTaskDue(taskId, onDate(due, change.dueDate));
+    if (date !== undefined) {
+      await this.api.updateTaskDue(taskId, withRule(onDate(due, date), rule));
       return;
     }
 
-    // A recurring task has to have a date, so removing it leaves the rule to find a new one.
-    await (due?.isRecurring === true
-      ? this.api.updateTaskDueString(taskId, due.string, due.lang)
-      : this.api.clearTaskDue(taskId));
+    await (rule === undefined
+      ? this.api.clearTaskDue(taskId)
+      : this.api.updateTaskDueString(taskId, rule.string, rule.lang));
   }
 
-  async completeTask(taskId: string): Promise<void> {
-    await this.api.completeTask(taskId);
+  async completeTask(taskId: string, completion?: TaskCompletion): Promise<void> {
+    await (completion === undefined ? this.api.completeTask(taskId) : this.api.completeTaskForGood(taskId));
   }
 
   async reopenTask(taskId: string): Promise<void> {
@@ -109,6 +124,11 @@ export function createTodoistProvider(credentials: TodoistCredentials): TodoistP
   return new TodoistProvider(new TodoistApiClient(new ObsidianHttpClient(), () => credentials.readToken()));
 }
 
+/** A value left out of a change stays as it is, and null takes it away. */
+function changed<T>(change: T | null | undefined, current: T | undefined): T | undefined {
+  return change === undefined ? current : (change ?? undefined);
+}
+
 function toProviderProject(project: TodoistProject): ProviderProject {
   return { id: project.id, name: project.name, isDefault: project.isInbox };
 }
@@ -126,6 +146,7 @@ function toProviderTask(task: TodoistTask): ProviderTask {
     parentId: task.parentId,
     priority: fromApiPriority(task.priority),
     dueDate: task.due === undefined ? undefined : localDueDate(task.due),
+    ...recurrenceOf(task.due),
   };
 }
 

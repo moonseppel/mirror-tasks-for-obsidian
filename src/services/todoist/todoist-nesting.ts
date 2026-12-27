@@ -3,7 +3,9 @@ import { NewTask } from '../task-provider';
 import { addChildNotice, removeChildNotice } from './child-notice';
 import { TodoistApiClient, TodoistTask } from './todoist-api-client';
 import { NewTodoistTask } from './todoist-payloads';
+import { onDate, withRule } from './todoist-due';
 import { toApiPriority } from './todoist-priority';
+import { toTodoistRule } from './todoist-recurrence';
 
 const logger = new Logger('Mirror Tasks:Todoist');
 
@@ -65,9 +67,31 @@ export class TodoistNesting {
   }
 
   private async createAt(task: NewTask, parentId: string | undefined): Promise<TodoistTask> {
-    const created = await this.api.createTask(toNewTodoistTask(task, parentId));
+    const created = await this.addRecurrence(await this.api.createTask(toNewTodoistTask(task, parentId)), task);
 
-    return task.isCompleted ? await this.completeIfPossible(created) : created;
+    return task.isCompleted ? await this.completeIfPossible(created, task.recurrence !== undefined) : created;
+  }
+
+  /**
+   * A second call, since Todoist drops the rule when it is given a date along with it on creation. The
+   * task already exists once this is reached, so a failure is logged and the rule synced on a later pass.
+   */
+  private async addRecurrence(created: TodoistTask, task: NewTask): Promise<TodoistTask> {
+    const rule = toTodoistRule(task.recurrence ?? '');
+
+    if (rule === undefined || task.dueDate === undefined) {
+      return created;
+    }
+
+    const due = withRule(onDate(undefined, task.dueDate), rule);
+
+    try {
+      await this.api.updateTaskDue(created.id, due);
+      return { ...created, due };
+    } catch (error) {
+      logger.warn('Could not make a newly created task recur', { taskId: created.id, error });
+      return created;
+    }
   }
 
   /** Created top-level first, since Todoist ignores the parent outright when it is completed. */
@@ -111,9 +135,9 @@ export class TodoistNesting {
   }
 
   /** The task already exists once this is reached, so a failure here is logged rather than thrown. */
-  private async completeIfPossible(task: TodoistTask): Promise<TodoistTask> {
+  private async completeIfPossible(task: TodoistTask, isRecurring: boolean): Promise<TodoistTask> {
     try {
-      await this.api.completeTask(task.id);
+      await (isRecurring ? this.api.completeTaskForGood(task.id) : this.api.completeTask(task.id));
       return { ...task, isCompleted: true };
     } catch (error) {
       logger.warn('Could not complete a newly created task', { taskId: task.id, error });
@@ -123,6 +147,8 @@ export class TodoistNesting {
 }
 
 function toNewTodoistTask(task: NewTask, parentId: string | undefined): NewTodoistTask {
+  const schedule = task.dueDate === undefined ? { dueString: toTodoistRule(task.recurrence ?? '')?.string } : { dueDate: task.dueDate };
+
   return {
     content: task.title,
     projectId: task.projectId,
@@ -130,6 +156,6 @@ function toNewTodoistTask(task: NewTask, parentId: string | undefined): NewTodoi
     labels: task.labels,
     parentId,
     ...(task.priority === undefined ? {} : { priority: toApiPriority(task.priority) }),
-    ...(task.dueDate === undefined ? {} : { dueDate: task.dueDate }),
+    ...schedule,
   };
 }

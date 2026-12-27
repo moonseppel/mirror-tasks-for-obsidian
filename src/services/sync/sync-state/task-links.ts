@@ -19,6 +19,8 @@ export interface TaskLink {
   lastSyncedParentBlockId?: string;
   lastSyncedPriority?: TaskPriority;
   lastSyncedDueDate?: string;
+  /** Undefined as well while either side has a rule the other cannot express. */
+  lastSyncedRecurrence?: string;
   /** The path of the file this block id was last found anchored in, across any pass. */
   lastKnownFilePath?: string;
 }
@@ -120,6 +122,7 @@ function isTaskLink(value: unknown): value is TaskLink {
     (value.lastSyncedParentBlockId === undefined || isNonEmptyString(value.lastSyncedParentBlockId)) &&
     (value.lastSyncedPriority === undefined || isTaskPriority(value.lastSyncedPriority)) &&
     (value.lastSyncedDueDate === undefined || isNonEmptyString(value.lastSyncedDueDate)) &&
+    (value.lastSyncedRecurrence === undefined || isNonEmptyString(value.lastSyncedRecurrence)) &&
     (value.lastKnownFilePath === undefined || isNonEmptyString(value.lastKnownFilePath))
   );
 }

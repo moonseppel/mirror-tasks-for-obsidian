@@ -5,7 +5,11 @@ import { SyncedTaskField, TaskFieldFormat, readField, removeField, writeField } 
 
 /** The values of the synced Tasks plugin fields a task line carries. */
 export function taskFieldsOf(task: ParsedTaskLine): TaskFieldValues {
-  return { priority: toPriority(readField(task.fields, 'priority')), dueDate: existingDate(readField(task.fields, 'due')) };
+  return {
+    priority: toPriority(readField(task.fields, 'priority')),
+    dueDate: existingDate(readField(task.fields, 'due')),
+    recurrence: readField(task.fields, 'recurrence'),
+  };
 }
 
 /** Whether the line carries a due date that is none, such as `2026-02-31`, and so says nothing to sync. */

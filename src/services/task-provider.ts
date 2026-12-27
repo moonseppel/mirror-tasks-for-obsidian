@@ -22,11 +22,20 @@ export interface TaskFieldValues {
   readonly priority?: TaskPriority;
   /** A day such as `2026-09-20`, in the device's time zone. */
   readonly dueDate?: string;
+  /** A rule such as `every week on Monday when done`, in the Tasks plugin's wording. */
+  readonly recurrence?: string;
 }
 
 /** What to change about when a task is due: a value left out stays as the provider has it, null removes it. */
 export interface ScheduleChange {
   readonly dueDate?: string | null;
+  /** A rule the provider can express, in the wording `storedRecurrence` gives it. */
+  readonly recurrence?: string | null;
+}
+
+/** Completes a task for good even if it recurs, where a provider would otherwise move it to its next date. */
+export interface TaskCompletion {
+  readonly isFinal: true;
 }
 
 export interface ProviderTask extends TaskFieldValues {
@@ -44,6 +53,8 @@ export interface ProviderTask extends TaskFieldValues {
   labels: readonly string[];
   /** The id of the task this one is nested under, when it is nested under one at all. */
   parentId?: string;
+  /** The rule a task recurs by, in the provider's wording, where the Tasks plugin cannot express it. */
+  unsupportedRecurrence?: string;
 }
 
 /** Carries values for the Tasks plugin's fields only while that plugin is enabled. */
@@ -78,6 +89,11 @@ export interface TaskProvider {
    * fewer levels, so two priorities it cannot tell apart are never taken for a change.
    */
   readonly storedPriority?: (priority: TaskPriority) => TaskPriority;
+  /**
+   * The Tasks plugin's own wording of a recurrence rule, or nothing where this provider cannot
+   * express it. Leaving it out means the provider takes any rule as it is given.
+   */
+  readonly storedRecurrence?: (recurrence: string) => string | undefined;
   connect(): Promise<ProviderAccount>;
   listProjects(): Promise<ProviderProject[]>;
   listTasks(projectId: string): Promise<ProviderTask[]>;
@@ -90,9 +106,13 @@ export interface TaskProvider {
   updateTaskDescription(taskId: string, description: string): Promise<void>;
   updateTaskLabels(taskId: string, labels: readonly string[]): Promise<void>;
   updateTaskPriority(taskId: string, priority: TaskPriority | undefined): Promise<void>;
+  /**
+   * Date and recurrence in one, since a provider may keep them as one value. Removing the date of a
+   * task that still recurs gives it the next date its rule names.
+   */
   updateTaskSchedule(taskId: string, change: ScheduleChange): Promise<void>;
   /** A dedicated action rather than a field update, because that is how Todoist completes a task. */
-  completeTask(taskId: string): Promise<void>;
+  completeTask(taskId: string, completion?: TaskCompletion): Promise<void>;
   reopenTask(taskId: string): Promise<void>;
   /**
    * A dedicated action rather than a field update, because Todoist rejects `parent_id` on the

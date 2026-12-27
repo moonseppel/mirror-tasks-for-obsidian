@@ -1,5 +1,6 @@
 import { localDateOf, localTimeOn } from '../../utils/calendar-date';
 import { TodoistDue } from './todoist-api-client';
+import { TodoistRule } from './todoist-recurrence';
 
 const DATE_LENGTH = '2026-09-20'.length;
 
@@ -15,6 +16,15 @@ export function onDate(due: TodoistDue | undefined, date: string): TodoistDue {
   }
 
   return { ...due, string: due.isRecurring ? due.string : '', date: withTimeOf(due, date) };
+}
+
+/** The rule a due value recurs by, in Todoist's own wording, whether it can be translated or not. */
+export function ruleOf(due: TodoistDue | undefined): TodoistRule | undefined {
+  return due?.isRecurring === true ? { string: due.string, lang: due.lang } : undefined;
+}
+
+export function withRule(due: TodoistDue, rule: TodoistRule | undefined): TodoistDue {
+  return rule === undefined ? { ...due, string: '', isRecurring: false } : { ...due, ...rule, isRecurring: true };
 }
 
 function withTimeOf(due: TodoistDue, date: string): string {

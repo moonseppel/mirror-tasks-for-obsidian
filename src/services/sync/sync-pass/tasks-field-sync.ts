@@ -2,7 +2,7 @@ import { hasImpossibleDueDate, taskFieldsOf, withTaskField } from '../../tasks-p
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { ProviderTask, ScheduleChange, TaskProvider } from '../../task-provider';
 import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
-import { samePriority } from './agreed-task-fields';
+import { samePriority, sharedRecurrence } from './agreed-task-fields';
 import { syncField } from './field-sync';
 import { LinkedLine, recordTaskEdit, withLatestLink } from './sync-pass';
 
@@ -59,6 +59,7 @@ export class TasksFieldSync {
     const push: SchedulePush = { change: {}, agreed: {}, fields: 0 };
 
     await this.syncDueDate(linked, remoteTask, format, push);
+    await this.syncRecurrence(withLatestLink(linked, this.links), remoteTask, format, push);
 
     if (push.fields === 0) {
       return;
@@ -101,6 +102,38 @@ export class TasksFieldSync {
       pull: () => {
         this.links.set({ ...link, lastSyncedDueDate: remote });
         recordTaskEdit(line, (task) => withTaskField(task, 'due', remote, format));
+        line.pass.outcome.pulled += 1;
+      },
+    });
+  }
+
+  /** A rule only one side can express counts as none here, so neither side takes the other's away. */
+  private async syncRecurrence(
+    linked: LinkedLine,
+    remoteTask: ProviderTask,
+    format: TaskFieldFormat,
+    push: SchedulePush,
+  ): Promise<void> {
+    const { line, link } = linked;
+    const local = sharedRecurrence(this.provider, taskFieldsOf(line.task).recurrence);
+    const remote = remoteTask.recurrence;
+
+    await syncField(line, {
+      field: 'recurrence',
+      local,
+      remote,
+      lastSynced: link.lastSyncedRecurrence,
+      remoteUpdatedAt: remoteTask.updatedAt,
+      settle: () => this.links.set({ ...link, lastSyncedRecurrence: remote }),
+      push: () => {
+        push.change = { ...push.change, recurrence: local ?? null };
+        push.agreed = { ...push.agreed, lastSyncedRecurrence: local };
+        push.fields += 1;
+        return Promise.resolve();
+      },
+      pull: () => {
+        this.links.set({ ...link, lastSyncedRecurrence: remote });
+        recordTaskEdit(line, (task) => withTaskField(task, 'recurrence', remote, format));
         line.pass.outcome.pulled += 1;
       },
     });

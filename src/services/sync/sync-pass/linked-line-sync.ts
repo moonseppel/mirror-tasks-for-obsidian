@@ -156,9 +156,19 @@ export class LinkedLineSync {
   private async pushDone(linked: LinkedLine, done: boolean): Promise<void> {
     const { line, link } = linked;
 
-    await (done ? this.provider.completeTask(link.providerTaskId) : this.provider.reopenTask(link.providerTaskId));
+    await (done ? this.complete(linked) : this.provider.reopenTask(link.providerTaskId));
     this.links.set({ ...link, lastSyncedDone: done });
     line.pass.outcome.pushed += 1;
+  }
+
+  /**
+   * With the Tasks plugin, a completed recurring line is done for good: the next occurrence is a line
+   * of its own, which becomes a task of its own.
+   */
+  private async complete({ line, link }: LinkedLine): Promise<void> {
+    await (line.pass.fieldFormat === undefined
+      ? this.provider.completeTask(link.providerTaskId)
+      : this.provider.completeTask(link.providerTaskId, { isFinal: true }));
   }
 
   private pullDone(linked: LinkedLine, done: boolean): void {
