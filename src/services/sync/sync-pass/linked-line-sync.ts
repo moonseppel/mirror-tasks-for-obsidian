@@ -1,15 +1,10 @@
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
 import { ParentSync } from './parent-sync';
-import { LinkedLine, recordBlockEdit, recordTaskEdit, withLatestLink } from './sync-pass';
+import { LinkedLine, recordDescriptionEdit, recordTaskEdit, withLatestLink } from './sync-pass';
 import { TasksFieldSync } from './tasks-field-sync';
 import { canonicalTags, sameTagSet } from './tag-set';
-import {
-  DescriptionBlock,
-  leadingWhitespace,
-  readDescriptionBlock,
-  renderDescriptionBlock,
-} from '../task-format/task-description';
+import { DescriptionBlock, readDescriptionBlock } from '../task-format/task-description';
 import { composeRemoteDescription, extractUserDescription } from '../task-format/task-footer';
 import { isDone, isRepresentableAsTag, withTags, withTitle } from '../task-format/task-line';
 import { TaskLinkStore } from '../sync-state/task-links';
@@ -191,11 +186,7 @@ export class LinkedLineSync {
     const { line, link } = linked;
 
     this.links.set({ ...link, lastSyncedDescription: text });
-    recordBlockEdit(line, {
-      startLine: currentBlock.startLine,
-      lineCount: currentBlock.lineCount,
-      lines: renderDescriptionBlock(leadingWhitespace(line.original), text),
-    });
+    recordDescriptionEdit(line, currentBlock, { text });
     line.pass.outcome.pulled += 1;
   }
 

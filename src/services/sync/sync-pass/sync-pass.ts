@@ -12,6 +12,12 @@ import {
   formatTaskLine,
   parseTaskLine,
 } from '../task-format/task-line';
+import {
+  DescriptionBlock,
+  DescriptionContent,
+  leadingWhitespace,
+  renderDescriptionBlock,
+} from '../task-format/task-description';
 import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
 import { nearestAncestorLineNumbers, taskLineNumbers } from '../task-format/task-tree';
 
@@ -55,8 +61,9 @@ export interface SyncPass {
    * the line as the pass read it, which would silently undo the earlier pull.
    */
   readonly editedTasks: Map<number, ParsedTaskLine>;
+  /** Each edited description's latest form, for the same reason. */
+  readonly editedDescriptions: Map<number, EditedDescription>;
   readonly removals: LineRemoval[];
-  readonly blocks: BlockEdit[];
   readonly structure: StructuralEdit[];
   readonly appended: string[];
   /** A remote reparent onto a parent living in another in-scope file, queued for `CrossFileParentSync`. */
@@ -76,11 +83,10 @@ export interface LinkedLine {
   readonly link: TaskLink;
 }
 
-/** What replaces the span right after an anchoring task line, in the pass's original line numbers. */
-export interface BlockReplacement {
-  readonly startLine: number;
-  readonly lineCount: number;
-  readonly lines: readonly string[];
+/** A description as the pass read it, and what it is to say instead. */
+export interface EditedDescription {
+  readonly block: DescriptionBlock;
+  readonly content: DescriptionContent;
 }
 
 /** How this run reads a note's lines, the same for every note in it. */
@@ -121,8 +127,8 @@ export function createSyncPass(
     blockIdByLineNumber: new Map(),
     lineNumberByBlockId: lineNumberByBlockId(lines, taskLines),
     editedTasks: new Map(),
+    editedDescriptions: new Map(),
     removals: [],
-    blocks: [],
     structure: [],
     appended: [],
     pendingParentRelocations: [],
@@ -150,7 +156,7 @@ export function collectedEdits(pass: SyncPass): NoteEdits {
   return {
     replacements: taskLineReplacements(pass),
     removals: pass.removals,
-    blocks: pass.blocks,
+    blocks: descriptionReplacements(pass),
     structure: pass.structure,
     appended: pass.appended,
   };
@@ -172,14 +178,12 @@ export function recordRemoval(line: LineUnderSync): void {
   line.pass.removals.push(guardAt(line.pass, line.lineNumber));
 }
 
-export function recordBlockEdit(line: LineUnderSync, replacement: BlockReplacement): void {
-  line.pass.blocks.push({
-    taskLineNumber: line.lineNumber,
-    expectedTaskLine: line.original,
-    startLine: replacement.startLine,
-    lineCount: replacement.lineCount,
-    replacementLines: replacement.lines,
-  });
+/** Revises whatever this pass already changed in the description, so every part of it lands. */
+export function recordDescriptionEdit(line: LineUnderSync, block: DescriptionBlock, change: Partial<DescriptionContent>): void {
+  const { pass, lineNumber } = line;
+  const content = pass.editedDescriptions.get(lineNumber)?.content ?? block;
+
+  pass.editedDescriptions.set(lineNumber, { block, content: { ...content, ...change } });
 }
 
 /** Lands after everything nested under the anchor once the pass's other edits are in, whatever they added. */
@@ -245,6 +249,20 @@ function taskLineReplacements(pass: SyncPass): LineEdit[] {
   return [...pass.editedTasks]
     .map(([lineNumber, task]) => ({ ...guardAt(pass, lineNumber), replacement: formatTaskLine(task) }))
     .filter((edit) => edit.replacement !== edit.expected);
+}
+
+function descriptionReplacements(pass: SyncPass): BlockEdit[] {
+  return [...pass.editedDescriptions].map(([taskLineNumber, { block, content }]) => ({
+    taskLineNumber,
+    expectedTaskLine: pass.lines[taskLineNumber],
+    startLine: block.startLine,
+    lineCount: block.lineCount,
+    replacementLines: renderDescriptionBlock(
+      leadingWhitespace(pass.lines[taskLineNumber]),
+      content.text,
+      content.notedRecurrence,
+    ),
+  }));
 }
 
 function guardAt(pass: SyncPass, lineNumber: number): LineGuard {

@@ -16,6 +16,7 @@ import { localDueDate, onDate, ruleOf, withRule } from './todoist-due';
 import { TodoistNesting } from './todoist-nesting';
 import { fromApiPriority, toApiPriority } from './todoist-priority';
 import { recurrenceOf, storedRecurrence, toTodoistRule } from './todoist-recurrence';
+import { recurrenceNotedIn, withRecurrenceNoted, withoutRecurrenceNotice } from './todoist-recurrence-notice';
 
 export class TodoistProvider implements TaskProvider {
   readonly description = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
@@ -64,12 +65,12 @@ export class TodoistProvider implements TaskProvider {
     await this.api.updateTaskContent(taskId, title);
   }
 
-  /** Reads the task first so a notice this plugin left on it survives the overwrite. */
+  /** Reads the task first so the notices this plugin left on it survive the overwrite. */
   async updateTaskDescription(taskId: string, description: string): Promise<void> {
-    const current = await this.api.getTask(taskId);
-    const notices = current === undefined ? [] : childNoticesIn(current.description);
+    const current = (await this.api.getTask(taskId))?.description ?? '';
+    const withNotices = withChildNotices(description, childNoticesIn(current));
 
-    await this.api.updateTaskDescription(taskId, withChildNotices(description, notices));
+    await this.api.updateTaskDescription(taskId, withRecurrenceNoted(withNotices, recurrenceNotedIn(current)));
   }
 
   async updateTaskLabels(taskId: string, labels: readonly string[]): Promise<void> {
@@ -94,6 +95,12 @@ export class TodoistProvider implements TaskProvider {
     await (rule === undefined
       ? this.api.clearTaskDue(taskId)
       : this.api.updateTaskDueString(taskId, rule.string, rule.lang));
+  }
+
+  async noteUnsupportedRecurrence(taskId: string, recurrence: string | undefined): Promise<void> {
+    const current = (await this.api.getTask(taskId))?.description ?? '';
+
+    await this.api.updateTaskDescription(taskId, withRecurrenceNoted(current, recurrence));
   }
 
   async completeTask(taskId: string, completion?: TaskCompletion): Promise<void> {
@@ -141,12 +148,13 @@ function toProviderTask(task: TodoistTask): ProviderTask {
     embeddedBlockId: task.embeddedBlockId,
     isCompleted: task.isCompleted,
     projectId: task.projectId,
-    description: withoutChildNotices(task.description),
+    description: withoutRecurrenceNotice(withoutChildNotices(task.description)),
     labels: task.labels,
     parentId: task.parentId,
     priority: fromApiPriority(task.priority),
     dueDate: task.due === undefined ? undefined : localDueDate(task.due),
     ...recurrenceOf(task.due),
+    notedRecurrence: recurrenceNotedIn(task.description),
   };
 }
 

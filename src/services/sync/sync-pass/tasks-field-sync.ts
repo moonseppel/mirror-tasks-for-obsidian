@@ -1,10 +1,14 @@
+import { Logger } from '../../../utils/logger';
 import { hasImpossibleDueDate, taskFieldsOf, withTaskField } from '../../tasks-plugin/task-line-fields';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { ProviderTask, ScheduleChange, TaskProvider } from '../../task-provider';
-import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
+import { readDescriptionBlock } from '../task-format/task-description';
+import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 import { samePriority, sharedRecurrence } from './agreed-task-fields';
 import { syncField } from './field-sync';
-import { LinkedLine, recordTaskEdit, withLatestLink } from './sync-pass';
+import { LinkedLine, recordDescriptionEdit, recordTaskEdit, withLatestLink } from './sync-pass';
+
+const logger = new Logger('Mirror Tasks:Sync');
 
 /** The local changes to when a task is due, gathered so they reach the provider as one. */
 interface SchedulePush {
@@ -26,6 +30,8 @@ export class TasksFieldSync {
   async sync(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
     await this.syncPriority(linked, remoteTask, format);
     await this.syncSchedule(withLatestLink(linked, this.links), remoteTask, format);
+    await this.noteLocalRecurrence(linked, remoteTask);
+    this.noteRemoteRecurrence(linked, remoteTask);
   }
 
   private async syncPriority(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
@@ -137,5 +143,42 @@ export class TasksFieldSync {
         line.pass.outcome.pulled += 1;
       },
     });
+  }
+
+  /**
+   * What the task's description names is compared with what the line says now, so the sentence is
+   * added, follows every change of the rule and goes away again without anything being remembered.
+   */
+  private async noteLocalRecurrence({ line, link }: LinkedLine, remoteTask: ProviderTask): Promise<void> {
+    const { recurrence } = taskFieldsOf(line.task);
+    const unsupported = sharedRecurrence(this.provider, recurrence) === undefined ? recurrence : undefined;
+
+    if (unsupported === remoteTask.notedRecurrence) {
+      return;
+    }
+
+    if (unsupported !== undefined) {
+      logger.warn('The task manager does not support the recurrence of a task; its description names it', linkIds(link));
+    }
+
+    await this.provider.noteUnsupportedRecurrence(link.providerTaskId, unsupported);
+    line.pass.outcome.pushed += 1;
+  }
+
+  /** The same the other way round, in the description below the line. */
+  private noteRemoteRecurrence({ line, link }: LinkedLine, remoteTask: ProviderTask): void {
+    const { unsupportedRecurrence } = remoteTask;
+    const block = readDescriptionBlock(line.pass.lines, line.lineNumber, line.pass.indentation);
+
+    if (unsupportedRecurrence === block.notedRecurrence) {
+      return;
+    }
+
+    if (unsupportedRecurrence !== undefined) {
+      logger.warn('The Tasks plugin does not support the recurrence of a task; its description names it', linkIds(link));
+    }
+
+    recordDescriptionEdit(line, block, { notedRecurrence: unsupportedRecurrence });
+    line.pass.outcome.pulled += 1;
   }
 }

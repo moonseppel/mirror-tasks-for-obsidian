@@ -48,13 +48,15 @@ export interface ProviderTask extends TaskFieldValues {
   isCompleted: boolean;
   /** The project this task currently lives in, used to tell "completed but still here" apart from "moved elsewhere". */
   projectId: string;
-  /** The raw current description, including this plugin's footer where one is present. */
+  /** The current description, this plugin's footer included but none of the notices the provider keeps there. */
   description: string;
   labels: readonly string[];
   /** The id of the task this one is nested under, when it is nested under one at all. */
   parentId?: string;
   /** The rule a task recurs by, in the provider's wording, where the Tasks plugin cannot express it. */
   unsupportedRecurrence?: string;
+  /** The rule its description names as one the provider does not support, see `noteUnsupportedRecurrence`. */
+  notedRecurrence?: string;
 }
 
 /** Carries values for the Tasks plugin's fields only while that plugin is enabled. */
@@ -111,6 +113,8 @@ export interface TaskProvider {
    * task that still recurs gives it the next date its rule names.
    */
   updateTaskSchedule(taskId: string, change: ScheduleChange): Promise<void>;
+  /** Names a rule the provider cannot express in the task's description, or takes that sentence away again. */
+  noteUnsupportedRecurrence(taskId: string, recurrence: string | undefined): Promise<void>;
   /** A dedicated action rather than a field update, because that is how Todoist completes a task. */
   completeTask(taskId: string, completion?: TaskCompletion): Promise<void>;
   reopenTask(taskId: string): Promise<void>;

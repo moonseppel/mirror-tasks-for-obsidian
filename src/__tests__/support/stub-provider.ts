@@ -23,6 +23,7 @@ export interface StubProviderOptions {
   updateTaskLabels?: (taskId: string, labels: readonly string[]) => Promise<void>;
   updateTaskPriority?: (taskId: string, priority: TaskPriority | undefined) => Promise<void>;
   updateTaskSchedule?: (taskId: string, change: ScheduleChange) => Promise<void>;
+  noteUnsupportedRecurrence?: (taskId: string, recurrence: string | undefined) => Promise<void>;
   completeTask?: (taskId: string, completion?: TaskCompletion) => Promise<void>;
   reopenTask?: (taskId: string) => Promise<void>;
   reparentTask?: (taskId: string, parentId: string | undefined, projectId: string) => Promise<boolean>;
@@ -56,6 +57,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
     updateTaskLabels: options.updateTaskLabels ?? notStubbed('updateTaskLabels'),
     updateTaskPriority: options.updateTaskPriority ?? notStubbed('updateTaskPriority'),
     updateTaskSchedule: options.updateTaskSchedule ?? notStubbed('updateTaskSchedule'),
+    noteUnsupportedRecurrence: options.noteUnsupportedRecurrence ?? notStubbed('noteUnsupportedRecurrence'),
     completeTask: options.completeTask ?? notStubbed('completeTask'),
     reopenTask: options.reopenTask ?? notStubbed('reopenTask'),
     reparentTask: options.reparentTask ?? notStubbed('reparentTask'),
