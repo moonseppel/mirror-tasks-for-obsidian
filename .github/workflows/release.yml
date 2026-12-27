@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-and-release:
@@ -39,6 +41,14 @@ jobs:
             echo "Tag '$tag' does not match manifest.json version '$manifest_version'"
             exit 1
           fi
+
+      - name: Attest release files
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/main.js
+            manifest.json
+            styles.css
 
       - name: Create release
         uses: softprops/action-gh-release@v2
