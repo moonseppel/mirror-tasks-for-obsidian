@@ -1,5 +1,7 @@
 import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
+import { taskFieldsOf } from '../../tasks-plugin/task-line-fields';
+import { agreedTaskFields } from './agreed-task-fields';
 import { createBlockId } from '../task-format/block-id';
 import { SourceNote } from '../note-access/source-note';
 import { LineUnderSync, LinkedLine, localParentBlockId } from './sync-pass';
@@ -127,6 +129,7 @@ export class LineLinker {
     const { pass, task } = line;
     const description = readDescriptionBlock(pass.lines, line.lineNumber, pass.indentation).text;
     const parent = this.links.linkedParent(localParentBlockId(pass, line.lineNumber));
+    const fields = pass.fieldFormat === undefined ? {} : taskFieldsOf(task);
     const created = await this.provider.createTask({
       title: task.title,
       projectId: pass.projectId,
@@ -134,6 +137,7 @@ export class LineLinker {
       labels: task.tags,
       parentId: parent.providerTaskId,
       isCompleted: isDone(task),
+      ...fields,
     });
 
     if (created === undefined) {
@@ -148,6 +152,7 @@ export class LineLinker {
       lastSyncedTags: canonicalTags(task.tags),
       lastSyncedParentBlockId: parentBlockIdOf(parent, created),
       lastSyncedDone: created.isCompleted,
+      ...agreedTaskFields(this.provider, fields, created),
     };
 
     this.links.set(link);

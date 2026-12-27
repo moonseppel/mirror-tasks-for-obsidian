@@ -3,7 +3,7 @@ import { LineUnderSync } from './sync-pass';
 
 const logger = new Logger('Mirror Tasks:Sync');
 
-export type SyncedField = 'title' | 'completion' | 'description' | 'tags' | 'parent';
+export type SyncedField = 'title' | 'completion' | 'description' | 'tags' | 'parent' | 'priority';
 
 /**
  * Every field is compared this same way and against its own last-agreed value, so a real conflict

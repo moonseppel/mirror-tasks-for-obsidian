@@ -1,3 +1,4 @@
+import { TASK_PRIORITIES, TaskPriority } from '../../task-provider';
 import { isNonEmptyString, isRecord, isStringArray } from '../../../utils/type-guards';
 import { warnAboutUnreadableEntries } from '../../../utils/unreadable-entries';
 
@@ -16,6 +17,7 @@ export interface TaskLink {
   lastSyncedTags?: readonly string[];
   /** The block id of the parent task both sides last agreed on, or undefined for top-level. */
   lastSyncedParentBlockId?: string;
+  lastSyncedPriority?: TaskPriority;
   /** The path of the file this block id was last found anchored in, across any pass. */
   lastKnownFilePath?: string;
 }
@@ -101,6 +103,10 @@ function toTaskLinks(stored: unknown): TaskLink[] {
   return Array.isArray(stored) ? stored.filter(isTaskLink) : [];
 }
 
+function isTaskPriority(value: unknown): value is TaskPriority {
+  return TASK_PRIORITIES.some((priority) => priority === value);
+}
+
 function isTaskLink(value: unknown): value is TaskLink {
   return (
     isRecord(value) &&
@@ -111,6 +117,7 @@ function isTaskLink(value: unknown): value is TaskLink {
     (value.lastSyncedDescription === undefined || typeof value.lastSyncedDescription === 'string') &&
     (value.lastSyncedTags === undefined || isStringArray(value.lastSyncedTags)) &&
     (value.lastSyncedParentBlockId === undefined || isNonEmptyString(value.lastSyncedParentBlockId)) &&
+    (value.lastSyncedPriority === undefined || isTaskPriority(value.lastSyncedPriority)) &&
     (value.lastKnownFilePath === undefined || isNonEmptyString(value.lastKnownFilePath))
   );
 }

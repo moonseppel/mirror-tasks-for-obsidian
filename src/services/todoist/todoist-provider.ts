@@ -1,9 +1,10 @@
 import { ObsidianHttpClient } from '../http/obsidian-http-client';
-import { NewTask, ProviderAccount, ProviderProject, ProviderTask, TaskProvider } from '../task-provider';
+import { NewTask, ProviderAccount, ProviderProject, ProviderTask, TaskPriority, TaskProvider } from '../task-provider';
 import { childNoticesIn, withChildNotices, withoutChildNotices } from './child-notice';
 import { TodoistApiClient, TodoistProject, TodoistTask, TodoistUser } from './todoist-api-client';
 import { TodoistCredentials } from './todoist-credentials';
 import { TodoistNesting } from './todoist-nesting';
+import { fromApiPriority, toApiPriority } from './todoist-priority';
 
 export class TodoistProvider implements TaskProvider {
   readonly description = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
@@ -18,6 +19,10 @@ export class TodoistProvider implements TaskProvider {
   /** Todoist stores a description with the whole string stripped, keeping every byte between its ends. */
   storedDescription(description: string): string {
     return description.trim();
+  }
+
+  storedPriority(priority: TaskPriority): TaskPriority {
+    return fromApiPriority(toApiPriority(priority)) ?? priority;
   }
 
   async connect(): Promise<ProviderAccount> {
@@ -54,6 +59,10 @@ export class TodoistProvider implements TaskProvider {
 
   async updateTaskLabels(taskId: string, labels: readonly string[]): Promise<void> {
     await this.api.updateTaskLabels(taskId, labels);
+  }
+
+  async updateTaskPriority(taskId: string, priority: TaskPriority | undefined): Promise<void> {
+    await this.api.updateTaskPriority(taskId, toApiPriority(priority));
   }
 
   async completeTask(taskId: string): Promise<void> {
@@ -99,6 +108,7 @@ function toProviderTask(task: TodoistTask): ProviderTask {
     description: withoutChildNotices(task.description),
     labels: task.labels,
     parentId: task.parentId,
+    priority: fromApiPriority(task.priority),
   };
 }
 

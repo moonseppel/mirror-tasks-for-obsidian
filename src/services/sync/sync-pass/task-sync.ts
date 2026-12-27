@@ -29,7 +29,7 @@ import {
   recordRemoval,
 } from './sync-pass';
 import { NO_TRAILING_FIELDS, ParsedTaskLine, TrailingFieldsFinder, isDone, parseTaskLine } from '../task-format/task-line';
-import { trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
+import { TaskFieldFormat, trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
 const logger = new Logger('Mirror Tasks:Sync');
@@ -61,6 +61,8 @@ export interface TaskSyncDependencies {
   readonly describeScope?: () => ScopeDescription;
   /** Whether the Tasks plugin is enabled, read afresh every run so enabling or disabling it applies at once. */
   readonly isTasksPluginEnabled?: () => Promise<boolean>;
+  /** The format the Tasks plugin writes its fields in, read afresh every run while it is enabled. */
+  readonly readFieldFormat?: () => Promise<TaskFieldFormat>;
 }
 
 export type ScopeDescription = Readonly<Record<string, string | boolean>>;
@@ -72,7 +74,8 @@ interface RunScope {
   /** Resolved once, so one run cannot count two lines of the same note by two different rules. */
   readonly indentation: Indentation;
   readonly findTrailingFields: TrailingFieldsFinder;
-  readonly tasksPluginEnabled: boolean;
+  /** Nothing while the Tasks plugin is off. */
+  readonly fieldFormat: TaskFieldFormat | undefined;
   readonly scannedBlockIds: Set<string>;
   readonly pendingRelocations: PendingRelocation[];
   readonly outcomes: SyncOutcome[];
@@ -88,6 +91,7 @@ export class TaskSync {
   private readonly readTabSize: () => unknown;
   private readonly describeScope: () => ScopeDescription;
   private readonly isTasksPluginEnabled: () => Promise<boolean>;
+  private readonly readFieldFormat: () => Promise<TaskFieldFormat>;
   private readonly lineSync: LinkedLineSync;
   private readonly lineLinker: LineLinker;
   private readonly missingLineSync: MissingLineSync;
@@ -111,6 +115,7 @@ export class TaskSync {
     this.readTabSize = dependencies.readTabSize ?? (() => undefined);
     this.describeScope = dependencies.describeScope ?? (() => ({}));
     this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled ?? (() => Promise.resolve(false));
+    this.readFieldFormat = dependencies.readFieldFormat ?? (() => Promise.resolve('emoji'));
     this.lineSync = new LinkedLineSync(
       this.provider,
       this.links,
@@ -134,13 +139,13 @@ export class TaskSync {
 
   async run(configuredProjectId: string): Promise<SyncOutcome> {
     const project = await resolveProject(this.provider, configuredProjectId);
-    const tasksPluginEnabled = await this.isTasksPluginEnabled();
+    const fieldFormat = (await this.isTasksPluginEnabled()) ? await this.readFieldFormat() : undefined;
     const scope: RunScope = {
       project,
       paths: this.filesInScope(),
       indentation: indentationOf(this.readTabSize()),
-      findTrailingFields: tasksPluginEnabled ? trailingFieldsStart : NO_TRAILING_FIELDS,
-      tasksPluginEnabled,
+      findTrailingFields: fieldFormat === undefined ? NO_TRAILING_FIELDS : trailingFieldsStart,
+      fieldFormat,
       scannedBlockIds: new Set(),
       pendingRelocations: [],
       outcomes: [],
@@ -381,7 +386,7 @@ function logRunStart(scope: RunScope, settings: ScopeDescription): void {
     projectResolution: scope.project.resolution.kind,
     remoteTasks: scope.project.tasks.length,
     notesInScope: scope.paths.length,
-    tasksPluginEnabled: scope.tasksPluginEnabled,
+    tasksPluginEnabled: scope.fieldFormat !== undefined,
     ...settings,
   });
 }

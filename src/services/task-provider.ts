@@ -12,7 +12,17 @@ export interface ProviderProject {
   isDefault: boolean;
 }
 
-export interface ProviderTask {
+/** The Tasks plugin's levels, from most to least urgent; a task without a priority has none of them. */
+export const TASK_PRIORITIES = ['highest', 'high', 'medium', 'low', 'lowest'] as const;
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
+/** What the Tasks plugin's fields say about a task, in the plugin's own terms. */
+export interface TaskFieldValues {
+  readonly priority?: TaskPriority;
+}
+
+export interface ProviderTask extends TaskFieldValues {
   id: string;
   title: string;
   /** Epoch ms the task was last modified, when the provider exposes one. */
@@ -29,7 +39,8 @@ export interface ProviderTask {
   parentId?: string;
 }
 
-export interface NewTask {
+/** Carries values for the Tasks plugin's fields only while that plugin is enabled. */
+export interface NewTask extends TaskFieldValues {
   title: string;
   projectId: string;
   description?: string;
@@ -55,6 +66,11 @@ export interface TaskProvider {
    * remote edit apart from the provider's own normalization.
    */
   readonly storedDescription?: (description: string) => string;
+  /**
+   * The priority this provider reads back after storing the given one, declared only where it has
+   * fewer levels, so two priorities it cannot tell apart are never taken for a change.
+   */
+  readonly storedPriority?: (priority: TaskPriority) => TaskPriority;
   connect(): Promise<ProviderAccount>;
   listProjects(): Promise<ProviderProject[]>;
   listTasks(projectId: string): Promise<ProviderTask[]>;
@@ -66,6 +82,7 @@ export interface TaskProvider {
   updateTaskTitle(taskId: string, title: string): Promise<void>;
   updateTaskDescription(taskId: string, description: string): Promise<void>;
   updateTaskLabels(taskId: string, labels: readonly string[]): Promise<void>;
+  updateTaskPriority(taskId: string, priority: TaskPriority | undefined): Promise<void>;
   /** A dedicated action rather than a field update, because that is how Todoist completes a task. */
   completeTask(taskId: string): Promise<void>;
   reopenTask(taskId: string): Promise<void>;

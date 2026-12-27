@@ -1,4 +1,5 @@
 import { ProviderTask } from '../../task-provider';
+import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { Indentation } from '../task-format/indentation';
 import { BlockEdit, LineEdit, LineGuard, LineRemoval, NoteEdits, StructuralEdit } from '../note-access/note-edits';
 import { ResolvedProject } from '../sync-run/project-resolver';
@@ -11,7 +12,7 @@ import {
   formatTaskLine,
   parseTaskLine,
 } from '../task-format/task-line';
-import { TaskLink } from '../sync-state/task-links';
+import { TaskLink, TaskLinkStore } from '../sync-state/task-links';
 import { nearestAncestorLineNumbers, taskLineNumbers } from '../task-format/task-tree';
 
 /** A local task line whose remote parent was found to live in a different in-scope file. */
@@ -29,6 +30,8 @@ export interface SyncPass {
   readonly indentation: Indentation;
   /** Where the fields another plugin keeps at the end of a task line start, read for this run. */
   readonly findTrailingFields: TrailingFieldsFinder;
+  /** How the Tasks plugin's fields are written, or nothing while it is off and they are not synced. */
+  readonly fieldFormat: TaskFieldFormat | undefined;
   readonly projectId: string;
   readonly remoteTasks: ReadonlyMap<string, ProviderTask>;
   readonly remoteTasksByBlockId: ReadonlyMap<string, ProviderTask>;
@@ -84,6 +87,7 @@ export interface BlockReplacement {
 export interface LineReading {
   readonly indentation: Indentation;
   readonly findTrailingFields: TrailingFieldsFinder;
+  readonly fieldFormat: TaskFieldFormat | undefined;
 }
 
 export interface NoteSnapshot {
@@ -97,7 +101,7 @@ export function createSyncPass(
   path: string,
   reading: LineReading,
 ): SyncPass {
-  const { indentation, findTrailingFields } = reading;
+  const { indentation, findTrailingFields, fieldFormat } = reading;
   const lines = note.content.split('\n');
   const taskLines = taskLineNumbers(lines, indentation);
 
@@ -106,6 +110,7 @@ export function createSyncPass(
     path,
     indentation,
     findTrailingFields,
+    fieldFormat,
     projectId: project.id,
     remoteTasks: indexTasksById(project.tasks),
     remoteTasksByBlockId: indexTasksByEmbeddedBlockId(project.tasks),
@@ -149,6 +154,11 @@ export function collectedEdits(pass: SyncPass): NoteEdits {
     structure: pass.structure,
     appended: pass.appended,
   };
+}
+
+/** An earlier field may have just rewritten the link; the next must merge onto it, not revert it. */
+export function withLatestLink(linked: LinkedLine, links: TaskLinkStore): LinkedLine {
+  return { line: linked.line, link: links.get(linked.link.blockId) ?? linked.link };
 }
 
 /** Revises whatever this pass already changed on the line, so every field pulled onto it lands. */

@@ -77,6 +77,7 @@ export default class MirrorTasksPlugin extends Plugin {
     getDeviceTag: () => getDeviceTag(window.localStorage),
     readTabSize: () => readEditorTabSize(this.app.vault),
     isTasksPluginEnabled: () => this.tasksPlugin.isEnabled(),
+    readFieldFormat: () => this.tasksPlugin.fieldFormat(),
     orphans: this.orphanedTasks,
   });
   private readonly scheduler = new SyncScheduler(

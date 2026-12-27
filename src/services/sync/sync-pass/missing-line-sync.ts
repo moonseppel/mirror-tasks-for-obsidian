@@ -182,7 +182,13 @@ export class MissingLineSync {
     );
 
     await this.noteFor(path).applyEdits(appendingOnly([resurrected]), sweep.indentation);
-    this.links.set({ ...link, lastSyncedTitle: remoteTask.title, lastKnownFilePath: path });
+    this.links.set({
+      ...link,
+      lastSyncedTitle: remoteTask.title,
+      lastKnownFilePath: path,
+      // The line carries only the title so far, so what the task holds has to read as still to be pulled.
+      lastSyncedPriority: undefined,
+    });
     logger.info('Re-added a deleted line, since its task was edited in Todoist afterwards', { ...linkIds(link), path });
   }
 

@@ -1,4 +1,11 @@
-import { NewTask, ProviderAccount, ProviderProject, ProviderTask, TaskProvider } from '../../services/task-provider';
+import {
+  NewTask,
+  ProviderAccount,
+  ProviderProject,
+  ProviderTask,
+  TaskPriority,
+  TaskProvider,
+} from '../../services/task-provider';
 
 /** A test only has to spell out the fields a scenario actually cares about; the rest default in. */
 export type LooseProviderTask = Pick<ProviderTask, 'id' | 'title'> & Partial<Omit<ProviderTask, 'id' | 'title'>>;
@@ -12,6 +19,7 @@ export interface StubProviderOptions {
   updateTaskTitle?: (taskId: string, title: string) => Promise<void>;
   updateTaskDescription?: (taskId: string, description: string) => Promise<void>;
   updateTaskLabels?: (taskId: string, labels: readonly string[]) => Promise<void>;
+  updateTaskPriority?: (taskId: string, priority: TaskPriority | undefined) => Promise<void>;
   completeTask?: (taskId: string) => Promise<void>;
   reopenTask?: (taskId: string) => Promise<void>;
   reparentTask?: (taskId: string, parentId: string | undefined, projectId: string) => Promise<boolean>;
@@ -19,6 +27,7 @@ export interface StubProviderOptions {
   getTask?: (taskId: string) => Promise<LooseProviderTask | undefined>;
   /** Left out by a stub standing in for a provider that stores a description exactly as given. */
   storedDescription?: (description: string) => string;
+  storedPriority?: (priority: TaskPriority) => TaskPriority;
 }
 
 /** Every port method, so a test only has to spell out the ones it actually exercises. */
@@ -28,6 +37,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
   return {
     description: { displayName: 'Todoist', defaultProjectName: 'Inbox' },
     storedDescription: options.storedDescription,
+    storedPriority: options.storedPriority,
     connect: options.connect ?? notStubbed('connect'),
     listProjects: options.listProjects ?? notStubbed('listProjects'),
     listTasks: listTasks
@@ -39,6 +49,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
     updateTaskTitle: options.updateTaskTitle ?? notStubbed('updateTaskTitle'),
     updateTaskDescription: options.updateTaskDescription ?? notStubbed('updateTaskDescription'),
     updateTaskLabels: options.updateTaskLabels ?? notStubbed('updateTaskLabels'),
+    updateTaskPriority: options.updateTaskPriority ?? notStubbed('updateTaskPriority'),
     completeTask: options.completeTask ?? notStubbed('completeTask'),
     reopenTask: options.reopenTask ?? notStubbed('reopenTask'),
     reparentTask: options.reparentTask ?? notStubbed('reparentTask'),
@@ -59,7 +70,9 @@ function withTaskDefaults(task: LooseProviderTask): ProviderTask {
   return { isCompleted: false, projectId: '', description: '', labels: [], ...task };
 }
 
-/** Todoist answers a create with the parent and state it was actually given, unless a test overrides either. */
+/** Todoist answers a create with the parent, state and fields it was actually given, unless a test overrides either. */
 function withCreatedTaskDefaults(requested: NewTask, created: LooseProviderTask): ProviderTask {
-  return withTaskDefaults({ isCompleted: requested.isCompleted, parentId: requested.parentId, ...created });
+  const { isCompleted, parentId, priority } = requested;
+
+  return withTaskDefaults({ isCompleted, parentId, priority, ...created });
 }

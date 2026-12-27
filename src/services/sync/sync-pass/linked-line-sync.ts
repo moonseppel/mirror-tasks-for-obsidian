@@ -1,7 +1,8 @@
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
 import { ParentSync } from './parent-sync';
-import { LinkedLine, recordBlockEdit, recordTaskEdit } from './sync-pass';
+import { LinkedLine, recordBlockEdit, recordTaskEdit, withLatestLink } from './sync-pass';
+import { TasksFieldSync } from './tasks-field-sync';
 import { canonicalTags, sameTagSet } from './tag-set';
 import {
   DescriptionBlock,
@@ -22,19 +23,28 @@ export class LinkedLineSync {
   private readonly provider: TaskProvider;
   private readonly links: TaskLinkStore;
   private readonly parentSync: ParentSync;
+  private readonly tasksFieldSync: TasksFieldSync;
 
   constructor(provider: TaskProvider, links: TaskLinkStore, locateParentFile: (blockId: string) => Promise<string | undefined>) {
     this.provider = provider;
     this.links = links;
     this.parentSync = new ParentSync(provider, links, locateParentFile);
+    this.tasksFieldSync = new TasksFieldSync(provider, links);
   }
 
   async syncEveryField(linked: LinkedLine, remoteTask: ProviderTask): Promise<void> {
+    const { fieldFormat } = linked.line.pass;
+
     await this.syncTitle(linked, remoteTask);
-    await this.syncCompletion(this.reread(linked), { isDone: remoteTask.isCompleted, updatedAt: remoteTask.updatedAt });
-    await this.syncDescription(this.reread(linked), remoteTask);
-    await this.syncTags(this.reread(linked), remoteTask);
-    await this.parentSync.sync(this.reread(linked), remoteTask);
+
+    if (fieldFormat !== undefined) {
+      await this.tasksFieldSync.sync(withLatestLink(linked, this.links), remoteTask, fieldFormat);
+    }
+
+    await this.syncCompletion(withLatestLink(linked, this.links), { isDone: remoteTask.isCompleted, updatedAt: remoteTask.updatedAt });
+    await this.syncDescription(withLatestLink(linked, this.links), remoteTask);
+    await this.syncTags(withLatestLink(linked, this.links), remoteTask);
+    await this.parentSync.sync(withLatestLink(linked, this.links), remoteTask);
   }
 
   async syncCompletion(linked: LinkedLine, remote: RemoteCompletion): Promise<void> {
@@ -51,11 +61,6 @@ export class LinkedLineSync {
       push: () => this.pushDone(linked, localDone),
       pull: () => this.pullDone(linked, remote.isDone),
     });
-  }
-
-  /** An earlier field may have just rewritten the link; the next must merge onto it, not revert it. */
-  private reread(linked: LinkedLine): LinkedLine {
-    return { line: linked.line, link: this.links.get(linked.link.blockId) ?? linked.link };
   }
 
   private async syncTitle(linked: LinkedLine, remoteTask: ProviderTask): Promise<void> {

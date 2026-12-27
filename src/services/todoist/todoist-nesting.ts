@@ -3,6 +3,7 @@ import { NewTask } from '../task-provider';
 import { addChildNotice, removeChildNotice } from './child-notice';
 import { TodoistApiClient, TodoistTask } from './todoist-api-client';
 import { NewTodoistTask } from './todoist-payloads';
+import { toApiPriority } from './todoist-priority';
 
 const logger = new Logger('Mirror Tasks:Todoist');
 
@@ -122,5 +123,12 @@ export class TodoistNesting {
 }
 
 function toNewTodoistTask(task: NewTask, parentId: string | undefined): NewTodoistTask {
-  return { content: task.title, projectId: task.projectId, description: task.description, labels: task.labels, parentId };
+  return {
+    content: task.title,
+    projectId: task.projectId,
+    description: task.description,
+    labels: task.labels,
+    parentId,
+    ...(task.priority === undefined ? {} : { priority: toApiPriority(task.priority) }),
+  };
 }
