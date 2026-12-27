@@ -36,6 +36,24 @@
 - **AND** the sentence is never synced back, is updated when the recurrence setting changes, and is removed when it no longer applies
 - **AND** all other fields of the task are still synced
 
+### Scenario: Complete a Recurring Task Whose Rule Only One Side Knows
+- **GIVEN** only the task provider knows the rule a task recurs by
+- **WHEN** the line is completed in Obsidian, with any checkbox mark
+- **THEN** the task moves to its next date in the task provider
+- **AND** the line is unchecked again and gets that date
+
+- **GIVEN** only the Tasks plugin knows the rule a task recurs by
+- **WHEN** the task is completed in the task provider
+- **THEN** the line is completed through the Tasks plugin, which adds the line of the next occurrence
+
+### Scenario: Task Deleted in the Task Provider
+- **GIVEN** a task is deleted in the task provider
+- **WHEN** its line did not change since the last sync
+- **THEN** the line is removed together with its description, and remaining sub-tasks move up to its level
+
+- **WHEN** its line changed since the last sync
+- **THEN** the task is created again from the line, and so are the deleted tasks of its sub-tasks
+
 ### Scenario: Add Completion Date
 - **GIVEN** a task in Obsidian has a completion date
 - **WHEN** a task is synced
@@ -72,6 +90,9 @@
 ## Requirements
 1. The new fields are synced only while the Tasks plugin is enabled. Without it, everything works as before.
 2. A completion date is sent to Todoist together with the completion. Changing it afterwards has no effect in Todoist, so such a change stays in the note.
+3. Recurrence rules set in Todoist are read in English and German only. A rule whose meaning cannot be confirmed against Todoist counts as not supported.
+4. A line counts as changed when its title, checkbox, description, tags, due date, priority or recurrence changed. Moving it below another task does not count.
+5. A recurrence rule without a due date gets the first date Todoist finds, also when the line has a scheduled or start date. Those two are never sent as a due date.
 
 ## Non-Features
 1. The created date is not synced in either direction. Todoist does not allow setting it.
