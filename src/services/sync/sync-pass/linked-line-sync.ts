@@ -1,17 +1,26 @@
 import { Logger } from '../../../utils/logger';
 import { taskFieldsOf, withTaskField, withoutCancelledDate } from '../../tasks-plugin/task-line-fields';
+import { TaskLineCompleter } from '../../tasks-plugin/task-line-completer';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
+import { NextOccurrence } from './next-occurrence';
 import { ParentSync } from './parent-sync';
-import { LinkedLine, recordDescriptionEdit, recordTaskEdit, withLatestLink } from './sync-pass';
+import { LinkedLine, recordDescriptionEdit, latestTask, recordTaskEdit, withLatestLink } from './sync-pass';
 import { TasksFieldSync } from './tasks-field-sync';
 import { canonicalTags, sameTagSet } from './tag-set';
 import { DescriptionBlock, readDescriptionBlock } from '../task-format/task-description';
 import { composeRemoteDescription, extractUserDescription } from '../task-format/task-footer';
-import { isDone, isRepresentableAsTag, withTags, withTitle } from '../task-format/task-line';
+import { ParsedTaskLine, isDone, isRepresentableAsTag, withTags, withTitle } from '../task-format/task-line';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
 const logger = new Logger('Mirror Tasks:Sync');
+
+export interface LinkedLineSyncDependencies {
+  readonly provider: TaskProvider;
+  readonly links: TaskLinkStore;
+  readonly locateParentFile: (blockId: string) => Promise<string | undefined>;
+  readonly completeTaskLine: TaskLineCompleter;
+}
 
 export class LinkedLineSync {
   private readonly provider: TaskProvider;
@@ -19,10 +28,13 @@ export class LinkedLineSync {
   private readonly parentSync: ParentSync;
   private readonly tasksFieldSync: TasksFieldSync;
 
-  constructor(provider: TaskProvider, links: TaskLinkStore, locateParentFile: (blockId: string) => Promise<string | undefined>) {
+  private readonly nextOccurrence: NextOccurrence;
+
+  constructor({ provider, links, locateParentFile, completeTaskLine }: LinkedLineSyncDependencies) {
     this.provider = provider;
     this.links = links;
     this.parentSync = new ParentSync(provider, links, locateParentFile);
+    this.nextOccurrence = new NextOccurrence(links, completeTaskLine);
     this.tasksFieldSync = new TasksFieldSync(provider, links);
   }
 
@@ -35,10 +47,15 @@ export class LinkedLineSync {
       await this.tasksFieldSync.sync(withLatestLink(linked, this.links), remoteTask, fieldFormat);
     }
 
-    await this.syncCompletion(withLatestLink(linked, this.links), remoteTask);
     await this.syncDescription(withLatestLink(linked, this.links), remoteTask);
     await this.syncTags(withLatestLink(linked, this.links), remoteTask);
-    await this.parentSync.sync(withLatestLink(linked, this.links), remoteTask);
+    // After every value the line carries, since a line for the next occurrence is copied from it.
+    await this.syncCompletion(withLatestLink(linked, this.links), remoteTask);
+
+    // Completing the line may have removed it, and with it the link.
+    if (this.links.get(linked.link.blockId) !== undefined) {
+      await this.parentSync.sync(withLatestLink(linked, this.links), remoteTask);
+    }
   }
 
   private async syncCompletion(linked: LinkedLine, remoteTask: ProviderTask): Promise<void> {
@@ -196,21 +213,29 @@ export class LinkedLineSync {
   private pullDone(linked: LinkedLine, remoteTask: ProviderTask): void {
     const { line, link } = linked;
     const { fieldFormat } = line.pass;
-    const { isCompleted } = remoteTask;
+    const { isCompleted, completionDate } = remoteTask;
 
     this.links.set({ ...link, lastSyncedDone: isCompleted });
-    recordTaskEdit(line, (task) => ({ ...task, checkbox: isCompleted ? 'x' : ' ' }));
-
-    if (fieldFormat !== undefined) {
-      const completionDate = isCompleted ? remoteTask.completionDate : undefined;
-      recordTaskEdit(line, (task) => withTaskField(task, 'completion', completionDate, fieldFormat));
-    }
-
-    if (fieldFormat !== undefined && !isCompleted) {
-      recordTaskEdit(line, withoutCancelledDate);
-    }
-
     line.pass.outcome.pulled += 1;
+
+    if (fieldFormat === undefined) {
+      recordTaskEdit(line, (task) => ({ ...task, checkbox: isCompleted ? 'x' : ' ' }));
+      return;
+    }
+
+    if (!isCompleted) {
+      recordTaskEdit(line, (task) => ({ ...task, checkbox: ' ' }));
+      recordTaskEdit(line, (task) => withTaskField(withoutCancelledDate(task), 'completion', undefined, fieldFormat));
+      return;
+    }
+
+    const isCompletedAlready =
+      recursOnlyInNote(latestTask(line), remoteTask) &&
+      this.nextOccurrence.completeLine(linked, completionDate, fieldFormat);
+
+    if (!isCompletedAlready) {
+      recordTaskEdit(line, (task) => withTaskField({ ...task, checkbox: 'x' }, 'completion', completionDate, fieldFormat));
+    }
   }
 
   private async pushDescription(linked: LinkedLine, text: string): Promise<void> {
@@ -260,4 +285,11 @@ function recursOnlyInProvider({ line, link }: LinkedLine, remoteTask: ProviderTa
   const recursInProvider = link.lastSyncedRecurrence !== undefined || remoteTask.unsupportedRecurrence !== undefined;
 
   return line.pass.fieldFormat !== undefined && recursInProvider && taskFieldsOf(line.task).recurrence === undefined;
+}
+
+/** The mirror of `recursOnlyInProvider`: completing the task there added no next occurrence anywhere. */
+function recursOnlyInNote(task: ParsedTaskLine, remoteTask: ProviderTask): boolean {
+  const recursInProvider = remoteTask.recurrence !== undefined || remoteTask.unsupportedRecurrence !== undefined;
+
+  return !recursInProvider && taskFieldsOf(task).recurrence !== undefined;
 }

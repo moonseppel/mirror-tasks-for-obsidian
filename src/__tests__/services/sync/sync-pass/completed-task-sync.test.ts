@@ -109,7 +109,7 @@ describe('TaskSync ignoring completed tasks', () => {
 
       await sync.run(PROJECT);
 
-      expect(calls).toEqual(['getTask', 'updateTaskTitle', 'reopenTask', 'updateTaskDescription']);
+      expect(calls).toEqual(['getTask', 'updateTaskTitle', 'updateTaskDescription', 'reopenTask']);
     });
   });
 

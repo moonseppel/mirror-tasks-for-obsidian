@@ -29,6 +29,7 @@ import {
   recordRemoval,
 } from './sync-pass';
 import { NO_TRAILING_FIELDS, ParsedTaskLine, TrailingFieldsFinder, isDone, parseTaskLine } from '../task-format/task-line';
+import { TaskLineCompleter } from '../../tasks-plugin/task-line-completer';
 import { TaskFieldFormat, trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 
@@ -63,6 +64,8 @@ export interface TaskSyncDependencies {
   readonly isTasksPluginEnabled?: () => Promise<boolean>;
   /** The format the Tasks plugin writes its fields in, read afresh every run while it is enabled. */
   readonly readFieldFormat?: () => Promise<TaskFieldFormat>;
+  /** Completes a line whose recurrence only the Tasks plugin knows, adding its next occurrence. */
+  readonly completeTaskLine?: TaskLineCompleter;
 }
 
 export type ScopeDescription = Readonly<Record<string, string | boolean>>;
@@ -116,11 +119,12 @@ export class TaskSync {
     this.describeScope = dependencies.describeScope ?? (() => ({}));
     this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled ?? (() => Promise.resolve(false));
     this.readFieldFormat = dependencies.readFieldFormat ?? (() => Promise.resolve('emoji'));
-    this.lineSync = new LinkedLineSync(
-      this.provider,
-      this.links,
-      dependencies.locateParentFile ?? (() => Promise.resolve(undefined)),
-    );
+    this.lineSync = new LinkedLineSync({
+      provider: this.provider,
+      links: this.links,
+      locateParentFile: dependencies.locateParentFile ?? (() => Promise.resolve(undefined)),
+      completeTaskLine: dependencies.completeTaskLine ?? (() => undefined),
+    });
     this.lineLinker = new LineLinker(this.provider, this.links, getDeviceTag);
     this.missingLineSync = new MissingLineSync({
       provider: this.provider,

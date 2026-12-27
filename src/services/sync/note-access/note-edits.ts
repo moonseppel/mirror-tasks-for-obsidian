@@ -32,9 +32,16 @@ export interface BlockEdit {
  * the lines carry those changes along. Guarded by the lines it anchors on, not the lines it moves.
  */
 export type StructuralEdit =
+  | {
+      readonly kind: 'insert-beside';
+      readonly anchor: LineGuard;
+      readonly before: readonly string[];
+      readonly after: readonly string[];
+    }
   | { readonly kind: 'insert-under'; readonly anchor: LineGuard; readonly lines: readonly string[] }
   | { readonly kind: 'move-under'; readonly task: LineGuard; readonly newParent: LineGuard }
-  | { readonly kind: 'reindent'; readonly task: LineGuard; readonly indent: string };
+  | { readonly kind: 'reindent'; readonly task: LineGuard; readonly indent: string }
+  | { readonly kind: 'remove-task'; readonly task: LineGuard };
 
 /** Everything one pass wants done to the note, applied together in the same atomic write. */
 export interface NoteEdits {
@@ -92,17 +99,23 @@ function replaceBlock(lines: EditableLines, block: BlockEdit): void {
 
 function guardsOf(edit: StructuralEdit): readonly LineGuard[] {
   switch (edit.kind) {
+    case 'insert-beside':
     case 'insert-under':
       return [edit.anchor];
     case 'move-under':
       return [edit.task, edit.newParent];
     case 'reindent':
+    case 'remove-task':
       return [edit.task];
   }
 }
 
 function applyStructure(lines: EditableLines, edit: StructuralEdit): void {
   switch (edit.kind) {
+    case 'insert-beside':
+      lines.insertBefore(edit.anchor.lineNumber, edit.before);
+      lines.insertAfter(edit.anchor.lineNumber, edit.after);
+      return;
     case 'insert-under':
       lines.insertUnder(edit.anchor.lineNumber, edit.lines);
       return;
@@ -111,5 +124,8 @@ function applyStructure(lines: EditableLines, edit: StructuralEdit): void {
       return;
     case 'reindent':
       lines.reindent(edit.task.lineNumber, edit.indent);
+      return;
+    case 'remove-task':
+      lines.removeAll([edit.task.lineNumber]);
   }
 }

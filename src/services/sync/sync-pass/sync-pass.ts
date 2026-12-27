@@ -1,7 +1,7 @@
 import { ProviderTask } from '../../task-provider';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { Indentation } from '../task-format/indentation';
-import { BlockEdit, LineEdit, LineGuard, LineRemoval, NoteEdits, StructuralEdit } from '../note-access/note-edits';
+import { BlockEdit, LineEdit, LineGuard, NoteEdits, StructuralEdit } from '../note-access/note-edits';
 import { ResolvedProject } from '../sync-run/project-resolver';
 import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { indexTasksByEmbeddedBlockId, indexTasksById } from './task-index';
@@ -63,7 +63,8 @@ export interface SyncPass {
   readonly editedTasks: Map<number, ParsedTaskLine>;
   /** Each edited description's latest form, for the same reason. */
   readonly editedDescriptions: Map<number, EditedDescription>;
-  readonly removals: LineRemoval[];
+  /** The task lines to take out, by line number: only once every other edit found its lines. */
+  readonly removedLineNumbers: Set<number>;
   readonly structure: StructuralEdit[];
   /** A remote reparent onto a parent living in another in-scope file, queued for `CrossFileParentSync`. */
   readonly pendingParentRelocations: PendingRelocation[];
@@ -127,7 +128,7 @@ export function createSyncPass(
     lineNumberByBlockId: lineNumberByBlockId(lines, taskLines),
     editedTasks: new Map(),
     editedDescriptions: new Map(),
-    removals: [],
+    removedLineNumbers: new Set(),
     structure: [],
     pendingParentRelocations: [],
     outcome: emptyOutcome(project.resolution),
@@ -153,9 +154,9 @@ export function anchoredBlockIds(pass: SyncPass, isTagInScope: (task: ParsedTask
 export function collectedEdits(pass: SyncPass): NoteEdits {
   return {
     replacements: taskLineReplacements(pass),
-    removals: pass.removals,
+    removals: [],
     blocks: descriptionReplacements(pass),
-    structure: pass.structure,
+    structure: [...pass.structure, ...taskRemovals(pass)],
   };
 }
 
@@ -168,11 +169,16 @@ export function withLatestLink(linked: LinkedLine, links: TaskLinkStore): Linked
 export function recordTaskEdit(line: LineUnderSync, revise: (task: ParsedTaskLine) => ParsedTaskLine): void {
   const { pass, lineNumber } = line;
 
-  pass.editedTasks.set(lineNumber, revise(pass.editedTasks.get(lineNumber) ?? line.task));
+  pass.editedTasks.set(lineNumber, revise(latestTask(line)));
+}
+
+/** A task line as this pass's edits leave it so far. */
+export function latestTask(line: LineUnderSync): ParsedTaskLine {
+  return line.pass.editedTasks.get(line.lineNumber) ?? line.task;
 }
 
 export function recordRemoval(line: LineUnderSync): void {
-  line.pass.removals.push(guardAt(line.pass, line.lineNumber));
+  line.pass.removedLineNumbers.add(line.lineNumber);
 }
 
 /** Revises whatever this pass already changed in the description, so every part of it lands. */
@@ -181,6 +187,11 @@ export function recordDescriptionEdit(line: LineUnderSync, block: DescriptionBlo
   const content = pass.editedDescriptions.get(lineNumber)?.content ?? block;
 
   pass.editedDescriptions.set(lineNumber, { block, content: { ...content, ...change } });
+}
+
+/** Lands directly above and below a task line, wherever the pass's other edits put it. */
+export function recordInsertBeside(line: LineUnderSync, before: readonly string[], after: readonly string[]): void {
+  line.pass.structure.push({ kind: 'insert-beside', anchor: guardAt(line.pass, line.lineNumber), before, after });
 }
 
 /** Lands after everything nested under the anchor once the pass's other edits are in, whatever they added. */
@@ -246,6 +257,10 @@ function taskLineReplacements(pass: SyncPass): LineEdit[] {
   return [...pass.editedTasks]
     .map(([lineNumber, task]) => ({ ...guardAt(pass, lineNumber), replacement: formatTaskLine(task) }))
     .filter((edit) => edit.replacement !== edit.expected);
+}
+
+function taskRemovals(pass: SyncPass): StructuralEdit[] {
+  return [...pass.removedLineNumbers].map((lineNumber) => ({ kind: 'remove-task', task: guardAt(pass, lineNumber) }));
 }
 
 function descriptionReplacements(pass: SyncPass): BlockEdit[] {

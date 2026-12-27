@@ -36,6 +36,14 @@ export class EditableLines {
     this.lines = this.lines.filter((line) => line.origin === undefined || !removed.has(line.origin));
   }
 
+  insertBefore(origin: number, texts: readonly string[]): void {
+    const position = this.positionOf(origin);
+
+    if (position !== undefined) {
+      this.lines.splice(position, 0, ...added(texts));
+    }
+  }
+
   insertAfter(origin: number, texts: readonly string[]): void {
     const position = this.positionOf(origin);
 

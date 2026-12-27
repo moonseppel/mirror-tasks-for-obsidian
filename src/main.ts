@@ -13,6 +13,7 @@ import { SyncScheduler } from './services/sync/sync-run/sync-scheduler';
 import { TaskCollection } from './services/sync/task-source/task-collection';
 import { TaskLinkStore } from './services/sync/sync-state/task-links';
 import { TaskSync } from './services/sync/sync-pass/task-sync';
+import { readTasksPluginApi, taskLineCompleter } from './services/tasks-plugin/task-line-completer';
 import { TasksPluginReader } from './services/tasks-plugin/tasks-plugin-reader';
 import { TodoistCredentials } from './services/todoist/todoist-credentials';
 import { createTodoistProvider } from './services/todoist/todoist-provider';
@@ -78,6 +79,7 @@ export default class MirrorTasksPlugin extends Plugin {
     readTabSize: () => readEditorTabSize(this.app.vault),
     isTasksPluginEnabled: () => this.tasksPlugin.isEnabled(),
     readFieldFormat: () => this.tasksPlugin.fieldFormat(),
+    completeTaskLine: taskLineCompleter(() => readTasksPluginApi(this.app)),
     orphans: this.orphanedTasks,
   });
   private readonly scheduler = new SyncScheduler(
