@@ -1,0 +1,316 @@
+# Development
+
+How Mirror Tasks works on the inside, and how to build and test it. What it does for its users is in the [README](README.md), and the rules for contributing are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The features are specified in [docs/features](docs/features). Some may be specified there before they are implemented.
+
+## Setup
+
+### Prerequisites
+
+- Node.js 24+
+- npm or yarn
+- Obsidian 1.11.4+ (for testing)
+
+### Scripts
+
+- `npm run dev` — Watch mode for development; every build is also copied into `obsidian-test-vault`
+- `npm run build` — Production build
+- `npm test` — Run the offline suite, no token needed
+- `npm run test:all` — Run every test, offline and integration. Requires `OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN`
+- `npm run test:watch` — Run the offline suite in watch mode
+- `npm run test:integration` — Run only the tests that call the real Todoist API. Requires `OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN`
+
+### Building and installing by hand
+
+1. Clone this repository
+2. Run `npm install`
+3. Build with `npm run build`
+4. Copy `dist/main.js`, `manifest.json` and `styles.css` into `<your vault>/.obsidian/plugins/mirror-tasks/`
+5. Enable **Mirror Tasks** under **Settings → Community plugins**
+
+## Testing
+
+All changes must pass the test suite:
+
+```bash
+npm test
+```
+
+### Integration tests
+
+The integration suite calls the real Todoist API to catch changes on Todoist's side. Run it on
+its own with `npm run test:integration`, or together with the offline suite with
+`npm run test:all`, which runs both in one Jest command through its `--projects` option, so a
+single summary covers the lot. `npm test`, and therefore the pre-commit hook, runs only the
+offline suite. The release workflow runs `npm run test:all`, reading the token from the
+repository secret `OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN`.
+
+The token is read from the `OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN` environment variable. Get one
+in Todoist under **Settings → Integrations → Developer**. Without it one test fails on purpose
+with a message explaining what to do, and the rest of the integration suite is skipped. The
+offline suite still runs and reports normally. It is never skipped silently, because a guard that
+quietly does nothing is no guard at all.
+
+There are three ways to supply it. None of them put the token in the repository, and none of them
+should: the token grants full access to your Todoist account.
+
+#### One run at a time
+
+Prefix the command. The token lives only for that process and is never written anywhere.
+
+```bash
+OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN=your-token npm run test:integration
+```
+
+Best for an occasional check. The drawback is your shell history: in zsh, start the line with a
+space to keep it out of the history file, provided `HIST_IGNORE_SPACE` is set.
+
+#### One terminal session
+
+Export it once, then run the tests as often as you like in that terminal.
+
+```bash
+export OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN=your-token
+npm run test:integration
+```
+
+It is gone when you close the terminal.
+
+#### Every session
+
+Add the export line to `~/.zshrc` (or `~/.bashrc`). This is the most convenient option, and the
+only one that reaches tests started from an editor rather than a terminal, since the editor
+inherits the token at launch.
+
+```bash
+echo 'export OBSIDIAN_TASK_SYNC_TODOIST_API_TOKEN=your-token' >> ~/.zshrc
+```
+
+The cost is that the token sits in a plaintext file in your home directory and is exported into
+every process you start. Restrict the file with `chmod 600 ~/.zshrc`, and remember that an editor
+already running will not see the change until it is restarted.
+
+#### What the suite does to your account
+
+It creates its own temporary project, does the whole task round trip inside it, and deletes that
+project when it finishes. Your existing projects and tasks are never read or modified, and nothing
+is left behind. If a run is killed part way through, a project named `mirror-tasks test <timestamp>`
+may survive and can be deleted by hand.
+
+## Architecture
+
+The plugin uses a provider abstraction pattern to support multiple task managers.
+
+- **Task manager provider interface** — `TaskProvider` is the only thing the plugin talks to; everything Todoist-specific is confined to `src/services/todoist/`
+- **Providers authenticate themselves** — how a provider is authenticated varies too much to model centrally, so the provider draws its own credential rows and owns the values behind them; the settings tab only asks whether it is ready to connect
+- **Transport port** — provider clients speak to an `HttpClient` rather than to a concrete transport, so the plugin can use Obsidian's `requestUrl` (CORS-free, works on desktop and mobile) while the integration tests drive the identical code over `fetch`
+- **Clear error handling and user feedback** — failures are typed (`not-configured`, `project-missing`, `invalid-credentials`, `rate-limited`, `unreachable`, `server-error`, `unexpected`) and surfaced in the settings tab
+- **Tasks plugin support** — reading whether the Tasks plugin is enabled and recognizing its fields lives in a module of its own, `src/services/tasks-plugin/`
+- **Task source** — one module decides which tasks are in scope and which vault changes matter, derived fresh from the settings every time rather than stored
+- **Task identity** — each synced line carries an Obsidian block id such as `^mt-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
+- **Duplicate avoidance** — the same block id is also embedded in the provider task's description, so a line `data.json` has lost track of can be found and re-linked instead of duplicated, and a per-device tag keeps two devices from ever minting the same id in the first place
+- **Orphan lifecycle** — a task that loses its link, or whose line moves out of scope, is flagged, then removed, on a schedule tracked entirely in the plugin's own data; the description notice it gets is a courtesy only
+- **Deletion sync** — a linked line missing from every scanned note, or a linked task missing from the project's fetched list, is resolved past a grace period via `TaskProvider.getTask`, which tells a genuine deletion apart from the task simply having moved to a different project
+
+## How syncing works
+
+Choose which tasks to sync and a Todoist project in the settings, and every checkbox line in scope
+is kept in step with a task in that project.
+
+```markdown
+- [ ] Buy milk #errands ^mt-a1b2c3
+	Oat milk, not regular
+- [x] Call the dentist ^mt-d4e5f6
+```
+
+The `^mt-...` suffix is an ordinary Obsidian block identifier. The plugin appends it the first time
+it syncs a line, and it is what ties that line to its Todoist task, so the title can change on
+either side without the link breaking. `[[Tasks#^mt-a1b2c3]]` links to that task from anywhere in
+the vault, and uninstalling the plugin leaves valid Obsidian markup behind.
+
+Checking the box completes the Todoist task, and completing it in Todoist checks the box. The lines
+indented at least one level deeper than a task line are its Todoist description — bullets, their
+continuation lines, paragraphs, and lines holding nothing but whitespace, which count as blank lines inside
+it — until the first line indented no deeper than the task itself, an empty line included. It reaches
+Todoist with one indent level removed, so any deeper indentation inside it is kept. An indent level is
+a tab or a full run of as many spaces as your editor's tab size, so the soft-break continuation Obsidian
+writes with spaces stays part of the description it belongs to. A
+`#tag`, wherever it stands in the task's own text, is a Todoist label. A task indented one level under another is its
+Todoist sub-task. All five fields — title, state, description, tags, parent — sync both ways and
+independently of each other. See [Nested tasks](#nested-tasks) for how nesting itself works.
+
+The anchor is hidden in reading view unless **Debug mode** is on; Live Preview always shows it. See
+[Debug mode](#debug-mode) for why.
+
+A sync runs when the plugin loads, ten seconds after you stop editing a note in scope, on the poll
+interval, and whenever you run **Sync now** from the command palette. Editing a note while a sync is
+already running schedules another pass, so a change made in that window is not left waiting for the
+next poll.
+
+### How task status is interpreted
+
+An empty checkbox (`[ ]`) means "todo" state. Everything else inside the brackets means "done", whether or not the [Tasks](https://publish.obsidian.md/tasks/) plugin is installed.
+
+### Which tasks are synced
+
+- **Note or folder** — a note syncs just that note; a folder syncs every note under it, however deeply nested
+- **Sync the whole vault** — syncs every note in the vault; the note or folder field stays visible but disabled while this is on
+- **Tag** — only task lines carrying this `#tag`, anywhere in their own text, are synced, on top of whichever of the above applies; leave it empty to sync every task in scope
+- **Ignore file patterns** — comma-separated file names skipped when scanning a folder or the whole vault, such as the conflict copies a third-party sync tool creates; `*` matches any run of characters, and matching ignores case
+
+A note you selected explicitly is always synced, even if an ignore pattern matches it, and the
+settings warn you when that happens. Scope is worked out fresh on every sync. The configured note or
+folder is followed when it is renamed or moved, and cleared with a notice when it is deleted.
+
+A task line that moves out of scope — into a note outside the configured folder, or into an ignored
+file — is not treated as deleted. Its Todoist task is flagged and removed on the same schedule as an
+[orphaned task](#orphaned-tasks), and picked up again if the line comes back into scope first.
+
+A note that fails to sync — because Obsidian could not read it, or because Todoist rejected one of
+its tasks — does not hold up the rest of the vault: every other note in scope is still synced,
+that note's tasks stay exactly where they are rather than being treated as deleted or out of scope,
+and it is tried again on the next sync.
+
+### Which project tasks go to
+
+Your Inbox, until you choose otherwise. The project setting starts on the
+Inbox as soon as the connection is established, and picking a suggestion is the only way to change
+it, so it can never be left empty. A sync therefore never stalls for want of a project.
+
+If the project you chose is later deleted in Todoist, syncing falls back to the Inbox, remembers
+that, and tells you once so the change is never silent.
+
+### What wins when both sides changed
+
+Title, state, description, tags and parent are each judged on their own: a conflict on one field
+never affects what happens to another. A change on only one side always wins outright: it is pushed
+or pulled, no contest. When both sides changed a field since they last agreed, and to different
+values, it is a genuine conflict, and the newer edit wins — the note's modification time against
+the Todoist task's. When recency can't be told, because the remote timestamp is missing or the two
+are exactly equal, the Obsidian edit wins, deterministically, so the outcome never flips back and
+forth from one sync to the next. When both sides happened to change a field to the *same* value,
+there is nothing to reconcile and neither side is touched.
+
+### Orphaned tasks
+
+A task that carries this plugin's block id but has no live link back to it — because the line was
+edited out from under it, or `data.json` (the plugin's internal settings store) was reset — is orphaned.
+After an hour, its description is updated with a notice that it will be removed in two days, and
+that date is recorded in the plugin's own data, never read back from the notice text. If it is
+re-linked before then, the notice is reverted and nothing more happens; otherwise it is removed
+once the date passes. You can stop the deletion process if you delete the ID from the task's
+description.
+
+### Task deletion
+
+Deleting a task line in a note removes its linked Todoist task, once the line has been missing for
+60 seconds. Deleting a task in Todoist removes its linked line with the next sync.
+
+Moving a task to a different Todoist project is not a deletion: it stays in that project and keeps
+syncing with its line as before. Only if you then delete the line as well is the task left alone in
+Todoist instead of being removed.
+
+An edit made on the other side can undo a deletion instead of being silently lost. If you changed a
+line's title or checkbox since the last sync, its task deleted in Todoist is created again. If a
+task was renamed in Todoist after its note was last modified, its deleted line is added again at the
+end of the note it was last seen in.
+
+Deleting a task line whose sub-tasks are still synced does not take them down with it: they are
+promoted to top-level in Todoist first, since Todoist itself would otherwise delete every descendant
+of a removed task along with it.
+
+### Nested tasks
+
+A task indented one level under another syncs as that task's sub-task in Todoist, and a sub-task in
+Todoist syncs into the note as a line indented one tab under its parent — recursively, so a whole
+tree of tasks nests the same way on both sides.
+
+```markdown
+- [ ] Plan the trip ^mt-a1b2c3
+	- [ ] Book flights ^mt-d4e5f6
+	- [ ] Book hotel ^mt-g7h8i9
+```
+
+Which task is a line's parent is read fresh from indentation every sync, never stored as a separate
+setting, so moving a task to a different indentation level moves it to a different parent in
+Todoist too, on whichever side the change was made. A task that loses its parent entirely — its
+line is unindented, or its Todoist parent is cleared — becomes a standalone task on the other side
+as well, while whatever is nested under it stays exactly where it is. A sub-task added directly in
+Todoist, under a task already synced from Obsidian, is pulled into the note too; a task created
+directly in Todoist with no synced task anywhere above it in its chain still isn't.
+
+Nesting ends where a description does: at the first line indented no deeper than the parent, an
+empty line included, while a line holding nothing but whitespace keeps it going. Within a task's
+description, a checkbox line indented two or more levels under the task, or with spaces left over
+past its last level, is part of the description rather than a sub-task — Obsidian doesn't display it
+as a task either. A task already synced from a line that became description text this way is flagged and
+removed in Todoist on the same schedule as a task moved out of scope, while its text lives on in the
+parent's description.
+
+## Token storage
+
+The token is held in Obsidian's secret storage, never in the plugin's `data.json`. That storage is
+local to the vault on each device, so the token is not carried along by vault sync, backups, or a git
+repository.
+
+## Compatibility
+
+From version 1.0.0 on, the data the plugin stores and the format it writes into your notes and into
+Todoist stay compatible. An incompatible change comes with a migration or a new major version.
+
+## Debug mode
+
+One switch in the settings, off by default, for when something needs diagnosing. It does two things:
+it reveals this plugin's `^mt-` anchors in reading view, and it prints this plugin's debug logging
+to the developer console.
+
+The debug log records every decision a sync makes — which field was pushed or pulled and why, every
+task created, re-linked, removed or resurrected, every step of the orphan lifecycle — and every
+request to Todoist with its status and duration. Tasks are named by block id and Todoist task id
+only: titles, descriptions, tags, note text and your API token never appear in it, so it is safe to
+attach to a bug report. Without debug mode the plugin still logs its loading, every task and task
+line created or deleted, failures, and a summary of every sync that changed something. The console
+shows everything but failures only while its level filter includes **Verbose**.
+
+Reading view offers no CSS hook for a block identifier, so while debug mode is off the plugin edits
+the rendered text instead, matching on the `mt-` prefix.
+Only its own anchors are touched, and only the rendered copy: the note on disk keeps its anchor.
+This applies as views are drawn, so a reading view that is already open may need reopening after you
+flip the switch. Obsidian itself swallows a block identifier that terminates a block, which is what
+the last item of a list does; those never reach the page, so no setting can reveal them there.
+
+Live Preview shows the anchors on every task line regardless of this setting. Hiding them only on
+the lines the cursor is not on made the end of a line jump around as the cursor moved onto and off
+of it.
+
+## Known limitations in detail
+
+- Any checkbox character other than a space counts as done, so a custom state such as `[/]` or `[-]` syncs as a completed task
+- The values of the Tasks plugin's fields, such as a due date, are not synced yet; they stay in the line untouched
+- A line resurrected from a Todoist edit is appended as a plain `- [ ]` line at the end of its note, carrying only the title; its original position and list marker are not restored
+- A Todoist label containing a space, any other character a `#tag` cannot hold, or nothing but digits is left untouched in Todoist rather than synced into the note
+- Tasks created directly in Todoist are not pulled into a note, unless they are a sub-task nested under a task this plugin already syncs. Otherwise, only tasks this plugin created are followed, which is what "partial two-way sync" means
+- Conflicts are resolved by comparing the device's clock with Todoist's, so a device whose clock is badly off can pick the wrong winner
+- Todoist offers no trash for tasks, so a task this plugin removes is deleted permanently
+- The notes and `data.json` are separate files. If they get out of step, through a partial restore or a third-party vault sync running slightly behind, task identity and the 60-second grace period usually re-link the line to its existing task rather than duplicating it — but a link that never catches up still ends up creating a second task eventually
+- An indent level is a tab or a complete run of the editor's tab size in spaces; spaces left over past the last complete run are part of the line's text, so a line indented with fewer spaces than the tab size neither forms a description nor nests under a task
+- The editor's tab size is read once per sync run, so changing it takes effect on the next sync rather than immediately
+- A tag's place inside a task's text is not preserved when the title is changed in Todoist and pulled: the tag moves to the end of the line, since the text it stood in no longer exists
+- An open task indented under a parent that is completed in Todoist is not created at all, since Todoist itself never allows that; a courtesy notice on the parent explains why, until the parent is reopened
+- A task completed on both sides is no longer looked up in Todoist. It needs to be reopened on at least one side to be synced again.
+
+## Use of AI
+
+Most of this repository is AI coded. I started this project to improve my skills using AI coding
+and out of need for an actually working task sync tool for Obsidian. I tried to get the AI to develop
+the project according to Software Craftsmanship standards. It is not vibe-coded in a sense that you
+just prompt the AI what to do and then what to change and so on. Every step is started by a feature
+description in 'docs/features/' and governed by a set of coding guidelines in 'docs/coding-guides'
+of which I committed only a part. Rules on Clean Code and general development best practices are 
+missing. 'style_guide.md' is a file that Claude generated by and for itself. I did not review that 
+one.
+
+Since my TypeScript skills are limited, I did not review the code extensively and after some tries
+to permanently get the AI to improve naming and structure, I gave up on this. So the code and the
+use of comments is somewhat mediocre, as most projects are (guess where the AI learned, huh?).
