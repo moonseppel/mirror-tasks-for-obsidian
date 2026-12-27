@@ -1,0 +1,28 @@
+.obsidian-task-sync-source-missing .setting-item-description {
+  color: var(--text-warning);
+}
+
+.obsidian-task-sync-source-missing .setting-item-description::before {
+  content: "⚠ ";
+}
+
+input.obsidian-task-sync-source-invalid {
+  border-color: var(--text-warning);
+  box-shadow: 0 0 0 1px var(--text-warning);
+}
+
+.obsidian-task-sync-connection-failed .setting-item-description {
+  color: var(--text-error);
+}
+
+.obsidian-task-sync-connection-failed .setting-item-description::before {
+  content: "⚠ ";
+}
+
+.obsidian-task-sync-ignore-ineffective .setting-item-description {
+  color: var(--text-warning);
+}
+
+.obsidian-task-sync-ignore-ineffective .setting-item-description::before {
+  content: "⚠ ";
+}

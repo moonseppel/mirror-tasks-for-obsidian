@@ -1,0 +1,10 @@
+{
+  "id": "task-bridge",
+  "name": "TaskBridge",
+  "version": "0.11.5",
+  "minAppVersion": "1.11.4",
+  "description": "Sync Obsidian task checkboxes with a cloud task management platform",
+  "author": "Jan Pralle",
+  "authorUrl": "https://www.linkedin.com/in/jan-pralle/",
+  "isDesktopOnly": false
+}

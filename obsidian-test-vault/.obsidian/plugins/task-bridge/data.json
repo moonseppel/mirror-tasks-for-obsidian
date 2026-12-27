@@ -1,0 +1,226 @@
+{
+  "relativeTaskSourcePath": "",
+  "syncWholeVault": true,
+  "sourceTag": "",
+  "ignoreFilePatterns": "",
+  "projectId": "6hRvxww6q685Jg2c",
+  "projectName": "Inbox",
+  "syncIntervalMinutes": 5,
+  "debugMode": false,
+  "lastCredentialReminderAt": 0,
+  "taskLinks": [
+    {
+      "blockId": "tb-mkkiji-130i3esb",
+      "providerTaskId": "6jGG7wQWf3Wvwprc",
+      "lastSyncedTitle": "another nesting testji",
+      "lastSyncedDescription": "\t- [ ] direct grandchild, now take a look at that #tag",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "move tasks test area/Direkt Grandchild test.md"
+    },
+    {
+      "blockId": "tb-mkkiji-peeq20ts",
+      "providerTaskId": "6jGG7wXcJX5cvQ8c",
+      "lastSyncedTitle": "but this is a task that should now get synced.",
+      "lastSyncedDescription": "Obsidian Task Sync ID: \nTestitesti",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "move tasks test area/Another test note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-shkp0s67",
+      "providerTaskId": "6jGG7wWMPjMQG636",
+      "lastSyncedTitle": "Call the dentist",
+      "lastSyncedDescription": "- task description\n\nObsidian Task Sync ID: ",
+      "lastSyncedTags": [
+        "taginthemiddle"
+      ],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-07azhgbi",
+      "providerTaskId": "6jGG7wg5wpCX26Pc",
+      "lastSyncedTitle": "Nested parent changed in Todoist",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-1xo2s7hz",
+      "providerTaskId": "6jGG7whR4MmF56f6",
+      "lastSyncedTitle": "Nested child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-rtq5idhe",
+      "providerTaskId": "6jGG7wjQxvGPcVx6",
+      "lastSyncedTitle": "neuer task",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-ve7fum34",
+      "providerTaskId": "6jGG7whjCmx6qXq6",
+      "lastSyncedTitle": "this is a nested task that now gets synced.",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "tb-mkkiji-rtq5idhe",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-9u5h27dw",
+      "providerTaskId": "6jGG7wpwPh935Cvc",
+      "lastSyncedTitle": "not nested grandchild 2",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-ckdsm19x",
+      "providerTaskId": "6jGG7wwfqJCW5PR6",
+      "lastSyncedTitle": "nest great-grandchild",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "tb-mkkiji-9u5h27dw",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-y8b9i9bf",
+      "providerTaskId": "6jGG7x492hQwcJwc",
+      "lastSyncedTitle": "some description",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "tb-mkkiji-ckdsm19x",
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-y6e8mrc5",
+      "providerTaskId": "6jGG7x4Rj7PfxR46",
+      "lastSyncedTitle": "another nesting testji",
+      "lastSyncedDescription": "\t- [ ] direct grandchild, now take a look at that #tag ",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    },
+    {
+      "blockId": "tb-mkkiji-b9tg19cg",
+      "providerTaskId": "6jGG7x3FppFhQMcc",
+      "lastSyncedTitle": "Test for complex description",
+      "lastSyncedDescription": "- this is a bullet point in the description.\n  This should still be part of the bullet point. I pressed shift + enter for new line here.\nThis should not be part of the bullet point, but part of the description. It is still indented as the bullet point, but a new paragraph or something in Obsidian. I pressed enter and then backspace twice to remove the bullet point.\n\nThis should also be part of the description. I pressed enter and then shift+ enter, to keep the indention. The description should not end on new lines, but on less (not more!) intendtion.",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Test Note.md"
+    }
+  ],
+  "orphanedTasks": [
+    {
+      "providerTaskId": "6hXqmX9XpgHgqPV6",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmXGvjXp6Gq66",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmXPmG2wvWwHc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmXRCX3MFqXwc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmXVQgjhXX466",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmXcWRXmMwMR6",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmc4gvp2372Mc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmc9jmMRVjpVc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmcF6XP6FR986",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmcGm6h9893cc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmcQwMxxqQvMc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmf5Fcr83wQW6",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmcvQFj9rpp4c",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmqVcMPh2r5mc",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmfCvjFv72Mv6",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqmfPRRwQJQ3P6",
+      "firstSeenOrphanedAt": 1798306056183
+    },
+    {
+      "providerTaskId": "6hXqp7x7jqV8Rgg6",
+      "firstSeenOrphanedAt": 1798306056183
+    }
+  ],
+  "knownProjects": [
+    {
+      "id": "6hRvxww6q685Jg2c",
+      "name": "Inbox",
+      "isDefault": true
+    },
+    {
+      "id": "6hWW87wv5jWrrQPV",
+      "name": "totodistproject",
+      "isDefault": false
+    },
+    {
+      "id": "6hWXgJfjCPMq468v",
+      "name": "task-bridge test 1789561298279",
+      "isDefault": false
+    },
+    {
+      "id": "6hWpG2vm6X25QqJV",
+      "name": "tb-indent-probe-2",
+      "isDefault": false
+    },
+    {
+      "id": "6hWr5V2QhcjMGfRQ",
+      "name": "task-bridge test 1789658265200",
+      "isDefault": false
+    }
+  ],
+  "providerCredentials": {
+    "apiTokenSecretName": "todoist-test-token"
+  }
+}
