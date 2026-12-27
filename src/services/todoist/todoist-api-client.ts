@@ -146,8 +146,8 @@ export class TodoistApiClient {
   }
 
   /**
-   * A deleted task's id keeps answering with 200 rather than 404, marked only by `is_deleted` in
-   * the body, so both signals are checked before treating a task as found.
+   * Todoist has answered a deleted task's id both with 404 and with 200 and `is_deleted` in the
+   * body, so both signals are checked before treating a task as found.
    */
   async getTask(taskId: string): Promise<TodoistTask | undefined> {
     const response = await this.send({ method: 'GET', path: taskPath(taskId) });

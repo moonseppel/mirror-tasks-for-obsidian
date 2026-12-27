@@ -197,7 +197,7 @@ export class TasksFieldSync {
     }
 
     if (unsupportedRecurrence !== undefined) {
-      logger.warn('The Tasks plugin does not support the recurrence of a task; its description names it', linkIds(link));
+      logger.warn('Could not read the recurrence set in the task manager; the description below the line names it', linkIds(link));
     }
 
     recordDescriptionEdit(line, block, { notedRecurrence: unsupportedRecurrence });

@@ -56,7 +56,7 @@ export interface ProviderTask extends TaskFieldValues {
   labels: readonly string[];
   /** The id of the task this one is nested under, when it is nested under one at all. */
   parentId?: string;
-  /** The rule a task recurs by, in the provider's wording, where the Tasks plugin cannot express it. */
+  /** The rule a task recurs by, in the provider's wording, where it cannot be read as one of the Tasks plugin. */
   unsupportedRecurrence?: string;
   /** The rule its description names as one the provider does not support, see `noteUnsupportedRecurrence`. */
   notedRecurrence?: string;

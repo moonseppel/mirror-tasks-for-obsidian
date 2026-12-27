@@ -5,7 +5,7 @@ import { FakeTodoist, StoredDue, StoredTask, makeTodoistSync, plainDue, recurrin
 import { FakeNote, PROJECT, TASK_ID } from '../../../support/sync-harness';
 
 const FOOTER = 'Mirror Tasks ID: ^mt-a1';
-const IN_NOTE = 'Mirror Tasks could not add the recurrence of this task, because the Tasks plugin does not support it: ';
+const IN_NOTE = 'Mirror Tasks could not add the recurrence of this task, because it could not read the rule set in Todoist: ';
 const DUE = '2026-09-20';
 const NEXT_DUE = '2026-09-21';
 const UNSUPPORTED = recurringDue('every 3rd workday', 'en', DUE);

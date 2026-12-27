@@ -1,12 +1,12 @@
-import { recurrenceNoticeFor } from '../recurrence-notice';
+import { recurrenceNamedIn, recurrenceNotice } from '../recurrence-notice';
 
-const NOTICE = recurrenceNoticeFor('Todoist');
+const REASON = 'Todoist does not support it';
 
 /** The rule a description names as one Todoist does not support. */
 export function recurrenceNotedIn(description: string): string | undefined {
   return description
     .split('\n')
-    .map(NOTICE.recurrenceIn)
+    .map(recurrenceNamedIn)
     .find((recurrence) => recurrence !== undefined);
 }
 
@@ -18,12 +18,14 @@ export function withRecurrenceNoted(description: string, recurrence: string | un
     return others;
   }
 
-  return others.length === 0 ? NOTICE.lineFor(recurrence) : `${others}\n${NOTICE.lineFor(recurrence)}`;
+  const notice = recurrenceNotice(REASON, recurrence);
+
+  return others.length === 0 ? notice : `${others}\n${notice}`;
 }
 
 export function withoutRecurrenceNotice(description: string): string {
   return description
     .split('\n')
-    .filter((line) => NOTICE.recurrenceIn(line) === undefined)
+    .filter((line) => recurrenceNamedIn(line) === undefined)
     .join('\n');
 }

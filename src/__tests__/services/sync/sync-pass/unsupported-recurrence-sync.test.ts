@@ -6,7 +6,7 @@ import { FakeNote, PROJECT, TASK_ID } from '../../../support/sync-harness';
 
 const FOOTER = 'Mirror Tasks ID: ^mt-a1';
 const IN_TODOIST = 'Mirror Tasks could not add the recurrence of this task, because Todoist does not support it: ';
-const IN_NOTE = 'Mirror Tasks could not add the recurrence of this task, because the Tasks plugin does not support it: ';
+const IN_NOTE = 'Mirror Tasks could not add the recurrence of this task, because it could not read the rule set in Todoist: ';
 const DUE = '2026-09-20';
 
 interface Scenario {
@@ -118,7 +118,7 @@ describe('TaskSync with a recurrence only one side supports', () => {
     });
   });
 
-  describe('a rule the Tasks plugin does not support', () => {
+  describe('a rule set in Todoist that cannot be read', () => {
     const LINE = `- [ ] Water 📅 ${DUE} ^mt-a1`;
     const UNSUPPORTED = recurringDue('every 3rd workday', 'en', DUE);
 
@@ -148,7 +148,7 @@ describe('TaskSync with a recurrence only one side supports', () => {
     });
 
     it.each([
-      ['is named anew when it changes', recurringDue('jeden Tag', 'de', DUE), `${LINE}\n\t${IN_NOTE}jeden Tag`],
+      ['is named anew when it changes', recurringDue('chaque jour', 'fr', DUE), `${LINE}\n\t${IN_NOTE}chaque jour`],
       ['is no longer named once the task stops recurring', plainDue(DUE), LINE],
     ])('%s', async (_case, due, expected) => {
       const { sync, note } = scenario(`${LINE}\n\t${IN_NOTE}every 3rd workday`, due);

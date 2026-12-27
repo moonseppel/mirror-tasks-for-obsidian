@@ -77,16 +77,18 @@ describe('TaskSync syncing the recurrence', () => {
     expect(todoist.titled('Water').due).toMatchObject({ date: '2026-10-01T09:00:00', string: 'ev day at 9', is_recurring: true });
   });
 
-  it('keeps a rule that cannot be translated when only the date is pushed', async () => {
-    const { sync, todoist } = scenario(
-      '- [ ] Water 📅 2026-10-01 ^mt-a1',
-      recurringDue('jeden Tag', 'de', '2026-09-20'),
-      { lastSyncedDueDate: '2026-09-20' },
-    );
+  it.each([
+    ['chaque jour', 'fr', '- [ ] Water 📅 2026-10-01 ^mt-a1', {}],
+    ['jeden Tag um 9 Uhr', 'de', '- [ ] Water 🔁 every day 📅 2026-10-01 ^mt-a1', { lastSyncedRecurrence: 'every day' }],
+  ])('keeps "%s" as it was entered when only the date is pushed', async (string, lang, line, link) => {
+    const { sync, todoist } = scenario(line, recurringDue(string, lang, '2026-09-20'), {
+      lastSyncedDueDate: '2026-09-20',
+      ...link,
+    });
 
     await sync.run(PROJECT);
 
-    expect(todoist.titled('Water').due).toMatchObject({ date: '2026-10-01', string: 'jeden Tag', lang: 'de', is_recurring: true });
+    expect(todoist.titled('Water').due).toMatchObject({ date: '2026-10-01', string, lang, is_recurring: true });
   });
 
   it('pushes both at once with a single write', async () => {
@@ -187,6 +189,30 @@ describe('TaskSync completing a recurring task', () => {
     const [next] = [...todoist.tasks.values()].filter((task) => task.id !== TASK_ID);
     expect(next).toMatchObject({ content: 'Water', checked: false, due: { date: '2026-09-21', is_recurring: true } });
     expect(note.content.split('\n')[0]).toMatch(/^- \[ \] Water 🔁 every day 📅 2026-09-21 \^mt-\S+$/);
+  });
+
+  it('does the same for a rule entered in German, replacing the sentence an earlier version left', async () => {
+    const line = '- [ ] Water 📅 2026-09-20 ^mt-a1';
+    const oldSentence =
+      'Mirror Tasks could not add the recurrence of this task, because the Tasks plugin does not support it: jeden Tag';
+    const { sync, note, todoist } = scenario(`${line}\n\t${oldSentence}`, recurringDue('jeden Tag', 'de', '2026-09-20'), {
+      lastSyncedDueDate: '2026-09-20',
+    });
+
+    await settle(sync);
+    expect(note.content).toBe('- [ ] Water 🔁 every day 📅 2026-09-20 ^mt-a1');
+    expect(todoist.writes).toEqual([]);
+
+    note.content = [
+      '- [ ] Water 🔁 every day 📅 2026-09-21',
+      '- [x] Water 🔁 every day 📅 2026-09-20 ✅ 2026-09-20 ^mt-a1',
+    ].join('\n');
+    await settle(sync);
+
+    expect(todoist.tasks.get(TASK_ID)?.checked).toBe(true);
+    expect([...todoist.tasks.values()].filter((task) => !task.checked)).toMatchObject([
+      { content: 'Water', due: { date: '2026-09-21', string: 'every day' } },
+    ]);
   });
 
   it('keeps the line open and moves its due date on when it is completed in Todoist', async () => {

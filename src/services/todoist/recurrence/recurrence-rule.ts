@@ -49,6 +49,7 @@ const WORKING_DAYS = 5;
 const MAX_NTH_WEEKDAY = 4;
 const ABBREVIATION_LENGTH = 3;
 const EXTRA_ABBREVIATIONS: Readonly<Record<string, string>> = { tues: 'tue', thur: 'thu', thurs: 'thu', sept: 'sep' };
+const LIST_SEPARATOR = /\s*,\s*(?:and |or )?|\s+(?:and|or)\s+/;
 const ORDINAL_WORDS: Readonly<Record<string, number>> = { first: 1, second: 2, third: 3, last: LAST };
 
 /** `every 2 days`, `every week` and the like: a number, if any, and a unit. */
@@ -95,10 +96,12 @@ export function monthDaysPattern(days: readonly number[]): RecurrencePattern | u
 /** The nth weekday of every month, written `2nd wednesday` or `last friday`. */
 export function nthWeekdayPattern(text: string): RecurrencePattern | undefined {
   const [ordinal, name, ...rest] = text.split(' ');
-  const nth = ordinalOf(ordinal);
-  const weekday = weekdayOf(name ?? '');
 
-  if (rest.length > 0 || nth === undefined || nth > MAX_NTH_WEEKDAY || weekday === undefined) {
+  return rest.length > 0 ? undefined : nthWeekdayOf(ordinalOf(ordinal), weekdayOf(name ?? ''));
+}
+
+export function nthWeekdayOf(nth: number | undefined, weekday: number | undefined): RecurrencePattern | undefined {
+  if (nth === undefined || nth > MAX_NTH_WEEKDAY || weekday === undefined) {
     return undefined;
   }
 
@@ -140,8 +143,12 @@ export function ordinal(value: number): string {
 }
 
 /** Every item of a list read by the same reader, or nothing as soon as one of them cannot be read. */
-export function readList(text: string, read: (item: string) => number | undefined): readonly number[] | undefined {
-  const values = text.split(/\s*,\s*(?:and |or )?|\s+(?:and|or)\s+/).map(read);
+export function readList(
+  text: string,
+  read: (item: string) => number | undefined,
+  separator = LIST_SEPARATOR,
+): readonly number[] | undefined {
+  const values = text.split(separator).map(read);
 
   return values.every((value) => value !== undefined) ? values : undefined;
 }

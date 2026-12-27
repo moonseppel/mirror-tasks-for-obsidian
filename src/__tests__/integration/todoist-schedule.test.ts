@@ -1,7 +1,10 @@
 import { TodoistApiClient, TodoistProject, TodoistTask } from '../../services/todoist/todoist-api-client';
 import { NewTodoistTask } from '../../services/todoist/todoist-payloads';
+import { recurrenceOf } from '../../services/todoist/todoist-recurrence';
 import { apiToken, hasApiToken } from './api-token';
 import { FetchHttpClient } from './fetch-http-client';
+
+const DAY_MS = 24 * 60 * 60_000;
 
 /** One of every kind of wording the plugin sends, whose acceptance it cannot check at runtime. */
 const SENT_RULES = [
@@ -20,6 +23,47 @@ const SENT_RULES = [
   'every january 15th',
   'every! 3 days',
   'every! monday',
+];
+/**
+ * What Todoist makes of the rules it is given, which is the wording the plugin has to read. The
+ * meaning of each was checked by the dates it leads to; where that is easily mistaken, a test below
+ * checks it again.
+ */
+const STORED_ENGLISH_RULES: ReadonlyArray<readonly [given: string, stored: string]> = [
+  ['daily', 'every day'],
+  ['weekly', 'every week'],
+  ['monthly', 'every month'],
+  ['quarterly', 'every 3 months'],
+  ['yearly', 'yearly'],
+  ['every quarter', 'every 3 months'],
+  ['every other day', 'every other day'],
+  ['every other week', 'every 2 weeks'],
+  ['every other month', 'every other month'],
+  ['every other year', 'every 2 years'],
+  ['every other fri', 'every other fri'],
+  ['every month on the 27th', 'every 27th'],
+];
+const STORED_GERMAN_RULES: ReadonlyArray<readonly [given: string, stored: string]> = [
+  ['täglich', 'jeden Tag'],
+  ['wöchentlich', 'jede Woche'],
+  ['monatlich', 'jeden Monat'],
+  ['vierteljährlich', 'alle 3 Monate'],
+  ['jährlich', 'jährlich'],
+  ['jeden Werktag', 'jeden Werktag'],
+  ['jeden zweiten Tag', 'jeden andere Tag'],
+  ['jede zweite Woche', 'jede 2. Woche'],
+  ['jeden zweiten Monat', 'alles 2 Monate'],
+  ['alle zwei Jahre', 'alle 2 Jahre'],
+  ['jedes Quartal', 'jedes 3 Monate'],
+  ['alle! 2 Monate', 'alle! 2 Monate'],
+  ['jeden Montag um 9 Uhr', 'jeden Montag um 9 Uhr'],
+  ['jeden Mo, Di und Fr', 'jeden Mo, Di, Fr'],
+  ['jeden zweiten Freitag', 'jeden nächsten Freitag'],
+  ['jeden ersten Freitag', 'jeden 1. Freitag'],
+  ['jeden letzten Freitag', 'jeden letzten Freitag'],
+  ['jeden 2., 15., 27.', 'jeden 2., 15., 27.'],
+  ['jeden letzten Tag', 'jeden letzten Tag'],
+  ['jeden 15. Januar', 'jeden 15. Januar'],
 ];
 const describeAgainstTodoist = hasApiToken ? describe : describe.skip;
 
@@ -96,6 +140,38 @@ describeAgainstTodoist('Todoist priority, due date, recurrence and completion ti
     const tasks = await Promise.all(SENT_RULES.map((dueString) => create({ dueString })));
 
     expect(tasks.map((task) => task.due?.isRecurring)).toEqual(SENT_RULES.map(() => true));
+  });
+
+  it.each([
+    ['English', 'en', STORED_ENGLISH_RULES],
+    ['German', 'de', STORED_GERMAN_RULES],
+  ])('stores the %s rules in wordings the plugin reads', async (_language, lang, rules) => {
+    const stored = await Promise.all(
+      rules.map(async ([given]) => {
+        const { id } = await create();
+        await client.updateTaskDueString(id, given, lang);
+        return (await client.getTask(id))?.due;
+      }),
+    );
+
+    expect(stored.map((due) => [due?.string, due?.lang, due?.isRecurring])).toEqual(
+      rules.map(([, wording]) => [wording, lang, true]),
+    );
+    expect(stored.map(recurrenceOf).filter((read) => read.recurrence === undefined)).toEqual([]);
+  });
+
+  it.each([
+    ['every other fri', 'en'],
+    ['jeden zweiten Freitag', 'de'],
+  ])('takes "%s" for every second Friday, not the second one of a month', async (rule, lang) => {
+    const { id } = await create();
+    await client.updateTaskDueString(id, rule, lang);
+    const first = (await client.getTask(id))?.due?.date ?? '';
+
+    await client.completeTask(id);
+
+    const next = (await client.getTask(id))?.due?.date ?? '';
+    expect((Date.parse(next) - Date.parse(first)) / DAY_MS).toBe(14);
   });
 
   // Against its own wording, which is why the plugin neither sends nor reads such a rule.
