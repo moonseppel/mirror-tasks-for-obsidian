@@ -31,9 +31,6 @@ export const DEFAULT_SETTINGS: MirrorTasksSettings = {
   lastCredentialReminderAt: 0,
 };
 
-/** From here on Obsidian draws the rows itself, and only `update()` makes it draw them again. */
-const DECLARATIVE_SETTINGS_VERSION = '1.13.0';
-
 export class MirrorTasksSettingTab extends PluginSettingTab {
   private readonly plugin: MirrorTasksPlugin;
   private readonly sourceScope: SourceScopeSettings;
@@ -65,8 +62,12 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
     this.isOpen = false;
   }
 
+  /**
+   * From 1.13 on Obsidian draws the rows itself, and only `update()` makes it draw them again. The
+   * Community directory's review recognizes the version check only with the version written into it.
+   */
   private redraw(): void {
-    if (requireApiVersion(DECLARATIVE_SETTINGS_VERSION)) {
+    if (requireApiVersion('1.13.0')) {
       this.update();
     } else {
       this.display();
