@@ -10,7 +10,7 @@ const SENT_RULES = [
   'every weekday',
   'every 2 weeks',
   'every monday, wednesday',
-  'every 2 weeks on monday, thursday',
+  'every 2 weeks on monday',
   'every 3 months',
   'every 1st, 22nd, last day',
   'every last day',
@@ -96,6 +96,17 @@ describeAgainstTodoist('Todoist priority, due date, recurrence and completion ti
     const tasks = await Promise.all(SENT_RULES.map((dueString) => create({ dueString })));
 
     expect(tasks.map((task) => task.due?.isRecurring)).toEqual(SENT_RULES.map(() => true));
+  });
+
+  // Against its own wording, which is why the plugin neither sends nor reads such a rule.
+  it('repeats a rule skipping weeks every week once it names several weekdays', async () => {
+    const { id } = await create();
+    const string = 'every 2 weeks on monday, thursday';
+    await client.updateTaskDue(id, { date: '2027-01-07', string, lang: 'en', isRecurring: true });
+
+    await client.completeTask(id);
+
+    await expect(client.getTask(id)).resolves.toMatchObject({ due: { date: '2027-01-11' } });
   });
 
   it('moves a recurring task to its next date on close, but completes it for good on item_complete', async () => {

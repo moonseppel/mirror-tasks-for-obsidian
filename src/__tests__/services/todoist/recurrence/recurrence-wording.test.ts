@@ -20,7 +20,7 @@ const SAME_RULE: ReadonlyArray<readonly [tasks: string, todoist: string]> = [
   ['every 2 weeks', 'every 2 weeks'],
   ['every week on Monday', 'every monday'],
   ['every week on Monday, Wednesday', 'every monday, wednesday'],
-  ['every 2 weeks on Monday, Thursday', 'every 2 weeks on monday, thursday'],
+  ['every 2 weeks on Monday', 'every 2 weeks on monday'],
   ['every month', 'every month'],
   ['every 3 months', 'every 3 months'],
   ['every month on the 1st', 'every 1st'],
@@ -53,7 +53,6 @@ describe('translating a recurrence rule', () => {
     ['every mon, Fri', 'every monday, friday'],
     ['every week on Friday and Monday', 'every monday, friday'],
     ['every week on Monday, Tuesday, Wednesday, Thursday, Friday', 'every weekday'],
-    ['every 2 weeks on weekdays', 'every 2 weeks on monday, tuesday, wednesday, thursday, friday'],
     ['every month on the first', 'every 1st'],
     ['every month on the 1st and the 15th', 'every 1st, 15th'],
     ['every month on the second Tuesday', 'every 2nd tuesday'],
@@ -66,7 +65,7 @@ describe('translating a recurrence rule', () => {
     ['ev day', 'every day'],
     ['every mon', 'every week on Monday'],
     ['every workday', 'every weekday'],
-    ['every 2 weeks monday, thursday', 'every 2 weeks on Monday, Thursday'],
+    ['every 2 weeks monday', 'every 2 weeks on Monday'],
     ['every 15', 'every month on the 15th'],
     ['every 15 jan', 'every January on the 15th'],
     ['every sat, sun', 'every week on Saturday, Sunday'],
@@ -79,6 +78,8 @@ describe('translating a recurrence rule', () => {
   });
 
   it.each([
+    'every 2 weeks on Monday, Thursday',
+    'every 2 weeks on weekdays',
     'every 3 months on the 2nd Wednesday',
     'every 2 months on the 15th',
     'every month on the 5th Monday',

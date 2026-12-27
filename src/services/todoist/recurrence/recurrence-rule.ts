@@ -60,9 +60,17 @@ export function plainPattern(text: string): RecurrencePattern | undefined {
     : { interval: Number(match[1] ?? 1), unit: match[2] as 'day' | 'week' | 'month' | 'year' };
 }
 
-/** All five working days are a rule of their own on both sides, and all seven days simply every day. */
-export function weeklyPattern(interval: number, weekdays: readonly number[]): RecurrencePattern {
+/**
+ * All five working days are a rule of their own on both sides, and all seven days simply every day.
+ * Several weekdays with weeks between them are none Todoist can express: it stores `every 2 weeks on
+ * monday, thursday` and `alle 2 wochen montag, donnerstag` alike, but repeats both every week.
+ */
+export function weeklyPattern(interval: number, weekdays: readonly number[]): RecurrencePattern | undefined {
   const days = inOrder(weekdays);
+
+  if (interval > 1 && days.length > 1) {
+    return undefined;
+  }
 
   if (interval === 1 && days.length === WEEKDAYS.length) {
     return { interval, unit: 'day' };
