@@ -1,3 +1,4 @@
+import { taskFieldsOf, withTaskField } from '../../tasks-plugin/task-line-fields';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
 import { ParentSync } from './parent-sync';
@@ -12,6 +13,7 @@ import { TaskLinkStore } from '../sync-state/task-links';
 export interface RemoteCompletion {
   readonly isDone: boolean;
   readonly updatedAt: number | undefined;
+  readonly completionDate: string | undefined;
 }
 
 export class LinkedLineSync {
@@ -36,7 +38,11 @@ export class LinkedLineSync {
       await this.tasksFieldSync.sync(withLatestLink(linked, this.links), remoteTask, fieldFormat);
     }
 
-    await this.syncCompletion(withLatestLink(linked, this.links), { isDone: remoteTask.isCompleted, updatedAt: remoteTask.updatedAt });
+    await this.syncCompletion(withLatestLink(linked, this.links), {
+      isDone: remoteTask.isCompleted,
+      updatedAt: remoteTask.updatedAt,
+      completionDate: remoteTask.completionDate,
+    });
     await this.syncDescription(withLatestLink(linked, this.links), remoteTask);
     await this.syncTags(withLatestLink(linked, this.links), remoteTask);
     await this.parentSync.sync(withLatestLink(linked, this.links), remoteTask);
@@ -54,7 +60,7 @@ export class LinkedLineSync {
       remoteUpdatedAt: remote.updatedAt,
       settle: () => this.links.set({ ...link, lastSyncedDone: remote.isDone }),
       push: () => this.pushDone(linked, localDone),
-      pull: () => this.pullDone(linked, remote.isDone),
+      pull: () => this.pullDone(linked, remote),
     });
   }
 
@@ -158,19 +164,27 @@ export class LinkedLineSync {
 
   /**
    * With the Tasks plugin, a completed recurring line is done for good: the next occurrence is a line
-   * of its own, which becomes a task of its own.
+   * of its own, which becomes a task of its own. The completion date can only be sent along with it,
+   * so changing it later has no effect in the provider.
    */
   private async complete({ line, link }: LinkedLine): Promise<void> {
     await (line.pass.fieldFormat === undefined
       ? this.provider.completeTask(link.providerTaskId)
-      : this.provider.completeTask(link.providerTaskId, { isFinal: true }));
+      : this.provider.completeTask(link.providerTaskId, { date: taskFieldsOf(line.task).completionDate }));
   }
 
-  private pullDone(linked: LinkedLine, done: boolean): void {
+  private pullDone(linked: LinkedLine, remote: RemoteCompletion): void {
     const { line, link } = linked;
+    const { fieldFormat } = line.pass;
 
-    this.links.set({ ...link, lastSyncedDone: done });
-    recordTaskEdit(line, (task) => ({ ...task, checkbox: done ? 'x' : ' ' }));
+    this.links.set({ ...link, lastSyncedDone: remote.isDone });
+    recordTaskEdit(line, (task) => ({ ...task, checkbox: remote.isDone ? 'x' : ' ' }));
+
+    if (fieldFormat !== undefined) {
+      const completionDate = remote.isDone ? remote.completionDate : undefined;
+      recordTaskEdit(line, (task) => withTaskField(task, 'completion', completionDate, fieldFormat));
+    }
+
     line.pass.outcome.pulled += 1;
   }
 

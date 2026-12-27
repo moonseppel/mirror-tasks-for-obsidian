@@ -24,6 +24,8 @@ export interface TaskFieldValues {
   readonly dueDate?: string;
   /** A rule such as `every week on Monday when done`, in the Tasks plugin's wording. */
   readonly recurrence?: string;
+  /** The day a completed task was completed. */
+  readonly completionDate?: string;
 }
 
 /** What to change about when a task is due: a value left out stays as the provider has it, null removes it. */
@@ -35,7 +37,8 @@ export interface ScheduleChange {
 
 /** Completes a task for good even if it recurs, where a provider would otherwise move it to its next date. */
 export interface TaskCompletion {
-  readonly isFinal: true;
+  /** The day it counts as completed on, today where the line names none. */
+  readonly date?: string;
 }
 
 export interface ProviderTask extends TaskFieldValues {

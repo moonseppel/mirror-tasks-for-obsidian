@@ -18,6 +18,11 @@ export function onDate(due: TodoistDue | undefined, date: string): TodoistDue {
   return { ...due, string: due.isRecurring ? due.string : '', date: withTimeOf(due, date) };
 }
 
+/** The start of a day on this device, which is all a line says about when its task was completed. */
+export function startOfDate(date: string | undefined): string | undefined {
+  return date === undefined ? undefined : localTimeOn(date).toISOString();
+}
+
 /** The rule a due value recurs by, in Todoist's own wording, whether it can be translated or not. */
 export function ruleOf(due: TodoistDue | undefined): TodoistRule | undefined {
   return due?.isRecurring === true ? { string: due.string, lang: due.lang } : undefined;

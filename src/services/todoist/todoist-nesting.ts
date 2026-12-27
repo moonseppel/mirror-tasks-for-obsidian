@@ -3,7 +3,7 @@ import { NewTask } from '../task-provider';
 import { addChildNotice, removeChildNotice } from './child-notice';
 import { TodoistApiClient, TodoistTask } from './todoist-api-client';
 import { NewTodoistTask } from './todoist-payloads';
-import { onDate, withRule } from './todoist-due';
+import { onDate, startOfDate, withRule } from './todoist-due';
 import { toApiPriority } from './todoist-priority';
 import { toTodoistRule } from './todoist-recurrence';
 
@@ -69,7 +69,7 @@ export class TodoistNesting {
   private async createAt(task: NewTask, parentId: string | undefined): Promise<TodoistTask> {
     const created = await this.addRecurrence(await this.api.createTask(toNewTodoistTask(task, parentId)), task);
 
-    return task.isCompleted ? await this.completeIfPossible(created, task.recurrence !== undefined) : created;
+    return task.isCompleted ? await this.completeIfPossible(created, task) : created;
   }
 
   /**
@@ -135,9 +135,14 @@ export class TodoistNesting {
   }
 
   /** The task already exists once this is reached, so a failure here is logged rather than thrown. */
-  private async completeIfPossible(task: TodoistTask, isRecurring: boolean): Promise<TodoistTask> {
+  private async completeIfPossible(task: TodoistTask, requested: NewTask): Promise<TodoistTask> {
+    const { recurrence, completionDate } = requested;
+    const needsFinalCompletion = recurrence !== undefined || completionDate !== undefined;
+
     try {
-      await (isRecurring ? this.api.completeTaskForGood(task.id) : this.api.completeTask(task.id));
+      await (needsFinalCompletion
+        ? this.api.completeTaskForGood(task.id, startOfDate(completionDate))
+        : this.api.completeTask(task.id));
       return { ...task, isCompleted: true };
     } catch (error) {
       logger.warn('Could not complete a newly created task', { taskId: task.id, error });

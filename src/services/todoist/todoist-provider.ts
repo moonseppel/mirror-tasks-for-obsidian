@@ -12,7 +12,8 @@ import {
 import { childNoticesIn, withChildNotices, withoutChildNotices } from './child-notice';
 import { TodoistApiClient, TodoistProject, TodoistTask, TodoistUser } from './todoist-api-client';
 import { TodoistCredentials } from './todoist-credentials';
-import { localDueDate, onDate, ruleOf, withRule } from './todoist-due';
+import { localDateOf } from '../../utils/calendar-date';
+import { localDueDate, onDate, ruleOf, startOfDate, withRule } from './todoist-due';
 import { TodoistNesting } from './todoist-nesting';
 import { fromApiPriority, toApiPriority } from './todoist-priority';
 import { recurrenceOf, storedRecurrence, toTodoistRule } from './todoist-recurrence';
@@ -104,7 +105,9 @@ export class TodoistProvider implements TaskProvider {
   }
 
   async completeTask(taskId: string, completion?: TaskCompletion): Promise<void> {
-    await (completion === undefined ? this.api.completeTask(taskId) : this.api.completeTaskForGood(taskId));
+    await (completion === undefined
+      ? this.api.completeTask(taskId)
+      : this.api.completeTaskForGood(taskId, startOfDate(completion.date)));
   }
 
   async reopenTask(taskId: string): Promise<void> {
@@ -153,6 +156,7 @@ function toProviderTask(task: TodoistTask): ProviderTask {
     parentId: task.parentId,
     priority: fromApiPriority(task.priority),
     dueDate: task.due === undefined ? undefined : localDueDate(task.due),
+    completionDate: task.completedAt === undefined ? undefined : localDateOf(new Date(task.completedAt)),
     ...recurrenceOf(task.due),
     notedRecurrence: recurrenceNotedIn(task.description),
   };

@@ -9,6 +9,7 @@ export function taskFieldsOf(task: ParsedTaskLine): TaskFieldValues {
     priority: toPriority(readField(task.fields, 'priority')),
     dueDate: existingDate(readField(task.fields, 'due')),
     recurrence: readField(task.fields, 'recurrence'),
+    completionDate: existingDate(readField(task.fields, 'completion')),
   };
 }
 

@@ -637,3 +637,36 @@ describe('TodoistProvider reparenting a task onto a completed parent', () => {
     expect(getTask).not.toHaveBeenCalled();
   });
 });
+
+describe('TodoistProvider creating a task with Tasks plugin fields', () => {
+  const NEW_TASK = { title: 'Water', projectId: 'p1', isCompleted: true, dueDate: '2026-09-20', recurrence: 'every day' };
+
+  function providerOver(api: Partial<TodoistApiClient>): TodoistProvider {
+    return new TodoistProvider({
+      createTask: (task: NewTodoistTask) =>
+        Promise.resolve(todoistTask({ content: task.content, due: { date: task.dueDate ?? '', string: '', lang: 'en', isRecurring: false } })),
+      ...api,
+    } as TodoistApiClient);
+  }
+
+  it('completes a recurring one for good, on the day its line names', async () => {
+    const completeTaskForGood = jest.fn(() => Promise.resolve());
+    const provider = providerOver({ updateTaskDue: () => Promise.resolve(), completeTaskForGood });
+
+    const created = await provider.createTask({ ...NEW_TASK, completionDate: '2026-09-21' });
+
+    expect(completeTaskForGood).toHaveBeenCalledWith('t1', new Date(2026, 8, 21).toISOString());
+    expect(created).toMatchObject({ isCompleted: true, dueDate: '2026-09-20', recurrence: 'every day' });
+  });
+
+  it('answers without the recurrence, warning rather than throwing, when adding it fails', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    const provider = providerOver({ updateTaskDue: () => Promise.reject(new Error('offline')) });
+
+    const created = await provider.createTask({ ...NEW_TASK, isCompleted: false });
+
+    expect(created).toMatchObject({ id: 't1', dueDate: '2026-09-20' });
+    expect(created?.recurrence).toBeUndefined();
+    expect(warn).toHaveBeenCalled();
+  });
+});
