@@ -58,6 +58,25 @@ export class LinkedLineSync {
     }
   }
 
+  /**
+   * Whether the line says anything else than what both sides last agreed on, judged by the comparisons
+   * the sync itself makes, so what only looks different, such as high for highest, is no change. Its
+   * place below another task does not count.
+   */
+  hasLocalEdit(linked: LinkedLine): boolean {
+    const { line, link } = linked;
+    const { task, pass } = line;
+    const description = readDescriptionBlock(pass.lines, line.lineNumber, pass.indentation).text;
+
+    return (
+      task.title !== link.lastSyncedTitle ||
+      isDone(task) !== (link.lastSyncedDone ?? false) ||
+      !this.storedAlike(description, link.lastSyncedDescription ?? '', link.blockId) ||
+      !sameTagSet(task.tags, link.lastSyncedTags ?? []) ||
+      (pass.fieldFormat !== undefined && this.tasksFieldSync.hasLocalEdit(linked))
+    );
+  }
+
   private async syncCompletion(linked: LinkedLine, remoteTask: ProviderTask): Promise<void> {
     const { line, link } = linked;
     const localDone = isDone(line.task);

@@ -34,6 +34,17 @@ export class TasksFieldSync {
     this.noteRemoteRecurrence(linked, remoteTask);
   }
 
+  /** A due date that is none and a rule the provider cannot express are never synced, so neither is a change. */
+  hasLocalEdit({ line, link }: LinkedLine): boolean {
+    const { priority, dueDate, recurrence } = taskFieldsOf(line.task);
+
+    return (
+      !samePriority(this.provider, priority, link.lastSyncedPriority) ||
+      (dueDate !== link.lastSyncedDueDate && !hasImpossibleDueDate(line.task)) ||
+      sharedRecurrence(this.provider, recurrence) !== link.lastSyncedRecurrence
+    );
+  }
+
   /** The date a recurring task moved on to when it was completed; a line whose own date is none is left alone. */
   pullNextDueDate(linked: LinkedLine, dueDate: string | undefined): void {
     const { fieldFormat } = linked.line.pass;
