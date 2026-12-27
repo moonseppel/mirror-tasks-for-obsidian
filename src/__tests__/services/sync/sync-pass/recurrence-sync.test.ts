@@ -1,7 +1,7 @@
 import { TaskLink, TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { TaskSync } from '../../../../services/sync/sync-pass/task-sync';
 import { Logger } from '../../../../utils/logger';
-import { FIRST_DATE, FakeTodoist, StoredDue, makeTodoistSync, plainDue, recurringDue } from '../../../support/fake-todoist';
+import { FIRST_DATE, FakeTodoist, StoredDue, makeTodoistSync, plainDue, recurringDue, settle } from '../../../support/fake-todoist';
 import { FakeNote, PROJECT, TASK_ID } from '../../../support/sync-harness';
 
 const FOOTER = 'Mirror Tasks ID: ^mt-a1';
@@ -22,19 +22,6 @@ function scenario(line: string, due: StoredDue | null, link: Partial<TaskLink> =
   todoist.add({ id: TASK_ID, content: 'Water', description: FOOTER, due });
 
   return { note, links, todoist, sync: makeTodoistSync(note, links, todoist) };
-}
-
-/** Runs until a run changes nothing, which every scenario has to reach. */
-async function settle(sync: TaskSync): Promise<void> {
-  for (let run = 0; run < 5; run += 1) {
-    const { pushed, pulled, created } = await sync.run(PROJECT);
-
-    if (pushed + pulled + created === 0) {
-      return;
-    }
-  }
-
-  throw new Error('The sync never settled.');
 }
 
 describe('TaskSync syncing the recurrence', () => {

@@ -1,6 +1,6 @@
 import { HttpClient, HttpRequest, HttpResponse } from '../../services/http/http-client';
 import { TaskLinkStore } from '../../services/sync/sync-state/task-links';
-import { TaskSync } from '../../services/sync/sync-pass/task-sync';
+import { TaskSync, TaskSyncDependencies } from '../../services/sync/sync-pass/task-sync';
 import { TodoistApiClient } from '../../services/todoist/todoist-api-client';
 import { TodoistProvider } from '../../services/todoist/todoist-provider';
 import { FakeNote, PROJECT, SOLE_PATH } from './sync-harness';
@@ -42,17 +42,25 @@ export class FakeTodoist implements HttpClient {
   readonly writes: string[] = [];
   /** The time a change counts as made at. */
   now = 0;
+  /** The recurring tasks whose current occurrence is their last. */
+  readonly endingSeries = new Set<string>();
+  /** Picks the requests Todoist fails to answer. */
+  isFailing: (method: string, path: string) => boolean = () => false;
 
   async send(request: HttpRequest): Promise<HttpResponse> {
     const url = new URL(request.url);
     const path = url.pathname.replace('/api/v1', '');
     const payload = request.body === undefined ? {} : (JSON.parse(request.body) as Payload);
 
+    if (this.isFailing(request.method, path)) {
+      return { status: 503, text: '' };
+    }
+
     if (request.method !== 'GET') {
       this.writes.push(`${request.method} ${path}`);
     }
 
-    const answer = this.answer(request.method, path, payload);
+    const answer = this.answer(request.method, path, payload, url.searchParams.get('project_id'));
 
     return { status: answer === undefined ? 404 : 200, text: JSON.stringify(answer ?? {}) };
   }
@@ -86,7 +94,7 @@ export class FakeTodoist implements HttpClient {
     return found;
   }
 
-  private answer(method: string, path: string, payload: Payload): unknown {
+  private answer(method: string, path: string, payload: Payload, projectId: string | null): unknown {
     const [, resource, id, action] = path.split('/');
 
     if (resource === 'sync') {
@@ -100,12 +108,16 @@ export class FakeTodoist implements HttpClient {
     if (id === undefined) {
       return method === 'POST'
         ? this.create(payload)
-        : { results: [...this.tasks.values()].filter((task) => !task.checked), next_cursor: null };
+        : { results: this.activeTasksIn(projectId), next_cursor: null };
     }
 
     const task = this.tasks.get(id);
 
     return task === undefined || method === 'GET' ? task : this.change(task, action, payload);
+  }
+
+  private activeTasksIn(projectId: string | null): StoredTask[] {
+    return [...this.tasks.values()].filter((task) => !task.checked && task.project_id === projectId);
   }
 
   private create(payload: Payload): StoredTask {
@@ -126,7 +138,7 @@ export class FakeTodoist implements HttpClient {
   }
 
   private close(task: StoredTask): StoredTask {
-    return task.due?.is_recurring === true
+    return task.due?.is_recurring === true && !this.endingSeries.has(task.id)
       ? this.touch(task, { due: { ...task.due, date: dayAfter(task.due.date) } })
       : this.complete(task, new Date(this.now).toISOString());
   }
@@ -196,6 +208,7 @@ export function makeTodoistSync(
   links: TaskLinkStore,
   todoist: FakeTodoist,
   isTasksPluginEnabled = true,
+  overrides: Partial<TaskSyncDependencies> = {},
 ): TaskSync {
   return new TaskSync({
     filesInScope: () => [SOLE_PATH],
@@ -204,5 +217,19 @@ export function makeTodoistSync(
     links,
     saveLinks: () => Promise.resolve(),
     isTasksPluginEnabled: () => Promise.resolve(isTasksPluginEnabled),
+    ...overrides,
   });
+}
+
+/** Runs until a run changes nothing, which every scenario has to reach. */
+export async function settle(sync: TaskSync): Promise<void> {
+  for (let run = 0; run < 5; run += 1) {
+    const { pushed, pulled, created, removedLine, recreatedTask } = await sync.run(PROJECT);
+
+    if (pushed + pulled + created + removedLine + recreatedTask === 0) {
+      return;
+    }
+  }
+
+  throw new Error('The sync never settled.');
 }

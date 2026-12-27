@@ -34,6 +34,15 @@ export class TasksFieldSync {
     this.noteRemoteRecurrence(linked, remoteTask);
   }
 
+  /** The date a recurring task moved on to when it was completed; a line whose own date is none is left alone. */
+  pullNextDueDate(linked: LinkedLine, dueDate: string | undefined): void {
+    const { fieldFormat } = linked.line.pass;
+
+    if (fieldFormat !== undefined && !hasImpossibleDueDate(linked.line.task)) {
+      this.pullDueDate(linked, dueDate, fieldFormat);
+    }
+  }
+
   private async syncPriority(linked: LinkedLine, remoteTask: ProviderTask, format: TaskFieldFormat): Promise<void> {
     const { line, link } = linked;
     const local = taskFieldsOf(line.task).priority;
@@ -105,12 +114,14 @@ export class TasksFieldSync {
         push.fields += 1;
         return Promise.resolve();
       },
-      pull: () => {
-        this.links.set({ ...link, lastSyncedDueDate: remote });
-        recordTaskEdit(line, (task) => withTaskField(task, 'due', remote, format));
-        line.pass.outcome.pulled += 1;
-      },
+      pull: () => this.pullDueDate(linked, remote, format),
     });
+  }
+
+  private pullDueDate({ line, link }: LinkedLine, dueDate: string | undefined, format: TaskFieldFormat): void {
+    this.links.set({ ...link, lastSyncedDueDate: dueDate });
+    recordTaskEdit(line, (task) => withTaskField(task, 'due', dueDate, format));
+    line.pass.outcome.pulled += 1;
   }
 
   /** A rule only one side can express counts as none here, so neither side takes the other's away. */

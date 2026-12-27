@@ -1,7 +1,7 @@
 import { TaskSync } from '../../../../services/sync/sync-pass/task-sync';
 import { TaskLink, TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { Logger } from '../../../../utils/logger';
-import { FakeTodoist, StoredDue, makeTodoistSync, plainDue, recurringDue } from '../../../support/fake-todoist';
+import { FakeTodoist, StoredDue, makeTodoistSync, plainDue, recurringDue, settle } from '../../../support/fake-todoist';
 import { FakeNote, PROJECT, TASK_ID } from '../../../support/sync-harness';
 
 const FOOTER = 'Mirror Tasks ID: ^mt-a1';
@@ -25,18 +25,6 @@ function scenario(content: string, due: StoredDue | null, description = FOOTER, 
   todoist.add({ id: TASK_ID, content: 'Water', description, due });
 
   return { note, todoist, links, sync: makeTodoistSync(note, links, todoist) };
-}
-
-async function settle(sync: TaskSync): Promise<void> {
-  for (let run = 0; run < 5; run += 1) {
-    const { pushed, pulled, created } = await sync.run(PROJECT);
-
-    if (pushed + pulled + created === 0) {
-      return;
-    }
-  }
-
-  throw new Error('The sync never settled.');
 }
 
 describe('TaskSync with a recurrence only one side supports', () => {

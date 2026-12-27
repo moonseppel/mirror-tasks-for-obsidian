@@ -33,6 +33,11 @@ export function withTaskField(
   );
 }
 
+/** An open task is no longer cancelled, so the Tasks plugin takes the date off when it opens one again. */
+export function withoutCancelledDate(task: ParsedTaskLine): ParsedTaskLine {
+  return withFields(task, removeField(task.fields, 'cancelled'));
+}
+
 function existingDate(date: string | undefined): string | undefined {
   return date !== undefined && isExistingDate(date) ? date : undefined;
 }

@@ -134,7 +134,7 @@ export function writeField(fields: string, name: SyncedTaskField, value: string,
 }
 
 /** Takes out every occurrence of the field, so none that stood hidden behind another comes to count. */
-export function removeField(fields: string, name: SyncedTaskField): string {
+export function removeField(fields: string, name: SyncedTaskField | 'cancelled'): string {
   return fieldsIn(fields)
     .filter((found) => found.name === name)
     .reduceRight((rest, found) => joinedBySpace(rest.slice(0, found.start), rest.slice(found.end)), fields);
