@@ -220,6 +220,22 @@ describe('MirrorTasksPlugin task sync', () => {
     );
   });
 
+  it('deletes nothing by the "Delete orphaned tasks" command while no note is in scope', async () => {
+    const { plugin, loadData } = syncablePlugin();
+    loadData.mockResolvedValue({ projectId: 'p1' });
+    const runForCleanup = jest.fn();
+    (plugin as unknown as { taskSync: unknown }).taskSync = { run: jest.fn(), runForCleanup };
+    const addCommand = jest.spyOn(plugin, 'addCommand').mockImplementation((command) => command);
+    const notice = jest.spyOn(obsidian, 'Notice').mockImplementation();
+    await plugin.onload();
+
+    addCommand.mock.calls.find(([command]) => command.id === 'delete-orphaned-tasks')?.[0].callback?.();
+    await settle();
+
+    expect(runForCleanup).not.toHaveBeenCalled();
+    expect(notice).toHaveBeenCalledWith(expect.stringContaining('no notes to sync'));
+  });
+
   it('persists the task links alongside the settings', async () => {
     const { plugin, saveData } = makePlugin();
     plugin.taskLinks.set({ blockId: 'mt-a1', providerTaskId: 't1', lastSyncedTitle: 'Buy milk' });

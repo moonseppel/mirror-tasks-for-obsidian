@@ -10,6 +10,7 @@ import { ObsidianSourceNote } from './services/sync/note-access/obsidian-source-
 import { OrphanTracker } from './services/sync/orphans/orphan-tracker';
 import { SyncRunner } from './services/sync/sync-run/sync-runner';
 import { SyncScheduler } from './services/sync/sync-run/sync-scheduler';
+import { TaskCleanup } from './services/sync/sync-run/task-cleanup';
 import { TaskCollection } from './services/sync/task-source/task-collection';
 import { TaskLinkStore } from './services/sync/sync-state/task-links';
 import { TaskSync } from './services/sync/sync-pass/task-sync';
@@ -20,6 +21,7 @@ import { createTodoistProvider } from './services/todoist/todoist-provider';
 import { readProviderCredentials, readStoredField, toKnownProjects, toSettings } from './stored-data';
 import { Logger, setDebugLogging } from './utils/logger';
 import { isAutomaticSyncEnabled } from './utils/sync-interval';
+import { askWhatToDelete } from './views/cleanup-modal';
 import { announce, inform } from './views/notices';
 import { hideRenderedAnchors } from './views/rendered-anchor';
 
@@ -90,10 +92,18 @@ export default class MirrorTasksPlugin extends Plugin {
   private readonly syncRunner: SyncRunner = new SyncRunner({
     hasFilesInScope: () => this.taskCollection.filesInScope().length > 0,
     sync: () => this.taskSync.run(this.settings.projectId),
+    syncForCleanup: (approved) => this.taskSync.runForCleanup(this.settings.projectId, approved),
     adoptProject: (resolution) => this.projects.adopt(resolution),
     reporter: this.reporter,
     syncWhenTypingStops: () => this.scheduler.syncWhenTypingStops(),
     logger,
+  });
+
+  private readonly taskCleanup = new TaskCleanup({
+    sync: (approved) => this.syncRunner.runForCleanup(approved),
+    ask: (pending) => askWhatToDelete(this.app, this.connection.providerName, pending),
+    inform,
+    providerName: this.connection.providerName,
   });
 
   async onload(): Promise<void> {
@@ -102,6 +112,11 @@ export default class MirrorTasksPlugin extends Plugin {
       this.applyDebugMode();
       this.addSettingTab(new MirrorTasksSettingTab(this.app, this));
       this.addCommand({ id: 'sync-now', name: 'Sync now', callback: () => void this.syncTasks() });
+      this.addCommand({
+        id: 'delete-orphaned-tasks',
+        name: 'Delete orphaned tasks',
+        callback: () => void this.taskCleanup.run(),
+      });
       this.registerMarkdownPostProcessor((element) => this.hideAnchorsUnlessDebugging(element));
       this.taskCollection.registerWatchers();
       this.register(() => this.scheduler.cancelPendingSync());

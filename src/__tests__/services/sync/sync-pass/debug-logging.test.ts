@@ -82,6 +82,23 @@ describe('Debug logging', () => {
     expect(logged()).not.toContain(PRIVATE);
   });
 
+  it('never records the title of a task up for deletion or deleted on request', async () => {
+    const logged = everythingLogged();
+    const sync = makeSync(new FakeNote(''), new TaskLinkStore(), {
+      listTasks: remoteTasks(
+        { id: 'chosen', title: `${PRIVATE} one`, embeddedBlockId: 'mt-1' },
+        { id: 'pending', title: `${PRIVATE} two`, embeddedBlockId: 'mt-2' },
+      ),
+      removeTask: () => Promise.resolve(),
+    });
+
+    const { pendingRemovals } = await sync.runForCleanup(PROJECT, new Set(['chosen']));
+
+    expect(pendingRemovals.map(({ title }) => title)).toEqual([`${PRIVATE} two`]);
+    expect(logged()).toContain('chosen');
+    expect(logged()).not.toContain(PRIVATE);
+  });
+
   it('records each Todoist request with its path and status', async () => {
     const logged = everythingLogged();
     const context = clientReplying(() => Promise.resolve({ status: 200, text: JSON.stringify(VALID_USER) }), TOKEN);

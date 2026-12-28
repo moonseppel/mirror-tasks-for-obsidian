@@ -1,16 +1,24 @@
 import { Logger } from '../../../utils/logger';
 import { StatusReporter } from '../../status-reporter';
+import { CleanupResult } from '../sync-pass/task-sync';
 import { ProjectResolution } from './project-resolver';
 import { SyncOutcome } from './sync-outcome';
 
 export interface SyncRunnerDependencies {
   readonly hasFilesInScope: () => boolean;
   readonly sync: () => Promise<SyncOutcome>;
+  /** Syncs, deleting the given tasks where they are still up for deletion. */
+  readonly syncForCleanup: (approvedTaskIds: ReadonlySet<string>) => Promise<CleanupResult>;
   readonly adoptProject: (resolution: ProjectResolution) => Promise<void>;
   readonly reporter: StatusReporter;
   readonly syncWhenTypingStops: () => void;
   readonly logger: Logger;
 }
+
+export type CleanupSync =
+  | { readonly kind: 'synced'; readonly result: CleanupResult }
+  | { readonly kind: 'no-notes-in-scope' }
+  | { readonly kind: 'failed' };
 
 /**
  * Runs one sync at a time. An edit made while a sync is running would otherwise wait for the poll,
@@ -21,17 +29,20 @@ export interface SyncRunnerDependencies {
 export class SyncRunner {
   private readonly hasFilesInScope: () => boolean;
   private readonly sync: () => Promise<SyncOutcome>;
+  private readonly syncForCleanup: (approvedTaskIds: ReadonlySet<string>) => Promise<CleanupResult>;
   private readonly adoptProject: (resolution: ProjectResolution) => Promise<void>;
   private readonly reporter: StatusReporter;
   private readonly syncWhenTypingStops: () => void;
   private readonly logger: Logger;
-  private isSyncing = false;
+  /** The sync running now, which never rejects. */
+  private currentSync: Promise<unknown> | undefined = undefined;
   private changedWhileSyncing = false;
   private reportedNoNotesInScope = false;
 
   constructor(dependencies: SyncRunnerDependencies) {
     this.hasFilesInScope = dependencies.hasFilesInScope;
     this.sync = dependencies.sync;
+    this.syncForCleanup = dependencies.syncForCleanup;
     this.adoptProject = dependencies.adoptProject;
     this.reporter = dependencies.reporter;
     this.syncWhenTypingStops = dependencies.syncWhenTypingStops;
@@ -43,25 +54,30 @@ export class SyncRunner {
       return;
     }
 
-    this.isSyncing = true;
-    this.changedWhileSyncing = false;
-    this.reportedNoNotesInScope = false;
+    await this.perform(async () => ({ outcome: await this.sync() }));
+  }
 
-    try {
-      const outcome = await this.sync();
-      await this.adoptProject(outcome.projectResolution);
-      this.reporter.reportSyncOutcome(outcome);
-    } catch (error) {
-      this.reporter.reportSyncFailure(error);
-    } finally {
-      this.isSyncing = false;
+  /**
+   * Waits for a sync already running rather than being skipped, since the user is waiting for it. With
+   * no notes in scope nothing is synced at all: every task would look as if its line were gone.
+   */
+  async runForCleanup(approvedTaskIds: ReadonlySet<string>): Promise<CleanupSync> {
+    while (this.currentSync !== undefined) {
+      await this.currentSync;
     }
 
-    this.followUpIfChangedWhileSyncing();
+    if (!this.hasFilesInScope()) {
+      this.reportNoNotesInScope();
+      return { kind: 'no-notes-in-scope' };
+    }
+
+    const result = await this.perform(() => this.syncForCleanup(approvedTaskIds));
+
+    return result === undefined ? { kind: 'failed' } : { kind: 'synced', result };
   }
 
   handleRelevantChange(): void {
-    if (this.isSyncing) {
+    if (this.currentSync !== undefined) {
       this.changedWhileSyncing = true;
       return;
     }
@@ -69,8 +85,34 @@ export class SyncRunner {
     this.syncWhenTypingStops();
   }
 
+  /** Resolves to nothing when the sync failed, which is reported here. */
+  private async perform<T extends { outcome: SyncOutcome }>(sync: () => Promise<T>): Promise<T | undefined> {
+    this.changedWhileSyncing = false;
+    this.reportedNoNotesInScope = false;
+
+    const running = this.syncAndReport(sync);
+    this.currentSync = running;
+    const result = await running;
+    this.currentSync = undefined;
+
+    this.followUpIfChangedWhileSyncing();
+    return result;
+  }
+
+  private async syncAndReport<T extends { outcome: SyncOutcome }>(sync: () => Promise<T>): Promise<T | undefined> {
+    try {
+      const result = await sync();
+      await this.adoptProject(result.outcome.projectResolution);
+      this.reporter.reportSyncOutcome(result.outcome);
+      return result;
+    } catch (error) {
+      this.reporter.reportSyncFailure(error);
+      return undefined;
+    }
+  }
+
   private shouldSkip(): boolean {
-    if (this.isSyncing) {
+    if (this.currentSync !== undefined) {
       this.logger.debug('Task sync skipped', 'a sync is already running');
       return true;
     }

@@ -14,9 +14,24 @@ export class MockElement {
   private readonly classes = new Set<string>();
   private readonly listeners = new Map<string, Array<() => void>>();
   textContent = '';
+  /** Not part of an element: lets tests read back what was put into it. */
+  readonly created: Array<{ tag: string; text: string }>;
+
+  constructor(created: Array<{ tag: string; text: string }> = []) {
+    this.created = created;
+  }
 
   empty(): void {
     this.textContent = '';
+    this.created.length = 0;
+  }
+
+  createEl(tag: string, info: { text?: string; cls?: string } = {}): MockElement {
+    const child = new MockElement(this.created);
+    child.textContent = info.text ?? '';
+    this.created.push({ tag, text: child.textContent });
+
+    return child;
   }
 
   setText(value: string | DocumentFragment): void {
@@ -264,6 +279,31 @@ export class PluginSettingTab {
   hide(): void {}
 }
 
+export class Modal {
+  app: App;
+  contentEl: HTMLElement = createMockElement();
+
+  constructor(app: App) {
+    this.app = app;
+  }
+
+  setTitle(_title: string): this {
+    return this;
+  }
+
+  open(): void {
+    void this.onOpen();
+  }
+
+  close(): void {
+    this.onClose();
+  }
+
+  onOpen(): Promise<void> | void {}
+
+  onClose(): void {}
+}
+
 export class SearchComponent {
   inputEl: HTMLInputElement = createMockElement() as unknown as HTMLInputElement;
   private value = '';
@@ -331,6 +371,10 @@ export class ButtonComponent {
   buttonEl: HTMLElement = createMockElement();
 
   setButtonText(_text: string): this {
+    return this;
+  }
+
+  setCta(): this {
     return this;
   }
 
