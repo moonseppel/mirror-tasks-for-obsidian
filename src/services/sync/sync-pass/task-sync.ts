@@ -47,28 +47,28 @@ export interface TaskSyncDependencies {
   readonly provider: TaskProvider;
   readonly links: TaskLinkStore;
   readonly saveLinks: () => Promise<void>;
-  readonly getDeviceTag?: () => string;
-  readonly orphans?: OrphanTracker;
+  readonly getDeviceTag: () => string;
+  readonly orphans: OrphanTracker;
   /** A task line not passing this predicate is skipped entirely, as if it were not there. */
-  readonly isTagInScope?: (task: ParsedTaskLine) => boolean;
+  readonly isTagInScope: (task: ParsedTaskLine) => boolean;
   /** Whether a block id anchors a task line in some non-ignored vault file outside this run's
    *  scanned scope — the signal that tells a task merely moved out of scope from one truly gone. */
-  readonly existsOutsideIgnoredFiles?: (blockId: string) => Promise<boolean>;
+  readonly existsOutsideIgnoredFiles: (blockId: string) => Promise<boolean>;
   /** The path of the in-scope file currently anchoring a block id, if any — used to relocate a
    *  task whose remote parent lives in a different note than its own line. */
-  readonly locateParentFile?: (blockId: string) => Promise<string | undefined>;
+  readonly locateParentFile: (blockId: string) => Promise<string | undefined>;
   /** The editor's configured tab size, read raw: a changed setting takes effect on the next run. */
-  readonly readTabSize?: () => unknown;
+  readonly readTabSize: () => unknown;
   /** The settings deciding this run's scope, logged at its start so a bug report shows what applied. */
-  readonly describeScope?: () => ScopeDescription;
+  readonly describeScope: () => ScopeDescription;
   /** Whether the Tasks plugin is enabled, read afresh every run so enabling or disabling it applies at once. */
-  readonly isTasksPluginEnabled?: () => Promise<boolean>;
+  readonly isTasksPluginEnabled: () => Promise<boolean>;
   /** The format the Tasks plugin writes its fields in, read afresh every run while it is enabled. */
-  readonly readFieldFormat?: () => Promise<TaskFieldFormat>;
+  readonly readFieldFormat: () => Promise<TaskFieldFormat>;
   /** The tag a task marked for deletion carries, read afresh every run and empty for none. */
-  readonly readDeletionTag?: () => string;
+  readonly readDeletionTag: () => string;
   /** Completes a line whose recurrence only the Tasks plugin knows, adding its next occurrence. */
-  readonly completeTaskLine?: TaskLineCompleter;
+  readonly completeTaskLine: TaskLineCompleter;
 }
 
 /** A sync that may have deleted chosen tasks, and what it left up for deletion. */
@@ -124,31 +124,31 @@ export class TaskSync {
   private readonly creationGrace = new GracePeriod(CREATION_GRACE_PERIOD_MS);
 
   constructor(dependencies: TaskSyncDependencies) {
-    const getDeviceTag = dependencies.getDeviceTag ?? (() => '');
-    this.orphans = dependencies.orphans ?? new OrphanTracker();
+    const { getDeviceTag } = dependencies;
+    this.orphans = dependencies.orphans;
     this.filesInScope = dependencies.filesInScope;
     this.noteFor = dependencies.noteFor;
     this.provider = dependencies.provider;
     this.links = dependencies.links;
     this.saveLinks = dependencies.saveLinks;
-    this.isTagInScope = dependencies.isTagInScope ?? (() => true);
-    this.readTabSize = dependencies.readTabSize ?? (() => undefined);
-    this.describeScope = dependencies.describeScope ?? (() => ({}));
-    this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled ?? (() => Promise.resolve(false));
-    this.readFieldFormat = dependencies.readFieldFormat ?? (() => Promise.resolve('emoji'));
-    this.readDeletionTag = dependencies.readDeletionTag ?? (() => '');
+    this.isTagInScope = dependencies.isTagInScope;
+    this.readTabSize = dependencies.readTabSize;
+    this.describeScope = dependencies.describeScope;
+    this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled;
+    this.readFieldFormat = dependencies.readFieldFormat;
+    this.readDeletionTag = dependencies.readDeletionTag;
     this.lineSync = new LinkedLineSync({
       provider: this.provider,
       links: this.links,
-      locateParentFile: dependencies.locateParentFile ?? (() => Promise.resolve(undefined)),
-      completeTaskLine: dependencies.completeTaskLine ?? (() => undefined),
+      locateParentFile: dependencies.locateParentFile,
+      completeTaskLine: dependencies.completeTaskLine,
     });
     this.lineLinker = new LineLinker(this.provider, this.links, getDeviceTag);
     this.missingLineSync = new MissingLineSync({
       provider: this.provider,
       links: this.links,
       grace: new GracePeriod(CREATION_GRACE_PERIOD_MS),
-      existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles ?? (() => Promise.resolve(false)),
+      existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles,
     });
     this.remoteChildSync = new RemoteChildSync(this.links, getDeviceTag);
     this.crossFileParentSync = new CrossFileParentSync({ links: this.links, noteFor: this.noteFor });

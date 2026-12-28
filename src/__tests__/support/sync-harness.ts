@@ -8,6 +8,7 @@ import { ParsedTaskLine, parseTaskLine } from '../../services/sync/task-format/t
 import { TaskLinkStore } from '../../services/sync/sync-state/task-links';
 import { TaskSync, TaskSyncDependencies } from '../../services/sync/sync-pass/task-sync';
 import { LooseProviderTask, StubProviderOptions, stubProvider } from './stub-provider';
+import { newTaskSync } from './task-sync-defaults';
 
 export const PROJECT = 'project-1';
 export const TASK_ID = '6X4Vw2Hfmg73Q2XR';
@@ -80,7 +81,7 @@ export function makeSync(
   provider: StubProviderOptions,
   options: SyncHarnessOptions = {},
 ): TaskSync {
-  return new TaskSync({
+  return newTaskSync({
     ...optionalDependencies(options),
     filesInScope: () => [SOLE_PATH],
     noteFor: () => note,
@@ -96,7 +97,7 @@ export function makeMultiFileSync(
   provider: StubProviderOptions,
   options: SyncHarnessOptions = {},
 ): TaskSync {
-  return new TaskSync({
+  return newTaskSync({
     ...optionalDependencies(options),
     locateParentFile: resolving(options.locateParentFile ?? defaultLocateParentFile(notesByPath)),
     filesInScope: () => [...notesByPath.keys()],
@@ -130,7 +131,7 @@ export function remoteTasks(...tasks: LooseProviderTask[]): () => Promise<LooseP
 
 function optionalDependencies(
   options: SyncHarnessOptions,
-): Omit<TaskSyncDependencies, 'filesInScope' | 'noteFor' | 'provider' | 'links'> {
+): Partial<TaskSyncDependencies> {
   return {
     saveLinks: async () => {
       options.onSave?.();

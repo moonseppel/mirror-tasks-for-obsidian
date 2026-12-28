@@ -4,6 +4,7 @@ import { TaskSync, TaskSyncDependencies } from '../../services/sync/sync-pass/ta
 import { TodoistApiClient } from '../../services/todoist/todoist-api-client';
 import { TodoistProvider } from '../../services/todoist/todoist-provider';
 import { FakeNote, PROJECT, SOLE_PATH } from './sync-harness';
+import { newTaskSync } from './task-sync-defaults';
 
 type Payload = Record<string, unknown>;
 
@@ -231,12 +232,11 @@ export function makeTodoistSync(
   isTasksPluginEnabled = true,
   overrides: Partial<TaskSyncDependencies> = {},
 ): TaskSync {
-  return new TaskSync({
+  return newTaskSync({
     filesInScope: () => [SOLE_PATH],
     noteFor: () => note,
     provider: new TodoistProvider(new TodoistApiClient(todoist, () => 'token')),
     links,
-    saveLinks: () => Promise.resolve(),
     isTasksPluginEnabled: () => Promise.resolve(isTasksPluginEnabled),
     ...overrides,
   });
