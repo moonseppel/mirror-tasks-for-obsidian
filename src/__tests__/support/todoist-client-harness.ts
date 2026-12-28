@@ -1,5 +1,5 @@
 import { HttpClient, HttpRequest, HttpResponse } from '../../services/http/http-client';
-import { TodoistApiClient } from '../../services/todoist/todoist-api-client';
+import { TodoistApiClient, TodoistTask } from '../../services/todoist/todoist-api-client';
 
 export const VALID_USER = { id: '2671355', full_name: 'Jan Pralle', email: 'jan@example.com' };
 
@@ -29,4 +29,17 @@ export function sentRequest(context: ClientContext): HttpRequest {
 /** One page of a Todoist list response; a null cursor marks the last page. */
 export function page(results: unknown[], nextCursor: string | null = null): HttpResponse {
   return { status: 200, text: JSON.stringify({ results, next_cursor: nextCursor }) };
+}
+
+/** A test only has to spell out what it cares about; the rest is an open task of no particular kind. */
+export function todoistTask(overrides: Partial<TodoistTask> = {}): TodoistTask {
+  return {
+    id: 't1',
+    content: 'Buy milk',
+    isCompleted: false,
+    projectId: 'p1',
+    description: '',
+    labels: [],
+    ...overrides,
+  };
 }
