@@ -1,4 +1,4 @@
-import { ProviderAccount, TaskProvider } from './task-provider';
+import { ProviderAccount, ProviderDescription, TaskProvider } from './task-provider';
 import { TaskProviderError, TaskProviderFailure } from './task-provider-error';
 
 /** A failed check keeps the error that failed it, so the log shows its cause and stack. */
@@ -19,6 +19,10 @@ export class ProviderConnection {
 
   get status(): ConnectionStatus {
     return this.currentStatus;
+  }
+
+  get description(): ProviderDescription {
+    return this.provider.description;
   }
 
   get defaultProjectName(): string {

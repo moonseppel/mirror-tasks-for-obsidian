@@ -4,7 +4,7 @@ import { StubProviderOptions } from '../../../support/stub-provider';
 import { FakeNote, PROJECT, TASK_ID, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
 
 const NAME = 'Other Tasks';
-const DESCRIPTION = { displayName: NAME, defaultProjectName: 'Backlog' };
+const DESCRIPTION = { displayName: NAME, defaultProjectName: 'Backlog', notConfiguredHint: 'Sign in.' };
 
 interface Run {
   readonly note: FakeNote;

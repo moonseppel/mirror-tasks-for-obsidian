@@ -8,15 +8,15 @@ export type TaskProviderFailure =
   | 'server-error'
   | 'unexpected';
 
+/** Said for a provider that brings no message of its own, so nothing here may assume how it is signed in to. */
 const FAILURE_MESSAGES: Record<TaskProviderFailure, string> = {
-  'not-configured': 'No API token is configured, please provide one to make this plugin work.',
+  'not-configured': 'The task manager is not set up yet. Set it up in the plugin settings to make this plugin work.',
   'token-missing-on-device':
-    'A Todoist token is set up on another device, but not this one — every device needs its own copy. ' +
-    'Add it in the plugin settings.',
+    'The task manager is set up on another device, but not on this one. Set it up in the plugin settings.',
   'project-missing':
     'No project could be found in the task manager to sync tasks into.',
   'invalid-credentials':
-    'The task manager rejected the API token as invalid. Please provide a valid token to make this plugin work.',
+    'The task manager refused access. Check how it is set up in the plugin settings to make this plugin work.',
   'rate-limited':
     'The task manager received too many requests, so syncing is paused for now. ' +
     'It resumes on its own within a few minutes.',
@@ -48,8 +48,9 @@ export function needsDailyReminder(failure: TaskProviderFailure): boolean {
 export class TaskProviderError extends Error {
   readonly failure: TaskProviderFailure;
 
-  constructor(failure: TaskProviderFailure, detail = '') {
-    super(detail.length > 0 ? `${FAILURE_MESSAGES[failure]} (${detail})` : FAILURE_MESSAGES[failure]);
+  /** A provider may hand in its own message, which can say more than one that has to fit every provider. */
+  constructor(failure: TaskProviderFailure, detail = '', message = FAILURE_MESSAGES[failure]) {
+    super(detail.length > 0 ? `${message} (${detail})` : message);
     this.name = 'TaskProviderError';
     this.failure = failure;
   }

@@ -1,5 +1,5 @@
 import { ButtonComponent, SecretComponent, Setting } from 'obsidian';
-import { TaskProviderError } from '../services/task-provider-error';
+import { todoistError } from '../services/todoist/todoist-error';
 import { MirrorTasksSettingTab } from '../settings';
 import {
   makeTab,
@@ -91,7 +91,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   it('explains a refused token in the connection row', async () => {
     const { tab, connection } = makeTab('', [], () =>
-      Promise.reject(new TaskProviderError('invalid-credentials')),
+      Promise.reject(todoistError('invalid-credentials')),
     );
 
     await connection.connect();
@@ -102,7 +102,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   it('marks the connection row when the connection failed', async () => {
     const { tab, connection } = makeTab('', [], () =>
-      Promise.reject(new TaskProviderError('invalid-credentials')),
+      Promise.reject(todoistError('invalid-credentials')),
     );
 
     await connection.connect();

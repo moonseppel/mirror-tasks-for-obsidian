@@ -1,7 +1,7 @@
 import { App, SecretComponent } from 'obsidian';
 import { CredentialsHost, ProviderCredentials } from '../provider-credentials';
-import { TaskProviderError } from '../task-provider-error';
 import { isRecord } from '../../utils/type-guards';
+import { todoistError } from './todoist-error';
 import type { SettingRow } from '../../views/setting-rows';
 
 const DISPLAY_NAME = 'API token';
@@ -56,7 +56,7 @@ export class TodoistCredentials implements ProviderCredentials {
   /** Read at request time rather than held, so a secret revoked in Obsidian takes effect at once. */
   readToken(): string {
     if (this.secretName.length === 0) {
-      throw new TaskProviderError('not-configured');
+      throw todoistError('not-configured');
     }
 
     // A secret name with nothing behind it here means it was set up on another device: `data.json`
@@ -64,7 +64,7 @@ export class TodoistCredentials implements ProviderCredentials {
     const token = this.app.secretStorage.getSecret(this.secretName) ?? '';
 
     if (token.length === 0) {
-      throw new TaskProviderError('token-missing-on-device');
+      throw todoistError('token-missing-on-device');
     }
 
     return token;

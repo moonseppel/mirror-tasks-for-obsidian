@@ -41,7 +41,7 @@ export class ProviderSettings {
   private connectionRow(): SettingRow {
     return {
       name: text.CONNECTION_DISPLAY_NAME,
-      desc: describeConnectionStatus(this.connectionStatus, this.plugin.connection.providerName),
+      desc: describeConnectionStatus(this.connectionStatus, this.plugin.connection.description),
       render: (setting) => this.renderConnection(setting),
     };
   }

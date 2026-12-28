@@ -20,7 +20,11 @@ import { recurrenceOf, storedRecurrence, toTodoistRule } from './todoist-recurre
 import { recurrenceNotedIn, withRecurrenceNoted, withoutRecurrenceNotice } from './todoist-recurrence-notice';
 
 export class TodoistProvider implements TaskProvider {
-  readonly description = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
+  readonly description = {
+    displayName: 'Todoist',
+    defaultProjectName: 'Inbox',
+    notConfiguredHint: 'No API token configured. Add one above to connect to Todoist.',
+  };
   private readonly api: TodoistApiClient;
   private readonly nesting: TodoistNesting;
 

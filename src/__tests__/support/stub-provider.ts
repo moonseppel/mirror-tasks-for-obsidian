@@ -13,7 +13,11 @@ import {
 /** A test only has to spell out the fields a scenario actually cares about; the rest default in. */
 export type LooseProviderTask = Pick<ProviderTask, 'id' | 'title'> & Partial<Omit<ProviderTask, 'id' | 'title'>>;
 
-const TODOIST: ProviderDescription = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
+const TODOIST: ProviderDescription = {
+  displayName: 'Todoist',
+  defaultProjectName: 'Inbox',
+  notConfiguredHint: 'No API token configured. Add one above to connect to Todoist.',
+};
 
 export interface StubProviderOptions {
   /** Todoist, unless the scenario is about a provider of another name. */

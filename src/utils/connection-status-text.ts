@@ -1,15 +1,16 @@
 import { ConnectionStatus } from '../services/provider-connection';
+import { ProviderDescription } from '../services/task-provider';
 
-export function describeConnectionStatus(status: ConnectionStatus, providerName: string): string {
+export function describeConnectionStatus(status: ConnectionStatus, provider: ProviderDescription): string {
   switch (status.state) {
     case 'idle':
-      return `Not connected to ${providerName} yet.`;
+      return `Not connected to ${provider.displayName} yet.`;
     case 'connecting':
-      return `Connecting to ${providerName}…`;
+      return `Connecting to ${provider.displayName}…`;
     case 'not-configured':
-      return `No API token configured. Add one above to connect to ${providerName}.`;
+      return provider.notConfiguredHint;
     case 'connected':
-      return `Connected to ${providerName} as ${status.account.displayName}.`;
+      return `Connected to ${provider.displayName} as ${status.account.displayName}.`;
     case 'failed':
       return status.message;
   }

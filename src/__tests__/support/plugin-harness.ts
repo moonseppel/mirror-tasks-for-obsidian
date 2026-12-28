@@ -4,7 +4,8 @@ import { DEFAULT_SETTINGS, MirrorTasksSettings } from '../../settings';
 import { ProviderConnection } from '../../services/provider-connection';
 import { stubProvider } from './stub-provider';
 import { ProviderAccount } from '../../services/task-provider';
-import { TaskProviderError, TaskProviderFailure } from '../../services/task-provider-error';
+import { TaskProviderFailure } from '../../services/task-provider-error';
+import { todoistError } from '../../services/todoist/todoist-error';
 
 export interface FakeVault {
   on: (event: string, cb: (...args: unknown[]) => void) => { event: string };
@@ -49,7 +50,7 @@ export function settingsWith(overrides: Partial<MirrorTasksSettings> = {}): Mirr
 }
 
 export function rejectingWith(failure: TaskProviderFailure): () => Promise<ProviderAccount> {
-  return () => Promise.reject(new TaskProviderError(failure));
+  return () => Promise.reject(todoistError(failure));
 }
 
 export function makePlugin(connect = rejectingWith('not-configured')): PluginContext {

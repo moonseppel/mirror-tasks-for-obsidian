@@ -3,6 +3,7 @@ import { isRecord } from '../../utils/type-guards';
 import { HttpResponse } from '../http/http-client';
 import { findFooterBlockId } from '../sync/task-format/task-footer';
 import { TaskProviderError, TaskProviderFailure } from '../task-provider-error';
+import { todoistError } from './todoist-error';
 
 export interface TodoistUser {
   id: string;
@@ -88,7 +89,7 @@ export function throwOnErrorStatus(response: HttpResponse, notFound: TaskProvide
     return;
   }
 
-  throw new TaskProviderError(
+  throw todoistError(
     failureForStatus(response.status, notFound),
     describeApiError(response.text),
   );
@@ -171,7 +172,7 @@ export function throwOnFailedCommand(payload: unknown, uuid: string): void {
 
   const code = isRecord(status) && typeof status.http_code === 'number' ? status.http_code : 0;
 
-  throw new TaskProviderError(
+  throw todoistError(
     failureForStatus(code, 'unexpected'),
     isRecord(status) ? sanitizeForDisplay(status.error) : 'A command was answered without a status.',
   );

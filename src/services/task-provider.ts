@@ -78,6 +78,8 @@ export interface NewTask extends TaskFieldValues {
 export interface ProviderDescription {
   readonly displayName: string;
   readonly defaultProjectName: string;
+  /** What to do while nothing is configured, shown below the provider's own credential settings. */
+  readonly notConfiguredHint: string;
 }
 
 export interface TaskProvider {
