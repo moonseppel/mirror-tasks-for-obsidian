@@ -102,10 +102,11 @@ may survive and can be deleted by hand.
 
 The plugin uses a provider abstraction pattern to support multiple task managers.
 
-- **Task manager provider interface** — `TaskProvider` is the only thing the plugin talks to; everything Todoist-specific is confined to `src/services/todoist/`
+- **Task manager provider interface** — `TaskProvider` is the only thing the plugin talks to; everything Todoist-specific is confined to `src/services/todoist/`, including every text that names Todoist or its API token
 - **Providers authenticate themselves** — how a provider is authenticated varies too much to model centrally, so the provider draws its own credential rows and owns the values behind them; the settings tab only asks whether it is ready to connect
 - **Transport port** — provider clients speak to an `HttpClient` rather than to a concrete transport, so the plugin can use Obsidian's `requestUrl` (CORS-free, works on desktop and mobile) while the integration tests drive the identical code over `fetch`
 - **Clear error handling and user feedback** — failures are typed (`not-configured`, `project-missing`, `invalid-credentials`, `rate-limited`, `unreachable`, `server-error`, `unexpected`) and surfaced in the settings tab
+- **Sync engine** — `src/services/sync/sync-pass/` is split by what a file decides about: `task-sync.ts` runs a whole sync, `note-sync.ts` syncs one note, `task-line-sync.ts` decides what happens to one task line, and `linked-line-sync.ts` syncs the fields of a line that has a task
 - **Tasks plugin support** — reading whether the Tasks plugin is enabled and which format it writes, and reading and writing its fields, lives in a module of its own, `src/services/tasks-plugin/`; how priorities and recurrence rules translate is the provider's business, in `src/services/todoist/`
 - **Task source** — one module decides which tasks are in scope and which vault changes matter, derived fresh from the settings every time rather than stored
 - **Task identity** — each synced line carries an Obsidian block id such as `^mt-a1b2c3`, and `data.json` maps that id to the provider's task id plus what both sides last agreed on for each field. The provider's id never enters the note, so switching providers rewrites one file rather than every note
@@ -246,7 +247,7 @@ records which tag it added, so it only ever takes off its own: a label the task 
 a tag you take off in Todoist is not put back, nor does that stop the deletion. When the line comes back,
 notice and tag are taken off before anything else of the task is synced, so neither reaches the note.
 
-The command **Delete orphaned tasks** skips the wait. It syncs first, shows the titles of the tasks that
+The command **Delete orphaned tasks** skips the wait. It syncs first, shows the titles of all tasks that
 are up for deletion, marked or not, including those whose line was deleted in the last 60 seconds, and
 syncs again to delete the chosen ones. Only tasks it showed are deleted, and only if that second sync still
 finds them up for deletion; an edit made in Todoist meanwhile does not save them. With no notes in scope
