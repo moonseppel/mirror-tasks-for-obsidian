@@ -1,5 +1,5 @@
 import { Logger } from '../../../utils/logger';
-import { TodoistApiClient, TodoistUser } from '../../../services/todoist/todoist-api-client';
+import { TodoistApiClient } from '../../../services/todoist/todoist-api-client';
 import { NewTodoistTask } from '../../../services/todoist/todoist-payloads';
 import { TodoistProvider } from '../../../services/todoist/todoist-provider';
 import { todoistTask } from '../../support/todoist-client-harness';
@@ -12,171 +12,10 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function providerReturning(user: Partial<TodoistUser>): TodoistProvider {
-  const api = {
-    fetchUser: (): Promise<TodoistUser> =>
-      Promise.resolve({ id: 'user-1', fullName: '', email: '', ...user }),
-  } as unknown as TodoistApiClient;
-
-  return new TodoistProvider(api);
-}
-
-describe('TodoistProvider', () => {
-  it('is named after the provider it talks to', () => {
-    expect(providerReturning({}).description.displayName).toBe('Todoist');
-  });
-
-  it('reports the connected account id', async () => {
-    await expect(providerReturning({ id: 'user-42' }).connect()).resolves.toMatchObject({ id: 'user-42' });
-  });
-
-  it('prefers the full name when describing the account', async () => {
-    const provider = providerReturning({ fullName: 'Jan Pralle', email: 'jan@example.com' });
-    await expect(provider.connect()).resolves.toMatchObject({ displayName: 'Jan Pralle' });
-  });
-
-  it('falls back to the email when the account has no full name', async () => {
-    const provider = providerReturning({ email: 'jan@example.com' });
-    await expect(provider.connect()).resolves.toMatchObject({ displayName: 'jan@example.com' });
-  });
-
-  it('falls back to the id when the account has neither name nor email', async () => {
-    await expect(providerReturning({ id: 'user-7' }).connect()).resolves.toMatchObject({ displayName: 'user-7' });
-  });
-});
-
-describe('TodoistProvider task and project mapping', () => {
+describe('TodoistProvider changing tasks', () => {
   function providerOver(api: Partial<TodoistApiClient>): TodoistProvider {
     return new TodoistProvider(api as TodoistApiClient);
   }
-
-  it('presents Todoist projects in provider-neutral shape', async () => {
-    const provider = providerOver({
-      listProjects: () => Promise.resolve([{ id: 'p1', name: 'Errands', isInbox: false }]),
-    });
-
-    await expect(provider.listProjects()).resolves.toEqual([
-      { id: 'p1', name: 'Errands', isDefault: false },
-    ]);
-  });
-
-  it('reports the Inbox as the provider default, without naming Todoist', async () => {
-    const provider = providerOver({
-      listProjects: () => Promise.resolve([{ id: 'p1', name: 'Inbox', isInbox: true }]),
-    });
-
-    await expect(provider.listProjects()).resolves.toEqual([
-      { id: 'p1', name: 'Inbox', isDefault: true },
-    ]);
-  });
-
-  it('renames Todoist "content" to the neutral "title"', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([todoistTask()]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toEqual([
-      { id: 't1', title: 'Buy milk', isCompleted: false, projectId: 'p1', description: '', labels: [] },
-    ]);
-  });
-
-  it('carries the task last-modified time through to the provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([
-          {
-            id: 't1',
-            content: 'Buy milk',
-            updatedAt: 1700000000000,
-            isCompleted: false,
-            projectId: 'p1',
-            description: '',
-            labels: [],
-          },
-        ]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ updatedAt: 1700000000000 }]);
-  });
-
-  it('carries the embedded block id through to the provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([
-          {
-            id: 't1',
-            content: 'Buy milk',
-            embeddedBlockId: 'mt-a1b2c3d4',
-            isCompleted: false,
-            projectId: 'p1',
-            description: '',
-            labels: [],
-          },
-        ]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ embeddedBlockId: 'mt-a1b2c3d4' }]);
-  });
-
-  it('carries completion state and the current project through to the provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([todoistTask({ isCompleted: true, projectId: 'p2' })]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ isCompleted: true, projectId: 'p2' }]);
-  });
-
-  it('carries the raw description through to the provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([
-          { id: 't1', content: 'Buy milk', isCompleted: false, projectId: 'p1', description: 'Some notes', labels: [] },
-        ]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ description: 'Some notes' }]);
-  });
-
-  it('strips a child-waiting notice out of the description in the provider-neutral shape', async () => {
-    const notice =
-      'Mirror Tasks tried to add a child to this task, but that is not supported by Todoist once the parent is ' +
-      'completed. Reopening will allow the child to be synced in the next run. Child task title: Buy milk';
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([
-          {
-            id: 't1',
-            content: 'Parent',
-            isCompleted: true,
-            projectId: 'p1',
-            description: `Some notes\n${notice}`,
-            labels: [],
-          },
-        ]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ description: 'Some notes' }]);
-  });
-
-  it('carries labels through to the provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () =>
-        Promise.resolve([
-          {
-            id: 't1',
-            content: 'Buy milk',
-            isCompleted: false,
-            projectId: 'p1',
-            description: '',
-            labels: ['errands', 'urgent'],
-          },
-        ]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ labels: ['errands', 'urgent'] }]);
-  });
 
   it('sends the description on to the API client when creating a task', async () => {
     const created: Array<string | undefined> = [];
@@ -239,14 +78,6 @@ describe('TodoistProvider task and project mapping', () => {
     await provider.createTask({ title: 'Buy milk', projectId: 'p1', parentId: 'parent-1', isCompleted: false });
 
     expect(created).toEqual(['parent-1']);
-  });
-
-  it('carries a task\'s parent id through in provider-neutral shape', async () => {
-    const provider = providerOver({
-      listTasks: () => Promise.resolve([todoistTask({ parentId: 'parent-1' })]),
-    });
-
-    await expect(provider.listTasks('p1')).resolves.toMatchObject([{ parentId: 'parent-1' }]);
   });
 
   it('updates a title without handing the caller the raw response', async () => {
@@ -366,30 +197,6 @@ describe('TodoistProvider task and project mapping', () => {
 
     await expect(provider.removeTask('t1')).resolves.toBeUndefined();
     expect(deleted).toEqual(['t1']);
-  });
-
-  it('presents a task fetched directly by id in provider-neutral shape', async () => {
-    const provider = providerOver({
-      getTask: () =>
-        Promise.resolve(todoistTask()),
-    });
-
-    await expect(provider.getTask('t1')).resolves.toEqual({
-      id: 't1',
-      title: 'Buy milk',
-      isCompleted: false,
-      projectId: 'p1',
-      description: '',
-      labels: [],
-    });
-  });
-
-  it('reports a task the client could not find as undefined', async () => {
-    const provider = providerOver({
-      getTask: () => Promise.resolve(undefined),
-    });
-
-    await expect(provider.getTask('t1')).resolves.toBeUndefined();
   });
 });
 
