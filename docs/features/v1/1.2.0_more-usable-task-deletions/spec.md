@@ -20,3 +20,11 @@
 - **WHEN** a task is marked as orphaned
 - **AND** a tag for tasks that are marked for deletion is empty
 - **THEN** the task dioes not get the special deletion tag
+
+## Maintenance Requirements
+
+1. No Dependabot alert is open. All four current ones are of medium severity and concern development dependencies only:
+   - `minimatch`: at least 11.0.8 (alerts 10 and 19)
+   - `glob`: at least 14.0.6 (alert 9)
+   - `moment`: at least 2.31.0 (alert 17), which `obsidian` 1.13.1 brings in as 2.29.4
+2. The release workflow uses no action that targets Node.js 20. Currently these do: `actions/checkout@v4`, `actions/setup-node@v4` and `softprops/action-gh-release@v2`.
