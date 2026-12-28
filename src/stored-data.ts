@@ -23,9 +23,8 @@ export function toSettings(stored: unknown): MirrorTasksSettings {
     syncWholeVault: record.syncWholeVault === true,
     sourceTag: readText(record.sourceTag, DEFAULT_SETTINGS.sourceTag),
     ignoreFilePatterns: readText(record.ignoreFilePatterns, DEFAULT_SETTINGS.ignoreFilePatterns),
-    // The pre-rename keys are still read, so a vault written before the move keeps its project.
-    projectId: readText(record.projectId ?? record.todoistProjectId, DEFAULT_SETTINGS.projectId),
-    projectName: readText(record.projectName ?? record.todoistProjectName, DEFAULT_SETTINGS.projectName),
+    projectId: readText(record.projectId, DEFAULT_SETTINGS.projectId),
+    projectName: readText(record.projectName, DEFAULT_SETTINGS.projectName),
     deletionTag: toTagName(readText(record.deletionTag, DEFAULT_SETTINGS.deletionTag)),
     syncIntervalMinutes: toSyncIntervalMinutes(record.syncIntervalMinutes, DEFAULT_SETTINGS.syncIntervalMinutes),
     debugMode: record.debugMode === true,
@@ -42,20 +41,6 @@ export function toKnownProjects(stored: unknown): ProviderProject[] {
 
   warnAboutUnreadableEntries('remembered projects', stored, projects.length);
   return projects;
-}
-
-/**
- * The provider owns the shape of its own credentials, so this only locates the blob. The legacy
- * top-level key is still read, so a vault written before the move keeps its token selection.
- */
-export function readProviderCredentials(stored: unknown): unknown {
-  const record = isRecord(stored) ? stored : {};
-
-  if (isRecord(record.providerCredentials)) {
-    return record.providerCredentials;
-  }
-
-  return { apiTokenSecretName: record.todoistApiTokenSecretName };
 }
 
 export function readStoredField(stored: unknown, field: string): unknown {

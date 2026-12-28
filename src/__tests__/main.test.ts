@@ -161,6 +161,13 @@ describe('MirrorTasksPlugin', () => {
       expect(plugin.credentials.toStored()).toEqual({ apiTokenSecretName: 'todoist-token' });
     });
 
+    it('still reads a project stored before its settings were renamed', async () => {
+      const { plugin, loadData } = makePlugin();
+      loadData.mockResolvedValue({ todoistProjectId: 'project-1', todoistProjectName: 'Errands' });
+      await plugin.loadSettings();
+      expect(plugin.settings).toMatchObject({ projectId: 'project-1', projectName: 'Errands' });
+    });
+
     it('starts with no credentials when the stored ones are not text', async () => {
       const { plugin, loadData } = makePlugin();
       loadData.mockResolvedValue({ providerCredentials: { apiTokenSecretName: 42 } });

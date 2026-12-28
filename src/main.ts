@@ -17,8 +17,9 @@ import { TaskSync } from './services/sync/sync-pass/task-sync';
 import { readTasksPluginApi, taskLineCompleter } from './services/tasks-plugin/task-line-completer';
 import { TasksPluginReader } from './services/tasks-plugin/tasks-plugin-reader';
 import { TodoistCredentials } from './services/todoist/todoist-credentials';
+import { withCurrentSettingNames } from './services/todoist/todoist-legacy-settings';
 import { createTodoistProvider } from './services/todoist/todoist-provider';
-import { readProviderCredentials, readStoredField, toKnownProjects, toSettings } from './stored-data';
+import { readStoredField, toKnownProjects, toSettings } from './stored-data';
 import { Logger, setDebugLogging } from './utils/logger';
 import { isAutomaticSyncEnabled } from './utils/sync-interval';
 import { askWhatToDelete } from './views/cleanup-modal';
@@ -174,14 +175,15 @@ export default class MirrorTasksPlugin extends Plugin {
     let stored: unknown;
 
     try {
-      stored = await this.loadData();
+      stored = withCurrentSettingNames(await this.loadData());
     } catch (error) {
       logger.warn(UNREADABLE_SETTINGS_LOG, error);
       inform(UNREADABLE_SETTINGS_NOTICE);
     }
 
     this.settings = toSettings(stored);
-    this.credentials.restore(readProviderCredentials(stored));
+    // The provider owns the shape of its own credentials, so they are only located here.
+    this.credentials.restore(readStoredField(stored, 'providerCredentials'));
     this.taskLinks.replaceAll(readStoredField(stored, 'taskLinks'));
     this.orphanedTasks.replaceAll(readStoredField(stored, 'orphanedTasks'));
     this.projects.remember(toKnownProjects(readStoredField(stored, 'knownProjects')));
