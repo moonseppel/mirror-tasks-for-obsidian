@@ -4,26 +4,16 @@ import { CopiedLineSync } from '../duplicates/copied-line-sync';
 import { CrossFileParentSync } from './cross-file-parent-sync';
 import { DuplicateAnchors } from '../duplicates/duplicate-anchors';
 import { GracePeriod } from '../sync-state/grace-period';
-import { Indentation, indentationOf } from '../task-format/indentation';
+import { indentationOf } from '../task-format/indentation';
 import { MissingLineSync } from './missing-line-sync';
-import { hasAnyEdit } from '../note-access/note-edits';
 import { OrphanHousekeeping, PendingRemoval } from '../orphans/orphan-housekeeping';
-import { NoteFailureReporter } from '../sync-run/note-failure-reporter';
 import { OrphanTracker } from '../orphans/orphan-tracker';
-import { ResolvedProject, resolveProject } from '../sync-run/project-resolver';
-import { RemoteChildSync } from './remote-child-sync';
+import { resolveProject } from '../sync-run/project-resolver';
 import { runThenCommit } from '../sync-run/run-then-commit';
 import { SourceNote } from '../note-access/source-note';
 import { SyncOutcome, emptyOutcome, mergeOutcomes } from '../sync-run/sync-outcome';
-import {
-  NoteSnapshot,
-  PendingRelocation,
-  SyncPass,
-  anchoredBlockIds,
-  collectedEdits,
-  createSyncPass,
-} from './sync-pass';
-import { NO_TRAILING_FIELDS, ParsedTaskLine, TrailingFieldsFinder } from '../task-format/task-line';
+import { NoteRunScope, NoteSync } from './note-sync';
+import { NO_TRAILING_FIELDS, ParsedTaskLine } from '../task-format/task-line';
 import { TaskLineCompleter } from '../../tasks-plugin/task-line-completer';
 import { TaskFieldFormat, trailingFieldsStart } from '../../tasks-plugin/tasks-fields';
 import { TaskLineSync } from './task-line-sync';
@@ -77,55 +67,40 @@ export interface CleanupResult {
 export type ScopeDescription = Readonly<Record<string, string | boolean>>;
 
 /** One run's project and scope, and what the run has found and done so far. */
-interface RunScope {
-  readonly project: ResolvedProject;
+interface RunScope extends NoteRunScope {
   readonly paths: readonly string[];
-  readonly providerName: string;
-  /** Resolved once, so one run cannot count two lines of the same note by two different rules. */
-  readonly indentation: Indentation;
-  readonly findTrailingFields: TrailingFieldsFinder;
-  /** Nothing while the Tasks plugin is off. */
-  readonly fieldFormat: TaskFieldFormat | undefined;
-  readonly scannedBlockIds: Set<string>;
   readonly removedTaskIds: Set<string>;
   readonly deletionTag: string;
   readonly approvedTaskIds: ReadonlySet<string>;
-  readonly pendingRelocations: PendingRelocation[];
   readonly outcomes: SyncOutcome[];
 }
 
 export class TaskSync {
   private readonly filesInScope: () => readonly string[];
-  private readonly noteFor: (path: string) => SourceNote;
   private readonly provider: TaskProvider;
   private readonly links: TaskLinkStore;
   private readonly saveLinks: () => Promise<void>;
-  private readonly isTagInScope: (task: ParsedTaskLine) => boolean;
   private readonly readTabSize: () => unknown;
   private readonly describeScope: () => ScopeDescription;
   private readonly isTasksPluginEnabled: () => Promise<boolean>;
   private readonly readFieldFormat: () => Promise<TaskFieldFormat>;
   private readonly readDeletionTag: () => string;
-  private readonly taskLineSync: TaskLineSync;
+  private readonly noteSync: NoteSync;
   private readonly missingLineSync: MissingLineSync;
-  private readonly remoteChildSync: RemoteChildSync;
   private readonly crossFileParentSync: CrossFileParentSync;
   private readonly orphans: OrphanTracker;
   private readonly orphanHousekeeping: OrphanHousekeeping;
-  private readonly noteFailures: NoteFailureReporter;
   private readonly duplicates: DuplicateAnchors;
   private readonly copiedLineSync: CopiedLineSync;
   private readonly creationGrace = new GracePeriod(CREATION_GRACE_PERIOD_MS);
 
   constructor(dependencies: TaskSyncDependencies) {
-    const { getDeviceTag } = dependencies;
+    const { noteFor, getDeviceTag } = dependencies;
     this.orphans = dependencies.orphans;
     this.filesInScope = dependencies.filesInScope;
-    this.noteFor = dependencies.noteFor;
     this.provider = dependencies.provider;
     this.links = dependencies.links;
     this.saveLinks = dependencies.saveLinks;
-    this.isTagInScope = dependencies.isTagInScope;
     this.readTabSize = dependencies.readTabSize;
     this.describeScope = dependencies.describeScope;
     this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled;
@@ -137,18 +112,17 @@ export class TaskSync {
       grace: new GracePeriod(CREATION_GRACE_PERIOD_MS),
       existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles,
     });
-    this.remoteChildSync = new RemoteChildSync(this.links, getDeviceTag);
-    this.crossFileParentSync = new CrossFileParentSync({ links: this.links, noteFor: this.noteFor });
+    this.crossFileParentSync = new CrossFileParentSync({ links: this.links, noteFor });
     this.orphanHousekeeping = new OrphanHousekeeping(this.provider, this.links, this.orphans);
-    this.noteFailures = new NoteFailureReporter(this.links);
     this.duplicates = new DuplicateAnchors(this.links, new GracePeriod(CREATION_GRACE_PERIOD_MS));
-    this.taskLineSync = new TaskLineSync({
+    const taskLineSync = new TaskLineSync({
       ...dependencies,
       creationGrace: this.creationGrace,
       duplicates: this.duplicates,
       orphanHousekeeping: this.orphanHousekeeping,
     });
-    this.copiedLineSync = new CopiedLineSync({ noteFor: this.noteFor, getDeviceTag });
+    this.noteSync = new NoteSync({ ...dependencies, taskLineSync });
+    this.copiedLineSync = new CopiedLineSync({ noteFor, getDeviceTag });
   }
 
   async run(configuredProjectId: string): Promise<SyncOutcome> {
@@ -189,13 +163,13 @@ export class TaskSync {
 
   /**
    * A note that fails to sync — a vault error, or a provider call failing partway through it — does
-   * not stop the run: `runFilePass` reports its own failure and still hands back whatever it got
+   * not stop the run: `NoteSync` reports its own failure and still hands back whatever it got
    * done, so every other note keeps being synced and the missing-line and orphan sweeps still run
    * against everything that succeeded.
    */
   private async syncScope(scope: RunScope): Promise<void> {
     for (const path of scope.paths) {
-      scope.outcomes.push(await this.runFilePass(scope, path));
+      scope.outcomes.push(await this.noteSync.run(scope, path));
     }
 
     const relocated = await this.crossFileParentSync.run(scope.pendingRelocations, scope.indentation);
@@ -241,84 +215,6 @@ export class TaskSync {
     return JSON.stringify([this.links.size, this.orphans.toStored()]);
   }
 
-  /**
-   * One file's whole pass: sync every line, pull remote-only children, then commit its own edits.
-   * A failure anywhere in this — reading the note, or a provider call partway through syncing it —
-   * is reported rather than thrown, so this still hands back whatever the pass got done and the
-   * caller can move on to the next file.
-   */
-  private async runFilePass(scope: RunScope, path: string): Promise<SyncOutcome> {
-    const snapshot = await this.readNote(scope, path);
-
-    if (snapshot === undefined) {
-      return emptyOutcome(scope.project.resolution);
-    }
-
-    const pass = createSyncPass(scope.project, snapshot, path, scope);
-    await this.syncAndCommit(scope, path, pass);
-
-    logger.debug('Note synced', { path, outcome: pass.outcome });
-    return pass.outcome;
-  }
-
-  private async readNote(scope: RunScope, path: string): Promise<NoteSnapshot | undefined> {
-    const note = this.noteFor(path);
-
-    try {
-      const [content, modifiedAt] = await Promise.all([note.read(), note.lastModified()]);
-      return { content, modifiedAt };
-    } catch (error) {
-      this.noteFailures.report(path, error, scope.scannedBlockIds);
-      return undefined;
-    }
-  }
-
-  private async syncAndCommit(scope: RunScope, path: string, pass: SyncPass): Promise<void> {
-    const note = this.noteFor(path);
-
-    try {
-      await runThenCommit(
-        async () => {
-          await this.syncEveryLine(pass, note);
-          this.remoteChildSync.run(pass);
-        },
-        async () => {
-          // Kept even if syncing failed: a line given a block id but never written would be created again.
-          anchoredBlockIds(pass, this.isTagInScope).forEach((blockId) => scope.scannedBlockIds.add(blockId));
-          scope.pendingRelocations.push(...pass.pendingParentRelocations);
-          this.recordLastKnownFile(pass, path);
-          pass.outcome.skippedEdits += await writeCollectedEdits(note, pass);
-        },
-      );
-      this.noteFailures.clear(path);
-    } catch (error) {
-      this.noteFailures.report(path, error, scope.scannedBlockIds);
-    }
-  }
-
-  /** Lets a later run tell which file a linked line lived in, even one that cannot be read then. */
-  private recordLastKnownFile(pass: SyncPass, path: string): void {
-    for (const blockId of pass.blockIdByLineNumber.values()) {
-      const link = this.links.get(blockId);
-
-      if (link !== undefined && link.lastKnownFilePath !== path) {
-        this.links.set({ ...link, lastKnownFilePath: path });
-      }
-    }
-  }
-
-  private async syncEveryLine(pass: SyncPass, note: SourceNote): Promise<void> {
-    for (let lineNumber = 0; lineNumber < pass.lines.length; lineNumber += 1) {
-      await this.taskLineSync.sync(pass, lineNumber, note);
-    }
-  }
-}
-
-/** Resolves to how many edits were left unwritten because their lines changed while the pass ran. */
-async function writeCollectedEdits(note: SourceNote, pass: SyncPass): Promise<number> {
-  const edits = collectedEdits(pass);
-
-  return hasAnyEdit(edits) ? note.applyEdits(edits, pass.indentation) : 0;
 }
 
 function logRunStart(scope: RunScope, settings: ScopeDescription): void {

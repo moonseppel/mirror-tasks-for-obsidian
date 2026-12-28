@@ -101,8 +101,10 @@ export interface EditedDescription {
 /** What holds for every note of a run: how its lines are read, and what the task manager is called. */
 export interface RunSettings {
   readonly providerName: string;
+  /** Resolved once, so one run cannot count two lines of the same note by two different rules. */
   readonly indentation: Indentation;
   readonly findTrailingFields: TrailingFieldsFinder;
+  /** Nothing while the Tasks plugin is off. */
   readonly fieldFormat: TaskFieldFormat | undefined;
 }
 
