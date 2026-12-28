@@ -1,3 +1,4 @@
+import { recurrenceNotice } from '../../recurrence-notice';
 import { ProviderTask } from '../../task-provider';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { Indentation } from '../task-format/indentation';
@@ -40,6 +41,8 @@ export interface SyncPass {
   /** How the Tasks plugin's fields are written, or nothing while it is off and they are not synced. */
   readonly fieldFormat: TaskFieldFormat | undefined;
   readonly projectId: string;
+  /** What the task manager is called wherever this pass names it, in the log or in the note. */
+  readonly providerName: string;
   readonly remoteTasks: ReadonlyMap<string, ProviderTask>;
   readonly remoteTasksByBlockId: ReadonlyMap<string, ProviderTask>;
   readonly takenBlockIds: Set<string>;
@@ -95,8 +98,9 @@ export interface EditedDescription {
   readonly content: DescriptionContent;
 }
 
-/** How this run reads a note's lines, the same for every note in it. */
-export interface LineReading {
+/** What holds for every note of a run: how its lines are read, and what the task manager is called. */
+export interface RunSettings {
+  readonly providerName: string;
   readonly indentation: Indentation;
   readonly findTrailingFields: TrailingFieldsFinder;
   readonly fieldFormat: TaskFieldFormat | undefined;
@@ -111,9 +115,9 @@ export function createSyncPass(
   project: ResolvedProject,
   note: NoteSnapshot,
   path: string,
-  reading: LineReading,
+  settings: RunSettings,
 ): SyncPass {
-  const { indentation, findTrailingFields, fieldFormat } = reading;
+  const { providerName, indentation, findTrailingFields, fieldFormat } = settings;
   const lines = note.content.split('\n');
   const taskLines = taskLineNumbers(lines, indentation);
 
@@ -124,6 +128,7 @@ export function createSyncPass(
     findTrailingFields,
     fieldFormat,
     projectId: project.id,
+    providerName,
     remoteTasks: indexTasksById(project.tasks),
     remoteTasksByBlockId: indexTasksByEmbeddedBlockId(project.tasks),
     takenBlockIds: collectBlockIds(lines),
@@ -291,9 +296,15 @@ function descriptionReplacements(pass: SyncPass): BlockEdit[] {
     replacementLines: renderDescriptionBlock(
       leadingWhitespace(pass.lines[taskLineNumber]),
       content.text,
-      content.notedRecurrence,
+      unreadableRecurrenceNotice(pass, content.notedRecurrence),
     ),
   }));
+}
+
+function unreadableRecurrenceNotice(pass: SyncPass, recurrence: string | undefined): string | undefined {
+  const reason = `it could not read the rule set in ${pass.providerName}`;
+
+  return recurrence === undefined ? undefined : recurrenceNotice(reason, recurrence);
 }
 
 function guardAt(pass: SyncPass, lineNumber: number): LineGuard {

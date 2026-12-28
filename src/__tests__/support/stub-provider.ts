@@ -1,6 +1,7 @@
 import {
   NewTask,
   ProviderAccount,
+  ProviderDescription,
   ProviderProject,
   ProviderTask,
   ScheduleChange,
@@ -12,7 +13,11 @@ import {
 /** A test only has to spell out the fields a scenario actually cares about; the rest default in. */
 export type LooseProviderTask = Pick<ProviderTask, 'id' | 'title'> & Partial<Omit<ProviderTask, 'id' | 'title'>>;
 
+const TODOIST: ProviderDescription = { displayName: 'Todoist', defaultProjectName: 'Inbox' };
+
 export interface StubProviderOptions {
+  /** Todoist, unless the scenario is about a provider of another name. */
+  description?: ProviderDescription;
   connect?: () => Promise<ProviderAccount>;
   listProjects?: () => Promise<ProviderProject[]>;
   listTasks?: (projectId: string) => Promise<LooseProviderTask[]>;
@@ -40,7 +45,7 @@ export function stubProvider(options: StubProviderOptions = {}): TaskProvider {
   const { listTasks, createTask, getTask } = options;
 
   return {
-    description: { displayName: 'Todoist', defaultProjectName: 'Inbox' },
+    description: options.description ?? TODOIST,
     storedDescription: options.storedDescription,
     storedPriority: options.storedPriority,
     storedRecurrence: options.storedRecurrence,

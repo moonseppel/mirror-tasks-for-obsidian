@@ -30,6 +30,7 @@ export interface SyncHarnessOptions {
   readonly describeScope?: TaskSyncDependencies['describeScope'];
   readonly isTasksPluginEnabled?: TaskSyncDependencies['isTasksPluginEnabled'];
   readonly readFieldFormat?: TaskSyncDependencies['readFieldFormat'];
+  readonly completeTaskLine?: TaskSyncDependencies['completeTaskLine'];
 }
 
 /** The description a freshly created task carries: the user's text above this plugin's footer. */
@@ -143,6 +144,7 @@ function optionalDependencies(
     describeScope: options.describeScope,
     isTasksPluginEnabled: options.isTasksPluginEnabled,
     readFieldFormat: options.readFieldFormat,
+    completeTaskLine: options.completeTaskLine,
   };
 }
 

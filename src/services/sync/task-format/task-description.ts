@@ -1,8 +1,6 @@
-import { recurrenceNamedIn, recurrenceNotice } from '../../recurrence-notice';
+import { recurrenceNamedIn } from '../../recurrence-notice';
 import { DEFAULT_INDENTATION, Indentation } from './indentation';
 import { parseTaskLine } from './task-line';
-
-const UNREADABLE_RECURRENCE = 'it could not read the rule set in Todoist';
 
 /** What a task's description block says: the user's own text, and the one sentence this plugin adds. */
 export interface DescriptionContent {
@@ -76,9 +74,9 @@ export function readDescriptionBlock(
 }
 
 /** One literal tab past the task's own indentation, so the depth is unambiguous at any tab width. */
-export function renderDescriptionBlock(taskIndent: string, text: string, notedRecurrence?: string): readonly string[] {
+export function renderDescriptionBlock(taskIndent: string, text: string, notice?: string): readonly string[] {
   const ownLines = text.length === 0 ? [] : text.split('\n');
-  const noticeLines = notedRecurrence === undefined ? [] : [recurrenceNotice(UNREADABLE_RECURRENCE, notedRecurrence)];
+  const noticeLines = notice === undefined ? [] : [notice];
 
   return [...ownLines, ...noticeLines].map((line) => `${taskIndent}\t${line}`);
 }

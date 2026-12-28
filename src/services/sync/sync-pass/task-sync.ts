@@ -85,6 +85,7 @@ export type ScopeDescription = Readonly<Record<string, string | boolean>>;
 interface RunScope {
   readonly project: ResolvedProject;
   readonly paths: readonly string[];
+  readonly providerName: string;
   /** Resolved once, so one run cannot count two lines of the same note by two different rules. */
   readonly indentation: Indentation;
   readonly findTrailingFields: TrailingFieldsFinder;
@@ -168,6 +169,7 @@ export class TaskSync {
     const scope: RunScope = {
       project,
       paths: this.filesInScope(),
+      providerName: this.provider.description.displayName,
       indentation: indentationOf(this.readTabSize()),
       findTrailingFields: fieldFormat === undefined ? NO_TRAILING_FIELDS : trailingFieldsStart,
       fieldFormat,
@@ -407,7 +409,7 @@ export class TaskSync {
       return;
     }
 
-    logger.info('Removing the line of a task deleted in Todoist', linkIds(link));
+    logger.info(`Removing the line of a task deleted in ${line.pass.providerName}`, linkIds(link));
     recordRemoval(line);
     this.links.delete(link.blockId);
     line.pass.outcome.removedLine += 1;

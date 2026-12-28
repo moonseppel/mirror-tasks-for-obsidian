@@ -100,7 +100,7 @@ export class LineLinker {
 
     line.pass.outcome.conflicted += 1;
     line.pass.outcome.recreatedTask += 1;
-    logger.debug('Recreated a task deleted in Todoist, since its line carried a newer edit', {
+    logger.debug(`Recreated a task deleted in ${line.pass.providerName}, since its line carried a newer edit`, {
       blockId: link.blockId,
       deletedTaskId: link.providerTaskId,
       taskId: recreated.providerTaskId,

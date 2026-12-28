@@ -44,7 +44,7 @@ export class NextOccurrence {
     // The day of the sync is the only one the Tasks plugin knows, so the one it was completed on replaces it.
     recordTaskEdit(line, () => withTaskField(completed, 'completion', completionDate, format));
     recordInsertBeside(line, lines.slice(0, position), lines.slice(position + 1));
-    logger.info('Added the line of the next occurrence of a task completed in Todoist', linkIds(link));
+    logger.info(`Added the line of the next occurrence of a task completed in ${pass.providerName}`, linkIds(link));
     return true;
   }
 

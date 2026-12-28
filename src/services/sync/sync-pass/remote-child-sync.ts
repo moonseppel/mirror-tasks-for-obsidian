@@ -96,7 +96,11 @@ export class RemoteChildSync {
       lastSyncedTitle: task.title,
       lastSyncedParentBlockId: parentBlockId,
     });
-    logger.info('Adding a line for a sub-task created in Todoist', { blockId, taskId: task.id, parentBlockId });
+    logger.info(`Adding a line for a sub-task created in ${pull.pass.providerName}`, {
+      blockId,
+      taskId: task.id,
+      parentBlockId,
+    });
 
     return blockId;
   }
