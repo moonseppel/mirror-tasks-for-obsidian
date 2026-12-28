@@ -45,5 +45,12 @@
     "ts-jest": "^29.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.1"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
+    "glob@>=9.0.0 <14.0.6": "^14.0.6",
+    "obsidian": {
+      "moment": "^2.31.0"
+    }
   }
 }
