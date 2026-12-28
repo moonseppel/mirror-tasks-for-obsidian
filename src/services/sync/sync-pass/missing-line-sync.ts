@@ -21,6 +21,8 @@ export interface MissingLineRunContext extends TaskRemovals {
   readonly project: ResolvedProject;
   /** Every block id anchoring a task line in any file scanned this run, across every file. */
   readonly takenBlockIds: ReadonlySet<string>;
+  /** The tasks the user chose to have deleted, which the orphan housekeeping does. */
+  readonly approvedTaskIds: ReadonlySet<string>;
 }
 
 interface MissingLineSweep extends MissingLineRunContext {
@@ -81,6 +83,10 @@ export class MissingLineSync {
   private async resolve(sweep: MissingLineSweep, link: TaskLink): Promise<void> {
     if (!sweep.remoteTasks.has(link.providerTaskId)) {
       await this.resolveAgainstAbsentTask(sweep, link);
+      return;
+    }
+
+    if (sweep.approvedTaskIds.has(link.providerTaskId)) {
       return;
     }
 

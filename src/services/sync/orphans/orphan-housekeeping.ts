@@ -24,6 +24,16 @@ export interface HousekeepingContext extends TaskRemovals {
   readonly scannedBlockIds: ReadonlySet<string>;
   /** The tag a marked task carries, empty for none. */
   readonly deletionTag: string;
+  /** The tasks the user chose to have deleted now, as long as they are still up for deletion. */
+  readonly approvedTaskIds: ReadonlySet<string>;
+}
+
+/** A task that will be deleted unless its line comes back. */
+export interface PendingRemoval {
+  readonly taskId: string;
+  readonly title: string;
+  /** Whether it carries the removal notice already. */
+  readonly isMarked: boolean;
 }
 
 /** The moment a housekeeping run started, and what it has done so far. */
@@ -69,6 +79,13 @@ export class OrphanHousekeeping {
     this.keepTagsOfAbsentTasks(sweep);
     this.orphans.keepOnly(sweep.stillTracked);
     return sweep.outcome;
+  }
+
+  /** Which of the given tasks the last run left up for deletion. */
+  pendingRemovals(tasks: readonly ProviderTask[]): PendingRemoval[] {
+    return tasks
+      .filter((task) => this.orphans.get(task.id) !== undefined)
+      .map((task) => ({ taskId: task.id, title: task.title, isMarked: this.isMarked(task.id) }));
   }
 
   /**
@@ -207,15 +224,19 @@ export class OrphanHousekeeping {
   }
 
   private async removeIfDue(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<boolean> {
-    const record = this.orphans.get(anchored.id);
+    const removalDueAt = this.orphans.get(anchored.id)?.removalDueAt ?? Infinity;
+    const isApproved = sweep.approvedTaskIds.has(anchored.id);
 
-    if (record?.removalDueAt === undefined || sweep.now < record.removalDueAt) {
+    if (!isApproved && sweep.now < removalDueAt) {
       return false;
     }
 
     await this.remove(anchored, sweep);
     sweep.outcome.removedOrphans += 1;
-    logger.info('Deleted an orphaned task once its removal date passed', idsOf(anchored));
+    logger.info(
+      isApproved ? 'Deleted an orphaned task as chosen by the user' : 'Deleted an orphaned task once its removal date passed',
+      idsOf(anchored),
+    );
 
     return true;
   }

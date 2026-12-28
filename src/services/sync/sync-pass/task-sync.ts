@@ -9,7 +9,7 @@ import { LineLinker } from './line-linker';
 import { LinkedLineSync } from './linked-line-sync';
 import { MissingLineSync } from './missing-line-sync';
 import { hasAnyEdit } from '../note-access/note-edits';
-import { OrphanHousekeeping } from '../orphans/orphan-housekeeping';
+import { OrphanHousekeeping, PendingRemoval } from '../orphans/orphan-housekeeping';
 import { NoteFailureReporter } from '../sync-run/note-failure-reporter';
 import { OrphanTracker } from '../orphans/orphan-tracker';
 import { ResolvedProject, resolveProject } from '../sync-run/project-resolver';
@@ -71,6 +71,14 @@ export interface TaskSyncDependencies {
   readonly completeTaskLine?: TaskLineCompleter;
 }
 
+/** A sync that may have deleted chosen tasks, and what it left up for deletion. */
+export interface CleanupResult {
+  readonly outcome: SyncOutcome;
+  readonly removedTaskIds: ReadonlySet<string>;
+  /** Kept out of the outcome, which is logged: a title must never be. */
+  readonly pendingRemovals: readonly PendingRemoval[];
+}
+
 export type ScopeDescription = Readonly<Record<string, string | boolean>>;
 
 /** One run's project and scope, and what the run has found and done so far. */
@@ -85,6 +93,7 @@ interface RunScope {
   readonly scannedBlockIds: Set<string>;
   readonly removedTaskIds: Set<string>;
   readonly deletionTag: string;
+  readonly approvedTaskIds: ReadonlySet<string>;
   readonly pendingRelocations: PendingRelocation[];
   readonly outcomes: SyncOutcome[];
 }
@@ -149,6 +158,11 @@ export class TaskSync {
   }
 
   async run(configuredProjectId: string): Promise<SyncOutcome> {
+    return (await this.runForCleanup(configuredProjectId, new Set())).outcome;
+  }
+
+  /** Syncs as usual, and deletes each approved task this very run still finds up for deletion. */
+  async runForCleanup(configuredProjectId: string, approvedTaskIds: ReadonlySet<string>): Promise<CleanupResult> {
     const project = await resolveProject(this.provider, configuredProjectId);
     const fieldFormat = (await this.isTasksPluginEnabled()) ? await this.readFieldFormat() : undefined;
     const scope: RunScope = {
@@ -160,6 +174,7 @@ export class TaskSync {
       scannedBlockIds: new Set(),
       removedTaskIds: new Set(),
       deletionTag: this.readDeletionTag(),
+      approvedTaskIds,
       pendingRelocations: [],
       outcomes: [],
     };
@@ -170,7 +185,11 @@ export class TaskSync {
 
     const outcome = mergeOutcomes(scope.outcomes, project.resolution);
 
-    return { ...outcome, filesScanned: scope.paths.length, linkedTasks: this.links.size };
+    return {
+      outcome: { ...outcome, filesScanned: scope.paths.length, linkedTasks: this.links.size },
+      removedTaskIds: scope.removedTaskIds,
+      pendingRemovals: this.orphanHousekeeping.pendingRemovals(project.tasks),
+    };
   }
 
   /**
@@ -191,6 +210,7 @@ export class TaskSync {
       project: scope.project,
       takenBlockIds: scope.scannedBlockIds,
       removedTaskIds: scope.removedTaskIds,
+      approvedTaskIds: scope.approvedTaskIds,
     };
     scope.outcomes.push(await this.missingLineSync.run(context));
 
