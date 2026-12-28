@@ -2,10 +2,10 @@ import { App } from 'obsidian';
 import { Logger } from '../../utils/logger';
 import { isRecord } from '../../utils/type-guards';
 import { parseTaskLine } from '../sync/task-format/task-line';
+import { TASKS_PLUGIN_ID } from './tasks-plugin-id';
 
 const logger = new Logger('Mirror Tasks:TasksPlugin');
 
-const TASKS_PLUGIN_ID = 'obsidian-tasks-plugin';
 /** Its settings may lead an open task through other statuses, such as in progress, before it is done. */
 const MAX_TOGGLES = 5;
 

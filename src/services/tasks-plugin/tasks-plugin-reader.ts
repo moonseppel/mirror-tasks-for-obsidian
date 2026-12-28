@@ -2,10 +2,10 @@ import { DataAdapter, normalizePath } from 'obsidian';
 import { Logger } from '../../utils/logger';
 import { isRecord } from '../../utils/type-guards';
 import { TaskFieldFormat } from './tasks-fields';
+import { TASKS_PLUGIN_ID } from './tasks-plugin-id';
 
 const logger = new Logger('Mirror Tasks:TasksPlugin');
 
-const TASKS_PLUGIN_ID = 'obsidian-tasks-plugin';
 const ENABLED_PLUGINS_FILE = 'community-plugins.json';
 const TASKS_SETTINGS_FILE = `plugins/${TASKS_PLUGIN_ID}/data.json`;
 const DATAVIEW_FORMAT = 'dataview';

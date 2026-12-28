@@ -1,7 +1,9 @@
+import { BLOCK_ID_PREFIX } from '../services/sync/task-format/block-id';
+
 /**
  * Only this plugin's own anchors are hidden; block ids the user wrote stay visible.
  */
-const TRAILING_ANCHOR = /[ \t]*\^mt-[a-z0-9-]+[ \t]*$/;
+const TRAILING_ANCHOR = new RegExp(`[ \\t]*\\^${BLOCK_ID_PREFIX}[a-z0-9-]+[ \\t]*$`);
 const TEXT_NODE = 3;
 
 export function stripTrailingAnchor(text: string): string {

@@ -123,6 +123,59 @@ describe('TaskLinkStore', () => {
   });
 });
 
+describe('TaskLinkStore checking the optional fields of a stored link', () => {
+  const VALID: Required<Omit<TaskLink, keyof typeof BARE>> = {
+    lastSyncedDone: false,
+    lastSyncedDescription: '',
+    lastSyncedTags: [],
+    lastSyncedParentBlockId: 'mt-parent1',
+    lastSyncedPriority: 'high',
+    lastSyncedDueDate: '2026-12-28',
+    lastSyncedRecurrence: 'every week',
+    lastKnownFilePath: 'Tasks.md',
+  };
+  const INVALID: Record<keyof typeof VALID, unknown> = {
+    lastSyncedDone: 'yes',
+    lastSyncedDescription: 42,
+    lastSyncedTags: ['errands', 42],
+    lastSyncedParentBlockId: '',
+    lastSyncedPriority: 'urgent',
+    lastSyncedDueDate: '',
+    lastSyncedRecurrence: '',
+    lastKnownFilePath: '',
+  };
+  const FIELDS = Object.keys(VALID) as Array<keyof typeof VALID>;
+
+  beforeEach(() => {
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each(FIELDS)('keeps a link without %s', (field) => {
+    const link: Partial<TaskLink> = { ...BARE, ...VALID };
+    delete link[field];
+
+    expect(restored([link]).toStored()).toEqual([link]);
+  });
+
+  it.each(FIELDS)('keeps a link with a valid %s', (field) => {
+    const link = { ...BARE, [field]: VALID[field] };
+
+    expect(restored([link]).toStored()).toEqual([link]);
+  });
+
+  it.each(FIELDS)('drops a link with an invalid %s', (field) => {
+    expect(restored([{ ...BARE, ...VALID, [field]: INVALID[field] }]).size).toBe(0);
+  });
+
+  it.each(FIELDS)('drops a link whose %s is null', (field) => {
+    expect(restored([{ ...BARE, [field]: null }]).size).toBe(0);
+  });
+});
+
 describe('TaskLinkStore restoring stored links', () => {
   afterEach(() => {
     jest.restoreAllMocks();

@@ -1,5 +1,5 @@
 import { TASK_PRIORITIES, TaskPriority } from '../../task-provider';
-import { isNonEmptyString, isRecord, isStringArray } from '../../../utils/type-guards';
+import { isBoolean, isNonEmptyString, isRecord, isString, isStringArray } from '../../../utils/type-guards';
 import { warnAboutUnreadableEntries } from '../../../utils/unreadable-entries';
 
 /**
@@ -110,19 +110,27 @@ function isTaskPriority(value: unknown): value is TaskPriority {
   return TASK_PRIORITIES.some((priority) => priority === value);
 }
 
+type FieldCheck = (value: unknown) => boolean;
+
+/** Typed by the link itself, so the build fails when a new field gets no check. */
+const FIELD_CHECKS: Readonly<Record<keyof TaskLink, FieldCheck>> = {
+  blockId: isNonEmptyString,
+  providerTaskId: isNonEmptyString,
+  lastSyncedTitle: isString,
+  lastSyncedDone: optional(isBoolean),
+  lastSyncedDescription: optional(isString),
+  lastSyncedTags: optional(isStringArray),
+  lastSyncedParentBlockId: optional(isNonEmptyString),
+  lastSyncedPriority: optional(isTaskPriority),
+  lastSyncedDueDate: optional(isNonEmptyString),
+  lastSyncedRecurrence: optional(isNonEmptyString),
+  lastKnownFilePath: optional(isNonEmptyString),
+};
+
+function optional(check: FieldCheck): FieldCheck {
+  return (value) => value === undefined || check(value);
+}
+
 function isTaskLink(value: unknown): value is TaskLink {
-  return (
-    isRecord(value) &&
-    isNonEmptyString(value.blockId) &&
-    isNonEmptyString(value.providerTaskId) &&
-    typeof value.lastSyncedTitle === 'string' &&
-    (value.lastSyncedDone === undefined || typeof value.lastSyncedDone === 'boolean') &&
-    (value.lastSyncedDescription === undefined || typeof value.lastSyncedDescription === 'string') &&
-    (value.lastSyncedTags === undefined || isStringArray(value.lastSyncedTags)) &&
-    (value.lastSyncedParentBlockId === undefined || isNonEmptyString(value.lastSyncedParentBlockId)) &&
-    (value.lastSyncedPriority === undefined || isTaskPriority(value.lastSyncedPriority)) &&
-    (value.lastSyncedDueDate === undefined || isNonEmptyString(value.lastSyncedDueDate)) &&
-    (value.lastSyncedRecurrence === undefined || isNonEmptyString(value.lastSyncedRecurrence)) &&
-    (value.lastKnownFilePath === undefined || isNonEmptyString(value.lastKnownFilePath))
-  );
+  return isRecord(value) && Object.entries(FIELD_CHECKS).every(([field, check]) => check(value[field]));
 }
