@@ -6,7 +6,8 @@ import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 import { ParsedTaskLine, isDone } from '../task-format/task-line';
 import { syncField } from './field-sync';
 import { NextOccurrence } from './next-occurrence';
-import { LinkedLine, latestTask, recordTaskEdit, withLatestLink } from './sync-pass';
+import { latestTask, recordTaskEdit } from './pass-edits';
+import { LinkedLine, withLatestLink } from './sync-pass';
 import { TasksFieldSync } from './tasks-field-sync';
 
 const logger = new Logger('Mirror Tasks:Sync');

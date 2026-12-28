@@ -1,7 +1,8 @@
 import { Logger } from '../../../utils/logger';
 import { ProviderTask } from '../../task-provider';
 import { createBlockId } from '../task-format/block-id';
-import { SyncPass, recordInsertUnder } from './sync-pass';
+import { recordInsertUnder } from './pass-edits';
+import { SyncPass } from './sync-pass';
 import { leadingWhitespace } from '../task-format/task-description';
 import { collectBlockIds, formatTaskLine, taskLineFrom } from '../task-format/task-line';
 import { TaskLink, TaskLinkStore } from '../sync-state/task-links';

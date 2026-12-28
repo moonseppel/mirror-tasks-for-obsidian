@@ -10,7 +10,8 @@ import { ParsedTaskLine, isDone, parseTaskLine } from '../task-format/task-line'
 import { subtreeSpan } from '../task-format/task-tree';
 import { LineLinker } from './line-linker';
 import { LinkedLineSync } from './linked-line-sync';
-import { LineUnderSync, LinkedLine, SyncPass, recordRemoval } from './sync-pass';
+import { recordRemoval } from './pass-edits';
+import { LineUnderSync, LinkedLine, SyncPass } from './sync-pass';
 
 const logger = new Logger('Mirror Tasks:Sync');
 

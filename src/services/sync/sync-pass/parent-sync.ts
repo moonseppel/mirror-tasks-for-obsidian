@@ -1,7 +1,8 @@
 import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { FieldChange, syncField } from './field-sync';
-import { LinkedLine, localParentBlockId, localParentLineNumber, recordMoveUnder, recordPendingRelocation, recordReindent } from './sync-pass';
+import { recordMoveUnder, recordPendingRelocation, recordReindent } from './pass-edits';
+import { LinkedLine, localParentBlockId, localParentLineNumber } from './sync-pass';
 import { leadingWhitespace } from '../task-format/task-description';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
 

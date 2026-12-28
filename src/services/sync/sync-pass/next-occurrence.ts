@@ -4,7 +4,8 @@ import { withTaskField } from '../../tasks-plugin/task-line-fields';
 import { TaskFieldFormat } from '../../tasks-plugin/tasks-fields';
 import { ParsedTaskLine, formatTaskLine, parseTaskLine } from '../task-format/task-line';
 import { TaskLinkStore, linkIds } from '../sync-state/task-links';
-import { LinkedLine, latestTask, recordInsertBeside, recordRemoval, recordTaskEdit } from './sync-pass';
+import { latestTask, recordInsertBeside, recordRemoval, recordTaskEdit } from './pass-edits';
+import { LinkedLine } from './sync-pass';
 
 const logger = new Logger('Mirror Tasks:Sync');
 

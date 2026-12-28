@@ -6,7 +6,8 @@ import { readDescriptionBlock } from '../task-format/task-description';
 import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
 import { samePriority, sharedRecurrence } from './agreed-task-fields';
 import { syncField } from './field-sync';
-import { LinkedLine, recordDescriptionEdit, recordTaskEdit, withLatestLink } from './sync-pass';
+import { recordDescriptionEdit, recordTaskEdit } from './pass-edits';
+import { LinkedLine, withLatestLink } from './sync-pass';
 
 const logger = new Logger('Mirror Tasks:Sync');
 

@@ -8,15 +8,8 @@ import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { TaskLinkStore } from '../sync-state/task-links';
 import { ParsedTaskLine } from '../task-format/task-line';
 import { RemoteChildSync } from './remote-child-sync';
-import {
-  NoteSnapshot,
-  PendingRelocation,
-  RunSettings,
-  SyncPass,
-  anchoredBlockIds,
-  collectedEdits,
-  createSyncPass,
-} from './sync-pass';
+import { collectedEdits } from './pass-edits';
+import { NoteSnapshot, PendingRelocation, RunSettings, SyncPass, anchoredBlockIds, createSyncPass } from './sync-pass';
 import { TaskLineSync } from './task-line-sync';
 
 const logger = new Logger('Mirror Tasks:Sync');
