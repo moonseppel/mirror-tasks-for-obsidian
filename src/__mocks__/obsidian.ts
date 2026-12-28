@@ -10,14 +10,22 @@ declare global {
   }
 }
 
+interface CreatedElement {
+  readonly tag: string;
+  readonly text: string;
+  readonly element: MockElement;
+}
+
 export class MockElement {
   private readonly classes = new Set<string>();
   private readonly listeners = new Map<string, Array<() => void>>();
   textContent = '';
   /** Not part of an element: lets tests read back what was put into it. */
-  readonly created: Array<{ tag: string; text: string }>;
+  readonly created: CreatedElement[];
+  /** Not part of an element either: what this one was created in. */
+  parent?: MockElement;
 
-  constructor(created: Array<{ tag: string; text: string }> = []) {
+  constructor(created: CreatedElement[] = []) {
     this.created = created;
   }
 
@@ -26,10 +34,20 @@ export class MockElement {
     this.created.length = 0;
   }
 
+  createDiv(info: { text?: string; cls?: string } = {}): MockElement {
+    return this.createEl('div', info);
+  }
+
   createEl(tag: string, info: { text?: string; cls?: string } = {}): MockElement {
     const child = new MockElement(this.created);
     child.textContent = info.text ?? '';
-    this.created.push({ tag, text: child.textContent });
+    child.parent = this;
+
+    if (info.cls !== undefined) {
+      child.addClass(info.cls);
+    }
+
+    this.created.push({ tag, text: child.textContent, element: child });
 
     return child;
   }
@@ -395,8 +413,12 @@ export class Setting {
   settingEl: HTMLElement = createMockElement();
   /** Not part of Obsidian's Setting — lets tests read a row's current text back. */
   description = '';
+  /** Not part of Obsidian's Setting either — lets tests see where a row was put. */
+  readonly containerEl: HTMLElement;
 
-  constructor(_containerEl: HTMLElement) {}
+  constructor(containerEl: HTMLElement) {
+    this.containerEl = containerEl;
+  }
 
   setName(_name: string): this {
     return this;

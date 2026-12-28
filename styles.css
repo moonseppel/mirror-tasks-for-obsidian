@@ -26,3 +26,8 @@ input.mirror-tasks-source-invalid {
 .mirror-tasks-ignore-ineffective .setting-item-description::before {
   content: "⚠ ";
 }
+
+.mirror-tasks-cleanup-list {
+  max-height: 40vh;
+  overflow-y: auto;
+}

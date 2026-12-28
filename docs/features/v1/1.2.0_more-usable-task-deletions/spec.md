@@ -9,6 +9,7 @@ A task is **marked for deletion** once it carries the removal notice. It is **up
 - **WHEN** a quick deletion command in Obsidian is run
 - **THEN** a sync runs first, after any sync already running, so the choice reflects the current state
 - **AND** the user is shown the titles of the tasks and asked whether to delete just the tasks already marked for deletion, or any task that is up for deletion, but not marked yet, as well
+- **AND** every task that can be deleted is listed, however many there are, in a list that scrolls while the buttons stay in view
 - **AND** depending on the choice all matching tasks are deleted from Todoist instantly
 
 ### Scenario: Task Comes Back While the User Is Asked
@@ -53,3 +54,23 @@ A task is **marked for deletion** once it carries the removal notice. It is **up
    - `glob`: at least 14.0.6 (alert 9)
    - `moment`: at least 2.31.0 (alert 17), which `obsidian` 1.13.1 brings in as 2.29.4
 2. The release workflow uses no action that targets Node.js 20. Currently these do: `actions/checkout@v4`, `actions/setup-node@v4` and `softprops/action-gh-release@v2`.
+
+## Refactoring
+
+None of this changes what the plugin does or what the user reads.
+
+1. `task-sync.ts` has 502 lines and does three jobs. It is split by job:
+   - `task-sync.ts` keeps the whole run: project, scope, order of the steps, saving.
+   - A new file syncs one note: read it, go through its lines, write its edits, report its failure.
+   - A new file decides what happens to one task line: skip, create, re-link, sync, recreate or remove.
+2. Syncing the completion of a task moves out of `linked-line-sync.ts` into a file of its own, as the parent and the Tasks plugin's fields already have one.
+3. The tests about nested tasks move out of `todoist-provider.test.ts` (672 lines) into a file of their own.
+4. `sync-pass.ts` only describes a sync pass. Collecting the changes to a note moves into a file of its own.
+5. The id of the Tasks plugin and the block id prefix `mt-` are each defined in one place only.
+6. No text outside the Todoist module names Todoist or assumes an API token:
+   - The sentence about an unreadable recurrence and the log messages of the sync take the name from the provider.
+   - The messages about a missing or rejected API token come from the Todoist module.
+   - The old setting names that contain `todoist` are still read, but by the Todoist module.
+7. Every helper the plugin hands to `TaskSync` is required, so the build fails if one is missing. The tests supply their own defaults.
+8. `isTaskLink()` in `task-links.ts` is simplified from a cyclomatic complexity of 20 to at most 10. It still accepts and rejects the same stored links.
+9. The files split here have at most about 250 lines each, and the existing tests pass with their expectations unchanged.

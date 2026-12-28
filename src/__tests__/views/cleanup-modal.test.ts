@@ -1,4 +1,5 @@
-import { App, ButtonComponent } from 'obsidian';
+import { App, ButtonComponent, Setting } from 'obsidian';
+import type { MockElement } from '../../__mocks__/obsidian';
 import { PendingRemoval } from '../../services/sync/orphans/orphan-housekeeping';
 import { CleanupChoice } from '../../services/sync/sync-run/task-cleanup';
 import { CleanupModal } from '../../views/cleanup-modal';
@@ -16,12 +17,15 @@ interface OpenedModal {
   readonly choices: CleanupChoice[];
   readonly labels: string[];
   readonly texts: string[];
+  readonly listItemsInScroller: string[];
+  readonly buttonsInScroller: boolean;
   readonly click: (label: string) => void;
 }
 
 function opened(pending: PendingRemoval[]): OpenedModal {
   const setButtonText = jest.spyOn(ButtonComponent.prototype, 'setButtonText');
   const onClick = jest.spyOn(ButtonComponent.prototype, 'onClick');
+  const addButton = jest.spyOn(Setting.prototype, 'addButton');
   const choices: CleanupChoice[] = [];
   const modal = new CleanupModal({} as App, {
     providerName: 'Todoist',
@@ -31,15 +35,24 @@ function opened(pending: PendingRemoval[]): OpenedModal {
   modal.open();
 
   const labels = setButtonText.mock.calls.map(([label]) => label);
-  const { created } = modal.contentEl as unknown as { created: Array<{ text: string }> };
+  const { created } = modal.contentEl as unknown as MockElement;
+  const buttonRows = addButton.mock.contexts.map((row) => (row as unknown as { containerEl: MockElement }).containerEl);
 
   return {
     modal,
     choices,
     labels,
     texts: created.map(({ text }) => text),
+    listItemsInScroller: created
+      .filter(({ tag, element }) => tag === 'li' && isInScroller(element))
+      .map(({ text }) => text),
+    buttonsInScroller: buttonRows.some(isInScroller),
     click: (label) => void onClick.mock.calls[labels.indexOf(label)][0]({} as MouseEvent),
   };
+}
+
+function isInScroller(element: MockElement): boolean {
+  return element.hasClass('mirror-tasks-cleanup-list') || (element.parent !== undefined && isInScroller(element.parent));
 }
 
 describe('CleanupModal', () => {
@@ -85,10 +98,21 @@ describe('CleanupModal', () => {
     expect(opened(tasks(10, true)).texts.filter((text) => text.startsWith('Task'))).toHaveLength(10);
   });
 
-  it('lists ten titles of a longer group and counts the rest', () => {
-    const { texts } = opened(tasks(13, false));
+  it('lists every title of a long group', () => {
+    const { texts } = opened(tasks(30, false));
 
-    expect(texts.filter((text) => text.startsWith('Task'))).toHaveLength(10);
-    expect(texts).toContain('and 3 more');
+    expect(texts.filter((text) => text.startsWith('Task'))).toEqual(tasks(30, false).map(({ title }) => title));
+  });
+
+  it('adds no line counting tasks it left out', () => {
+    expect(opened(tasks(30, false)).texts.filter((text) => /\d+ more/.test(text))).toEqual([]);
+  });
+
+  it('puts the tasks of both groups into one scrolling list', () => {
+    expect(opened([...tasks(15, true), ...tasks(15, false)]).listItemsInScroller).toHaveLength(30);
+  });
+
+  it('keeps the buttons outside the scrolling list', () => {
+    expect(opened([...tasks(15, true), ...tasks(15, false)]).buttonsInScroller).toBe(false);
   });
 });

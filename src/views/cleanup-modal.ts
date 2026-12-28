@@ -3,7 +3,7 @@ import { PendingRemoval } from '../services/sync/orphans/orphan-housekeeping';
 import { CleanupChoice } from '../services/sync/sync-run/task-cleanup';
 import { sanitizeForDisplay } from '../utils/external-text';
 
-const MAX_TITLES_PER_GROUP = 10;
+const TASK_LIST_CLASS = 'mirror-tasks-cleanup-list';
 
 /** Asks which of the tasks up for deletion to delete; closing the dialog any other way deletes none. */
 export function askWhatToDelete(
@@ -38,31 +38,17 @@ export class CleanupModal extends Modal {
     this.contentEl.createEl('p', {
       text: `These tasks have no synced line in your notes any more. ${providerName} deletes tasks permanently.`,
     });
-    this.listTasks('Marked for deletion', marked);
-    this.listTasks('Not marked yet', unmarked);
+
+    // Scrolls on its own, so the buttons below stay in view however many tasks there are.
+    const listEl = this.contentEl.createDiv({ cls: TASK_LIST_CLASS });
+    listTasks(listEl, 'Marked for deletion', marked);
+    listTasks(listEl, 'Not marked yet', unmarked);
     this.addButtons(marked.length, unmarked.length);
   }
 
   onClose(): void {
     this.contentEl.empty();
     this.question.onChoice(this.choice);
-  }
-
-  private listTasks(heading: string, tasks: readonly PendingRemoval[]): void {
-    if (tasks.length === 0) {
-      return;
-    }
-
-    this.contentEl.createEl('h4', { text: `${heading} (${tasks.length})` });
-    const list = this.contentEl.createEl('ul');
-
-    for (const { title } of tasks.slice(0, MAX_TITLES_PER_GROUP)) {
-      list.createEl('li', { text: sanitizeForDisplay(title) });
-    }
-
-    if (tasks.length > MAX_TITLES_PER_GROUP) {
-      list.createEl('li', { text: `and ${tasks.length - MAX_TITLES_PER_GROUP} more` });
-    }
   }
 
   /** A choice that would delete nothing, or the same as the other one, is not offered. */
@@ -90,5 +76,18 @@ export class CleanupModal extends Modal {
       // The class rather than `setDestructive()`, which only Obsidian 1.13 and later has.
       button.buttonEl.toggleClass('mod-warning', choice !== 'cancel');
     });
+  }
+}
+
+function listTasks(parentEl: HTMLElement, heading: string, tasks: readonly PendingRemoval[]): void {
+  if (tasks.length === 0) {
+    return;
+  }
+
+  parentEl.createEl('h4', { text: `${heading} (${tasks.length})` });
+  const list = parentEl.createEl('ul');
+
+  for (const { title } of tasks) {
+    list.createEl('li', { text: sanitizeForDisplay(title) });
   }
 }
