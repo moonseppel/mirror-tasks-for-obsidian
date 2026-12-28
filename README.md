@@ -48,6 +48,7 @@ In **Settings → Mirror Tasks**:
 - **Tag**: sync only tasks with this tag.
 - **Ignore file patterns**: files to skip, such as `*.sync-conflict-*`.
 - **Project**: the Todoist project for new tasks. The default is your Inbox.
+- **Deletion tag**: a label for tasks in Todoist that are marked for deletion, see below. Empty by default.
 
 ## How it works
 
@@ -62,7 +63,8 @@ In **Settings → Mirror Tasks**:
 - **When it syncs**: when Obsidian starts, shortly after you edit a note, at the interval you set, and when you run **Sync now** from the command palette.
 - **Changes on both sides**: the newer one wins, separately for title, completion, description, tags, parent task and each field of the Tasks plugin.
 - **Deleting**: a task deleted on one side is deleted on the other. Only a line you changed in the meantime is kept, and its task is created again.
-- **Moving a task out of the synced notes**: its Todoist task is removed after about two days, unless you move it back.
+- **Moving a task out of the synced notes**: its Todoist task is marked for deletion after an hour, with a notice in its description and your deletion tag, and removed two days later, unless you move it back.
+- **Deleting such tasks at once**: run **Delete orphaned tasks** from the command palette. It lists the tasks and asks whether to delete only the marked ones or all of them.
 
 ## With the Tasks plugin
 

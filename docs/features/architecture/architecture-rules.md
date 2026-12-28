@@ -51,3 +51,5 @@
 - Lowest = 3
 - None = 4
 45. Datetimes just lose their time, when synced to date, but may not overwrite a time whne being synced back. When date syncs to datetime, datetime gets 0:00:00 time. Timezone is always local time of the device in which the code runs.
+46. The mark of a task up for deletion, its notice and its deletion tag, is reverted before the task's fields are synced, so nothing of it can be taken for a remote edit and reach a note.
+47. Deleting orphaned tasks by hand only covers tasks the user was shown and a fresh sync still finds up for deletion, and never runs while no notes are in scope.

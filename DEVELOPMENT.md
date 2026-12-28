@@ -240,6 +240,18 @@ re-linked before then, the notice is reverted and nothing more happens; otherwis
 once the date passes. You can stop the deletion process if you delete the ID from the task's
 description.
 
+If a deletion tag is configured, a marked task carries it as a label for as long as it is marked.
+Changing or emptying the setting applies to the tasks already marked with the next sync. The plugin
+records which tag it added, so it only ever takes off its own: a label the task already had stays, and
+a tag you take off in Todoist is not put back, nor does that stop the deletion. When the line comes back,
+notice and tag are taken off before anything else of the task is synced, so neither reaches the note.
+
+The command **Delete orphaned tasks** skips the wait. It syncs first, shows the titles of the tasks that
+are up for deletion, marked or not, including those whose line was deleted in the last 60 seconds, and
+syncs again to delete the chosen ones. Only tasks it showed are deleted, and only if that second sync still
+finds them up for deletion; an edit made in Todoist meanwhile does not save them. With no notes in scope
+it deletes nothing, since every task would look orphaned.
+
 ### Task deletion
 
 Deleting a task line in a note removes its linked Todoist task, once the line has been missing for
