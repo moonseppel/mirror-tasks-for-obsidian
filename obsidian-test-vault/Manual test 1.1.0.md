@@ -1,0 +1,12 @@
+- [ ] MT due only 📅 2027-01-10 ^mt-ghneuc-8qht8oau
+- [ ] MT highest priority 🔺 ^mt-ghneuc-jtw2gifk
+- [ ] MT medium with tag #mt 🔼 📅 2027-01-11 ^mt-ghneuc-8wb9xoow
+- [ ] MT recurring 🔁 every week on Monday 📅 2027-01-04 ^mt-ghneuc-2eq0e9h6
+- [ ] MT when done 🔁 every 3 days when done 📅 2027-01-05 ^mt-ghneuc-62atmf01
+- [ ] MT unsupported 🔁 every 2 months on the 15th 📅 2027-01-15 ^mt-ghneuc-xlsot5g0
+- [ ] MT other fields ➕ 2026-12-27 ⏳ 2027-01-02 🛫 2027-01-01 ^mt-ghneuc-4nicpaia
+- [ ] MT parent 🔽 ^mt-ghneuc-f7v4fq7l
+	A description line
+	- [ ] MT child ⏬ 📅 2027-01-12 ^mt-ghneuc-6lajqw18
+- [ ] MT delete me 📅 2027-01-20 ^mt-ghneuc-dpe5oild
+- [ ] MT impossible date 📅 2027-02-31 ^mt-ghneuc-qny37nwo

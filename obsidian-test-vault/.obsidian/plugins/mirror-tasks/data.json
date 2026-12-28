@@ -5,9 +5,10 @@
   "ignoreFilePatterns": "",
   "projectId": "6hRvxww6q685Jg2c",
   "projectName": "Inbox",
+  "deletionTag": "",
   "syncIntervalMinutes": 5,
   "debugMode": false,
-  "lastCredentialReminderAt": 0,
+  "lastCredentialReminderAt": 1798371840165,
   "taskLinks": [
     {
       "blockId": "mt-mkkiji-130i3esb",
@@ -266,6 +267,228 @@
       "lastSyncedTags": [],
       "lastSyncedDone": false,
       "lastKnownFilePath": "Weekend plans.md"
+    },
+    {
+      "blockId": "mt-ghneuc-8qht8oau",
+      "providerTaskId": "6jGRF3Wg547gHpgc",
+      "lastSyncedTitle": "MT due only",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-01-10",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-jtw2gifk",
+      "providerTaskId": "6jGRF3WfMxhxHwq6",
+      "lastSyncedTitle": "MT highest priority",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedPriority": "highest",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-8wb9xoow",
+      "providerTaskId": "6jGRF3gQJ2FM2j5c",
+      "lastSyncedTitle": "MT medium with tag",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [
+        "mt"
+      ],
+      "lastSyncedDone": false,
+      "lastSyncedPriority": "medium",
+      "lastSyncedDueDate": "2027-01-11",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-2eq0e9h6",
+      "providerTaskId": "6jGRF3pfcp9hh9X6",
+      "lastSyncedTitle": "MT recurring",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-01-04",
+      "lastSyncedRecurrence": "every week on Monday",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-62atmf01",
+      "providerTaskId": "6jGRF3rxphFvpWVc",
+      "lastSyncedTitle": "MT when done",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-01-05",
+      "lastSyncedRecurrence": "every 3 days when done",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-xlsot5g0",
+      "providerTaskId": "6jGRF3x7XxX5chHc",
+      "lastSyncedTitle": "MT unsupported",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-01-15",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-4nicpaia",
+      "providerTaskId": "6jGRF3wHCqvFq2F6",
+      "lastSyncedTitle": "MT other fields",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-f7v4fq7l",
+      "providerTaskId": "6jGRF4399JJ2C7Xc",
+      "lastSyncedTitle": "MT parent",
+      "lastSyncedDescription": "A description line",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedPriority": "low",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-6lajqw18",
+      "providerTaskId": "6jGRF447RchJXXx6",
+      "lastSyncedTitle": "MT child",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedParentBlockId": "mt-ghneuc-f7v4fq7l",
+      "lastSyncedDone": false,
+      "lastSyncedPriority": "lowest",
+      "lastSyncedDueDate": "2027-01-12",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-dpe5oild",
+      "providerTaskId": "6jGRF47qqxM3wrFc",
+      "lastSyncedTitle": "MT delete me",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-01-20",
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-qny37nwo",
+      "providerTaskId": "6jGRF46J9JwQ3wX6",
+      "lastSyncedTitle": "MT impossible date",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "Manual test 1.1.0.md"
+    },
+    {
+      "blockId": "mt-ghneuc-q7gzfozl",
+      "providerTaskId": "6jGRRCFhPH4wwmvc",
+      "lastSyncedTitle": "K1 complete with earlier date",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastSyncedDueDate": "2026-12-15",
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-ixpnfyc9",
+      "providerTaskId": "6jGRRCC5VrgF52wc",
+      "lastSyncedTitle": "K3 remove priority and date",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-txhwoowk",
+      "providerTaskId": "6jGRRCCX4wPg4jWc",
+      "lastSyncedTitle": "K5 unsupported with description",
+      "lastSyncedDescription": "Own text of K5 edited\n- a bullet",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-06-09",
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-qcreliwz",
+      "providerTaskId": "6jGRRCGcqVG59cWc",
+      "lastSyncedTitle": "K8 rule only Todoist knows",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": true,
+      "lastSyncedDueDate": "2027-01-05",
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-1vyyr0ut",
+      "providerTaskId": "6jGRRCHhrqFcQCX6",
+      "lastSyncedTitle": "K10 tags between",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [
+        "ka",
+        "kb"
+      ],
+      "lastSyncedDone": false,
+      "lastSyncedPriority": "medium",
+      "lastSyncedDueDate": "2027-06-01",
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-wm69tfzz",
+      "providerTaskId": "6jGRRCQmmc44vxfc",
+      "lastSyncedTitle": "K12 rule only Todoist knows completed there",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2027-02-03",
+      "lastKnownFilePath": "MT auto K.md"
+    },
+    {
+      "blockId": "mt-ghneuc-e4iazhc9",
+      "providerTaskId": "6jGRRxcFXQFfRh66",
+      "lastSyncedTitle": "M1 scheduled only",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2026-12-27",
+      "lastSyncedRecurrence": "every week",
+      "lastKnownFilePath": "MT auto M.md"
+    },
+    {
+      "blockId": "mt-ghneuc-moqwgchm",
+      "providerTaskId": "6jGRRxWxFmx9VQ6c",
+      "lastSyncedTitle": "M2 start only",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2026-12-28",
+      "lastSyncedRecurrence": "every week on Monday",
+      "lastKnownFilePath": "MT auto M.md"
+    },
+    {
+      "blockId": "mt-ghneuc-6v006j70",
+      "providerTaskId": "6jGRRxfm6P3WFqfc",
+      "lastSyncedTitle": "M3 every other day set there",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2026-12-27",
+      "lastKnownFilePath": "MT auto M.md",
+      "lastSyncedRecurrence": "every 2 days"
+    },
+    {
+      "blockId": "mt-ghneuc-x1uch55t",
+      "providerTaskId": "6jGRRxgCCRfJW4Mc",
+      "lastSyncedTitle": "M4 daily set there",
+      "lastSyncedDescription": "",
+      "lastSyncedTags": [],
+      "lastSyncedDone": false,
+      "lastSyncedDueDate": "2026-12-27",
+      "lastSyncedRecurrence": "every day",
+      "lastKnownFilePath": "MT auto M.md"
     }
   ],
   "orphanedTasks": [
@@ -364,16 +587,6 @@
     {
       "id": "6hWW87wv5jWrrQPV",
       "name": "totodistproject",
-      "isDefault": false
-    },
-    {
-      "id": "6hWXgJfjCPMq468v",
-      "name": "task-bridge test 1789561298279",
-      "isDefault": false
-    },
-    {
-      "id": "6hWr5V2QhcjMGfRQ",
-      "name": "task-bridge test 1789658265200",
       "isDefault": false
     },
     {
