@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, MirrorTasksSettings } from './settings';
 import { toSyncIntervalMinutes } from './utils/sync-interval';
+import { toTagName } from './utils/tag-name';
 import { ProviderProject } from './services/task-provider';
 import { isNonEmptyString, isRecord } from './utils/type-guards';
 import { warnAboutUnreadableEntries } from './utils/unreadable-entries';
@@ -25,6 +26,7 @@ export function toSettings(stored: unknown): MirrorTasksSettings {
     // The pre-rename keys are still read, so a vault written before the move keeps its project.
     projectId: readText(record.projectId ?? record.todoistProjectId, DEFAULT_SETTINGS.projectId),
     projectName: readText(record.projectName ?? record.todoistProjectName, DEFAULT_SETTINGS.projectName),
+    deletionTag: toTagName(readText(record.deletionTag, DEFAULT_SETTINGS.deletionTag)),
     syncIntervalMinutes: toSyncIntervalMinutes(record.syncIntervalMinutes, DEFAULT_SETTINGS.syncIntervalMinutes),
     debugMode: record.debugMode === true,
     lastCredentialReminderAt: readNumber(

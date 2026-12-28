@@ -3,6 +3,7 @@ import type MirrorTasksPlugin from '../main';
 import { ConnectionStatus } from '../services/provider-connection';
 import { ProviderProject } from '../services/task-provider';
 import { describeConnectionStatus } from '../utils/connection-status-text';
+import { toTagName } from '../utils/tag-name';
 import { ProjectSuggest } from './project-suggest';
 import { SettingRow, SettingRowGroup } from './setting-rows';
 import * as text from './settings-text';
@@ -32,6 +33,7 @@ export class ProviderSettings {
         ...this.plugin.credentials.settingRows({ onCredentialsChanged: () => this.reconnect() }),
         this.connectionRow(),
         this.projectRow(),
+        this.deletionTagRow(),
       ],
     };
   }
@@ -90,6 +92,34 @@ export class ProviderSettings {
     this.plugin.settings.projectName = project.name;
     await this.plugin.saveSettings();
     this.redraw();
+  }
+
+  private deletionTagRow(): SettingRow {
+    return {
+      name: text.DELETION_TAG_DISPLAY_NAME,
+      desc: text.deletionTagDescription(this.plugin.connection.providerName),
+      render: (setting) => {
+        setting.addText((input) =>
+          input
+            .setPlaceholder(text.DELETION_TAG_PLACEHOLDER)
+            .setValue(this.plugin.settings.deletionTag)
+            .onChange((value) => {
+              void this.saveDeletionTag(value);
+            }),
+        );
+      },
+    };
+  }
+
+  private async saveDeletionTag(rawTag: string): Promise<void> {
+    const nextTag = toTagName(rawTag);
+
+    if (nextTag === this.plugin.settings.deletionTag) {
+      return;
+    }
+
+    this.plugin.settings.deletionTag = nextTag;
+    await this.plugin.saveSettings();
   }
 
   private describeWhyTestingIsUnavailable(): string {

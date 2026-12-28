@@ -7,6 +7,8 @@ export interface OrphanRecord {
   firstSeenOrphanedAt: number;
   /** Set once flagged. The date in the task's description is a courtesy copy; this one decides. */
   removalDueAt?: number;
+  /** The deletion tag this plugin put on the task, so only a tag of its own is ever taken off again. */
+  deletionTag?: string;
 }
 
 /** Separate from TaskLinkStore, since an orphan by definition has no live link to keep it in. */
@@ -50,6 +52,23 @@ export class OrphanTracker {
     }
   }
 
+  recordDeletionTag(providerTaskId: string, deletionTag: string | undefined): void {
+    const record = this.byTaskId.get(providerTaskId);
+
+    if (record !== undefined) {
+      this.byTaskId.set(providerTaskId, { ...record, deletionTag });
+    }
+  }
+
+  /** Keeps what was put on the task, but has it marked anew before it may be removed. */
+  unflag(providerTaskId: string): void {
+    const record = this.byTaskId.get(providerTaskId);
+
+    if (record !== undefined) {
+      this.byTaskId.set(providerTaskId, { ...record, removalDueAt: undefined });
+    }
+  }
+
   forget(providerTaskId: string): void {
     this.byTaskId.delete(providerTaskId);
   }
@@ -81,6 +100,7 @@ function isOrphanRecord(value: unknown): value is OrphanRecord {
     isRecord(value) &&
     isNonEmptyString(value.providerTaskId) &&
     typeof value.firstSeenOrphanedAt === 'number' &&
-    (value.removalDueAt === undefined || typeof value.removalDueAt === 'number')
+    (value.removalDueAt === undefined || typeof value.removalDueAt === 'number') &&
+    (value.deletionTag === undefined || isNonEmptyString(value.deletionTag))
   );
 }

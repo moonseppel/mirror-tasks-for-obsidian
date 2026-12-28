@@ -1,5 +1,6 @@
 import { SearchComponent, Setting, ToggleComponent } from 'obsidian';
 import { DEFAULT_SETTINGS, MirrorTasksSettingTab } from '../settings';
+import { toSettings } from '../stored-data';
 import { MAX_SYNC_INTERVAL_MINUTES, SYNC_DISABLED_MINUTES } from '../utils/sync-interval';
 import { makeTab, selectProject, spySettingNames } from './support/settings-harness';
 
@@ -174,5 +175,35 @@ describe('MirrorTasksSettingTab debug section', () => {
     await (tab as unknown as { saveDebugMode(enabled: boolean): Promise<void> }).saveDebugMode(true);
 
     expect(applyDebugMode).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MirrorTasksSettingTab deletion tag', () => {
+  it('is empty by default', () => {
+    expect(DEFAULT_SETTINGS.deletionTag).toBe('');
+  });
+
+  it('is saved trimmed and without a leading #', async () => {
+    const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
+    const onChange = jest.spyOn(SearchComponent.prototype, 'onChange');
+    const { tab, plugin, saveSettings } = makeTab('');
+    tab.display();
+    const field: unknown = setPlaceholder.mock.contexts[
+      setPlaceholder.mock.calls.findIndex(([placeholder]) => placeholder === 'Example: to-delete')
+    ];
+    const change = onChange.mock.calls[onChange.mock.contexts.findIndex((context) => context === field)][0];
+
+    await change(' #to-delete ');
+
+    expect(plugin.settings.deletionTag).toBe('to-delete');
+    expect(saveSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['#to-delete ', 'to-delete'],
+    [42, ''],
+    [undefined, ''],
+  ])('is read from stored data %p as %p', (stored, expected) => {
+    expect(toSettings({ deletionTag: stored }).deletionTag).toBe(expected);
   });
 });

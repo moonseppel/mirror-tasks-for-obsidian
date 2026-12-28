@@ -44,6 +44,16 @@ export function projectDescription(defaultProjectName: string): string {
   );
 }
 
+export const DELETION_TAG_DISPLAY_NAME = 'Deletion tag';
+export const DELETION_TAG_PLACEHOLDER = 'Example: to-delete';
+
+export function deletionTagDescription(providerName: string): string {
+  return (
+    `Put on tasks in ${providerName} that are marked for deletion because their line is no longer synced. ` +
+    'It never appears in your notes, and taking it off a task does not keep the task. Leave empty for no tag.'
+  );
+}
+
 export const SYNC_DISPLAY_NAME = 'Sync';
 export const SYNC_INTERVAL_DISPLAY_NAME = 'Check for changes every';
 

@@ -85,6 +85,20 @@ describe('OrphanTracker', () => {
     expect(orphans.size).toBe(0);
   });
 
+  it('drops a record whose deletion tag is the wrong type', () => {
+    const orphans = restored([{ providerTaskId: 't1', firstSeenOrphanedAt: 1_000, deletionTag: 7 }]);
+
+    expect(orphans.size).toBe(0);
+  });
+
+  it('round-trips the deletion tag through stored data', () => {
+    const orphans = new OrphanTracker();
+    orphans.track('t1', 1_000);
+    orphans.recordDeletionTag('t1', 'to-delete');
+
+    expect(restored(orphans.toStored()).get('t1')?.deletionTag).toBe('to-delete');
+  });
+
   it('round-trips a flagged record through stored data', () => {
     const orphans = new OrphanTracker();
     orphans.track('t1', 1_000);

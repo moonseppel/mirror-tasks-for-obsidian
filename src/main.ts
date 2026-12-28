@@ -79,6 +79,7 @@ export default class MirrorTasksPlugin extends Plugin {
     readTabSize: () => readEditorTabSize(this.app.vault),
     isTasksPluginEnabled: () => this.tasksPlugin.isEnabled(),
     readFieldFormat: () => this.tasksPlugin.fieldFormat(),
+    readDeletionTag: () => this.settings.deletionTag,
     completeTaskLine: taskLineCompleter(() => readTasksPluginApi(this.app)),
     orphans: this.orphanedTasks,
   });

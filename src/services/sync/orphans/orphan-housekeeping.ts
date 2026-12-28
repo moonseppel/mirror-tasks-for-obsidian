@@ -4,6 +4,7 @@ import { carriesOrphanNotice, orphanNoticeDescription, stripOrphanNotice } from 
 import { OrphanTracker } from './orphan-tracker';
 import { ResolvedProject } from '../sync-run/project-resolver';
 import { TaskRemovals, removeTaskKeepingChildren } from './reparent-children';
+import { sameTagSet } from '../sync-pass/tag-set';
 import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { composeRemoteDescription, extractUserDescription } from '../task-format/task-footer';
 import { LinkIds, TaskLinkStore } from '../sync-state/task-links';
@@ -21,6 +22,8 @@ type AnchoredTask = ProviderTask & { readonly embeddedBlockId: string };
 export interface HousekeepingContext extends TaskRemovals {
   readonly project: ResolvedProject;
   readonly scannedBlockIds: ReadonlySet<string>;
+  /** The tag a marked task carries, empty for none. */
+  readonly deletionTag: string;
 }
 
 /** The moment a housekeeping run started, and what it has done so far. */
@@ -63,14 +66,15 @@ export class OrphanHousekeeping {
       }
     }
 
+    this.keepTagsOfAbsentTasks(sweep);
     this.orphans.keepOnly(sweep.stillTracked);
     return sweep.outcome;
   }
 
   /**
    * Takes a mark off again, and answers the task as it reads afterwards. A line that is back is synced
-   * against that, since the notice would otherwise be taken for an edit and pulled into the note. The
-   * notice alone is enough to go by, as its record is lost once the task leaves the project's list.
+   * against that, since the notice and the deletion tag would otherwise be taken for edits and pulled into
+   * the note. The notice alone is enough to go by, as its record is lost once the task leaves the project's list.
    */
   async restore(task: ProviderTask, blockId: string, outcome: SyncOutcome): Promise<ProviderTask> {
     if (!this.isMarked(task.id) && !carriesOrphanNotice(task.description)) {
@@ -81,11 +85,25 @@ export class OrphanHousekeeping {
     const description = composeRemoteDescription(userText, blockId);
 
     await this.provider.updateTaskDescription(task.id, description);
+    const labels = await this.takeOffDeletionTag(task);
     this.orphans.forget(task.id);
     outcome.unflaggedOrphans += 1;
     logger.debug('Un-flagged a task that is linked and in scope again', { blockId, taskId: task.id });
 
-    return { ...task, description };
+    return { ...task, description, labels };
+  }
+
+  private async takeOffDeletionTag(task: ProviderTask): Promise<readonly string[]> {
+    const tag = this.orphans.get(task.id)?.deletionTag;
+
+    if (tag === undefined || !task.labels.includes(tag)) {
+      return task.labels;
+    }
+
+    const labels = task.labels.filter((label) => label !== tag);
+    await this.provider.updateTaskLabels(task.id, labels);
+
+    return labels;
   }
 
   private async housekeep(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<void> {
@@ -108,6 +126,7 @@ export class OrphanHousekeeping {
     if (!(await this.removeIfDue(anchored, sweep))) {
       sweep.stillTracked.add(anchored.id);
       await this.flagIfDue(anchored, sweep);
+      await this.syncDeletionTag(anchored, sweep.deletionTag);
     }
   }
 
@@ -116,7 +135,9 @@ export class OrphanHousekeeping {
   }
 
   private isMarked(taskId: string): boolean {
-    return this.orphans.get(taskId)?.removalDueAt !== undefined;
+    const record = this.orphans.get(taskId);
+
+    return record?.removalDueAt !== undefined || record?.deletionTag !== undefined;
   }
 
   private isLinkedBack(anchored: AnchoredTask): boolean {
@@ -144,6 +165,45 @@ export class OrphanHousekeeping {
     this.orphans.flag(anchored.id, removalDueAt);
     sweep.outcome.flaggedOrphans += 1;
     logger.debug('Flagged an orphaned task for removal', { ...idsOf(anchored), removalDueAt });
+  }
+
+  /**
+   * Compared with what was recorded rather than with the task's labels, so a quiet run sends nothing
+   * and a tag the user took off stays off. The provider replaces the whole list, so every other label
+   * is sent back with it.
+   */
+  private async syncDeletionTag(anchored: AnchoredTask, configured: string): Promise<void> {
+    const recorded = this.orphans.get(anchored.id)?.deletionTag;
+
+    if (!this.isMarked(anchored.id) || (recorded ?? '') === configured) {
+      return;
+    }
+
+    const others = anchored.labels.filter((label) => label !== recorded);
+    const isAdded = configured.length > 0 && !others.includes(configured);
+    const labels = isAdded ? [...others, configured] : others;
+
+    if (!sameTagSet(labels, anchored.labels)) {
+      await this.provider.updateTaskLabels(anchored.id, labels);
+      logger.debug('Changed the deletion tag of a task marked for removal', idsOf(anchored));
+    }
+
+    this.orphans.recordDeletionTag(anchored.id, isAdded ? configured : undefined);
+  }
+
+  /**
+   * A linked task completed or moved to another project is missing from the list, but its line may
+   * still come back, and the tag has to be known then. Its removal starts over should it return itself.
+   */
+  private keepTagsOfAbsentTasks(sweep: HousekeepingSweep): void {
+    const listed = new Set(sweep.project.tasks.map((task) => task.id));
+
+    for (const { providerTaskId } of this.links.values()) {
+      if (!listed.has(providerTaskId) && this.orphans.get(providerTaskId)?.deletionTag !== undefined) {
+        this.orphans.unflag(providerTaskId);
+        sweep.stillTracked.add(providerTaskId);
+      }
+    }
   }
 
   private async removeIfDue(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<boolean> {

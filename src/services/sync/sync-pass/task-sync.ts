@@ -65,6 +65,8 @@ export interface TaskSyncDependencies {
   readonly isTasksPluginEnabled?: () => Promise<boolean>;
   /** The format the Tasks plugin writes its fields in, read afresh every run while it is enabled. */
   readonly readFieldFormat?: () => Promise<TaskFieldFormat>;
+  /** The tag a task marked for deletion carries, read afresh every run and empty for none. */
+  readonly readDeletionTag?: () => string;
   /** Completes a line whose recurrence only the Tasks plugin knows, adding its next occurrence. */
   readonly completeTaskLine?: TaskLineCompleter;
 }
@@ -82,6 +84,7 @@ interface RunScope {
   readonly fieldFormat: TaskFieldFormat | undefined;
   readonly scannedBlockIds: Set<string>;
   readonly removedTaskIds: Set<string>;
+  readonly deletionTag: string;
   readonly pendingRelocations: PendingRelocation[];
   readonly outcomes: SyncOutcome[];
 }
@@ -97,6 +100,7 @@ export class TaskSync {
   private readonly describeScope: () => ScopeDescription;
   private readonly isTasksPluginEnabled: () => Promise<boolean>;
   private readonly readFieldFormat: () => Promise<TaskFieldFormat>;
+  private readonly readDeletionTag: () => string;
   private readonly lineSync: LinkedLineSync;
   private readonly lineLinker: LineLinker;
   private readonly missingLineSync: MissingLineSync;
@@ -122,6 +126,7 @@ export class TaskSync {
     this.describeScope = dependencies.describeScope ?? (() => ({}));
     this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled ?? (() => Promise.resolve(false));
     this.readFieldFormat = dependencies.readFieldFormat ?? (() => Promise.resolve('emoji'));
+    this.readDeletionTag = dependencies.readDeletionTag ?? (() => '');
     this.lineSync = new LinkedLineSync({
       provider: this.provider,
       links: this.links,
@@ -154,6 +159,7 @@ export class TaskSync {
       fieldFormat,
       scannedBlockIds: new Set(),
       removedTaskIds: new Set(),
+      deletionTag: this.readDeletionTag(),
       pendingRelocations: [],
       outcomes: [],
     };

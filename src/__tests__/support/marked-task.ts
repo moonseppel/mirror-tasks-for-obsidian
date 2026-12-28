@@ -15,6 +15,7 @@ export class MarkedTaskScenario {
   links = new TaskLinkStore();
   orphans = new OrphanTracker();
   sync: TaskSync;
+  deletionTag = '';
   private stored = { links: '[]', orphans: '[]' };
 
   /** Needs jest's fake timers. */
@@ -76,6 +77,7 @@ export class MarkedTaskScenario {
   newSync(overrides: Partial<TaskSyncDependencies> = {}): TaskSync {
     return makeTodoistSync(this.note, this.links, this.todoist, false, {
       orphans: this.orphans,
+      readDeletionTag: () => this.deletionTag,
       existsOutsideIgnoredFiles: () => Promise.resolve(true),
       saveLinks: () => {
         this.stored = {

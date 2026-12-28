@@ -29,7 +29,7 @@ describe('MirrorTasksSettingTab on Obsidian 1.13 and later', () => {
 
     expect(groups.map(({ heading, items }) => [heading, items.map((row) => row.name)])).toEqual([
       [undefined, ['Sync the whole vault', 'Note or folder', 'Tag', 'Ignore file patterns']],
-      ['Todoist', ['API token', 'Connection', 'Project']],
+      ['Todoist', ['API token', 'Connection', 'Project', 'Deletion tag']],
       ['Sync', ['Check for changes every', 'Debug mode']],
     ]);
   });

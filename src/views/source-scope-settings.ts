@@ -1,6 +1,7 @@
 import { App, SearchComponent, Setting, TFile, TFolder, normalizePath } from 'obsidian';
 import type MirrorTasksPlugin from '../main';
 import { matchesIgnorePattern } from '../utils/ignore-pattern';
+import { toTagName } from '../utils/tag-name';
 import * as text from './settings-text';
 import { SettingRow, SettingRowGroup } from './setting-rows';
 import { SourceLocationSuggest } from './source-location-suggest';
@@ -152,7 +153,7 @@ export class SourceScopeSettings {
   }
 
   private async saveSourceTag(rawTag: string): Promise<void> {
-    const nextTag = rawTag.trim().replace(/^#/, '');
+    const nextTag = toTagName(rawTag);
 
     if (nextTag === this.plugin.settings.sourceTag) {
       return;

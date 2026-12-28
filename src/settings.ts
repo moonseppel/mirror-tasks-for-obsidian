@@ -13,6 +13,8 @@ export interface MirrorTasksSettings {
   ignoreFilePatterns: string;
   projectId: string;
   projectName: string;
+  /** The tag put on tasks marked for deletion, empty for none. */
+  deletionTag: string;
   syncIntervalMinutes: number;
   debugMode: boolean;
   /** Epoch ms of the last "fix this on this device" reminder Notice; 0 means never reminded. */
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: MirrorTasksSettings = {
   ignoreFilePatterns: '',
   projectId: '',
   projectName: '',
+  deletionTag: '',
   syncIntervalMinutes: 5,
   debugMode: false,
   lastCredentialReminderAt: 0,
