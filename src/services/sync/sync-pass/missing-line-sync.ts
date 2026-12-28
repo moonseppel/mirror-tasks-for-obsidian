@@ -2,7 +2,7 @@ import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { GracePeriod } from '../sync-state/grace-period';
 import { ResolvedProject } from '../sync-run/project-resolver';
-import { promoteChildrenToTopLevel } from '../orphans/reparent-children';
+import { TaskRemovals, removeTaskKeepingChildren } from '../orphans/reparent-children';
 import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { indexTasksById } from './task-index';
 import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
@@ -17,7 +17,7 @@ export interface MissingLineSyncDependencies {
   readonly existsOutsideIgnoredFiles: (blockId: string) => Promise<boolean>;
 }
 
-export interface MissingLineRunContext {
+export interface MissingLineRunContext extends TaskRemovals {
   readonly project: ResolvedProject;
   /** Every block id anchoring a task line in any file scanned this run, across every file. */
   readonly takenBlockIds: ReadonlySet<string>;
@@ -113,8 +113,7 @@ export class MissingLineSync {
   }
 
   private async removeTask(sweep: MissingLineSweep, link: TaskLink): Promise<void> {
-    await promoteChildrenToTopLevel(this.provider, sweep.project, link.providerTaskId);
-    await this.provider.removeTask(link.providerTaskId);
+    await removeTaskKeepingChildren(this.provider, sweep, link.providerTaskId);
     this.links.delete(link.blockId);
     sweep.outcome.removedTask += 1;
     logger.info('Deleted the task of a line that is gone from every note', linkIds(link));

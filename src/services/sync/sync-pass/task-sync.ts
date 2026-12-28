@@ -81,6 +81,7 @@ interface RunScope {
   /** Nothing while the Tasks plugin is off. */
   readonly fieldFormat: TaskFieldFormat | undefined;
   readonly scannedBlockIds: Set<string>;
+  readonly removedTaskIds: Set<string>;
   readonly pendingRelocations: PendingRelocation[];
   readonly outcomes: SyncOutcome[];
 }
@@ -152,6 +153,7 @@ export class TaskSync {
       findTrailingFields: fieldFormat === undefined ? NO_TRAILING_FIELDS : trailingFieldsStart,
       fieldFormat,
       scannedBlockIds: new Set(),
+      removedTaskIds: new Set(),
       pendingRelocations: [],
       outcomes: [],
     };
@@ -182,6 +184,7 @@ export class TaskSync {
     const context = {
       project: scope.project,
       takenBlockIds: scope.scannedBlockIds,
+      removedTaskIds: scope.removedTaskIds,
     };
     scope.outcomes.push(await this.missingLineSync.run(context));
 
@@ -191,24 +194,30 @@ export class TaskSync {
 
   /**
    * Links are saved before housekeeping, since an unsaved link would get its task created a second
-   * time. What the housekeeping marked is saved right after it, even if it failed partway: a mark lost
-   * in a restart would have its task wait all over again.
+   * time. What the housekeeping marked or removed is saved right after it, even if it failed partway: a
+   * mark lost in a restart would have its task wait all over again, and a link still naming a removed
+   * task would cost a returning line its place in the note.
    */
   private async commitRun(scope: RunScope): Promise<void> {
     this.creationGrace.sweep();
     await this.saveLinks();
-    const savedOrphans = JSON.stringify(this.orphans.toStored());
+    const saved = this.housekeepingState();
 
     await runThenCommit(
       async () => {
-        scope.outcomes.push(await this.orphanHousekeeping.run(scope.project, scope.scannedBlockIds));
+        scope.outcomes.push(await this.orphanHousekeeping.run(scope));
       },
       async () => {
-        if (JSON.stringify(this.orphans.toStored()) !== savedOrphans) {
+        if (this.housekeepingState() !== saved) {
           await this.saveLinks();
         }
       },
     );
+  }
+
+  /** Everything the housekeeping may change; the only thing it does to links is drop some. */
+  private housekeepingState(): string {
+    return JSON.stringify([this.links.size, this.orphans.toStored()]);
   }
 
   /**
@@ -344,7 +353,7 @@ export class TaskSync {
       return;
     }
 
-    await this.lineSync.syncEveryField(linked, remoteTask);
+    await this.restoreAndSync(linked, remoteTask);
   }
 
   /**
@@ -417,7 +426,15 @@ export class TaskSync {
    * like a task found in the configured project.
    */
   private async syncAgainstTaskFoundElsewhere(linked: LinkedLine, found: ProviderTask): Promise<void> {
-    await this.lineSync.syncEveryField(linked, found);
+    await this.restoreAndSync(linked, found);
+  }
+
+  /** The mark comes off first, so nothing of it can be taken for an edit made in the provider. */
+  private async restoreAndSync(linked: LinkedLine, remoteTask: ProviderTask): Promise<void> {
+    const { line, link } = linked;
+    const restored = await this.orphanHousekeeping.restore(remoteTask, link.blockId, line.pass.outcome);
+
+    await this.lineSync.syncEveryField(linked, restored);
   }
 }
 

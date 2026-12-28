@@ -50,6 +50,10 @@ export class OrphanTracker {
     }
   }
 
+  forget(providerTaskId: string): void {
+    this.byTaskId.delete(providerTaskId);
+  }
+
   /** Tracking is rebuilt from whatever is currently orphaned, so anything absent is dropped. */
   keepOnly(stillOrphaned: ReadonlySet<string>): void {
     for (const providerTaskId of this.byTaskId.keys()) {

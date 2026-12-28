@@ -113,6 +113,10 @@ export class FakeTodoist implements HttpClient {
 
     const task = this.tasks.get(id);
 
+    if (method === 'DELETE') {
+      return this.delete(id);
+    }
+
     return task === undefined || method === 'GET' ? task : this.change(task, action, payload);
   }
 
@@ -126,10 +130,21 @@ export class FakeTodoist implements HttpClient {
     return this.update(task, payload);
   }
 
+  /** Deleting a task takes everything nested under it along. */
+  private delete(id: string): unknown {
+    const deleted = this.tasks.delete(id);
+    const children = [...this.tasks.values()].filter((task) => task.parent_id === id);
+
+    children.forEach((child) => this.delete(child.id));
+    return deleted ? {} : undefined;
+  }
+
   private change(task: StoredTask, action: string | undefined, payload: Payload): StoredTask {
     switch (action) {
       case 'close':
         return this.close(task);
+      case 'move':
+        return this.touch(task, movedTo(payload));
       case 'reopen':
         return this.touch(task, { checked: false, completed_at: null });
       default:
@@ -185,6 +200,12 @@ export class FakeTodoist implements HttpClient {
   private touch(task: StoredTask, changes: Partial<StoredTask>): StoredTask {
     return Object.assign(task, changes, { updated_at: new Date(this.now).toISOString() });
   }
+}
+
+function movedTo({ parent_id: parentId, project_id: projectId }: Payload): Partial<StoredTask> {
+  return typeof parentId === 'string'
+    ? { parent_id: parentId }
+    : { parent_id: null, project_id: String(projectId) };
 }
 
 export function plainDue(date: string): StoredDue {

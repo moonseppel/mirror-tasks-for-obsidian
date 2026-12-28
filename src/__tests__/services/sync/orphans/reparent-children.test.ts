@@ -1,8 +1,12 @@
-import { promoteChildrenToTopLevel } from '../../../../services/sync/orphans/reparent-children';
+import { TaskRemovals, promoteChildrenToTopLevel } from '../../../../services/sync/orphans/reparent-children';
 import { ProviderTask } from '../../../../services/task-provider';
 
 function task(overrides: Partial<ProviderTask> & { id: string }): ProviderTask {
   return { title: '', isCompleted: false, projectId: 'p1', description: '', labels: [], ...overrides };
+}
+
+function removalsIn(tasks: ProviderTask[], removedTaskIds: string[] = []): TaskRemovals {
+  return { project: { id: 'p1', tasks }, removedTaskIds: new Set(removedTaskIds) };
 }
 
 describe('promoteChildrenToTopLevel', () => {
@@ -22,7 +26,7 @@ describe('promoteChildrenToTopLevel', () => {
       task({ id: 'unrelated', parentId: 'someone-else' }),
     ];
 
-    await promoteChildrenToTopLevel(provider, { id: 'p1', tasks }, 'parent');
+    await promoteChildrenToTopLevel(provider, removalsIn(tasks), 'parent');
 
     expect(reparented).toEqual([
       ['child-1', undefined, 'p1'],
@@ -39,7 +43,7 @@ describe('promoteChildrenToTopLevel', () => {
       },
     } as unknown as Parameters<typeof promoteChildrenToTopLevel>[0];
 
-    await promoteChildrenToTopLevel(provider, { id: 'p1', tasks: [task({ id: 'lonely' })] }, 'lonely');
+    await promoteChildrenToTopLevel(provider, removalsIn([task({ id: 'lonely' })]), 'lonely');
 
     expect(reparented).toEqual([]);
   });
@@ -59,8 +63,22 @@ describe('promoteChildrenToTopLevel', () => {
       task({ id: 'grandchild', parentId: 'child' }),
     ];
 
-    await promoteChildrenToTopLevel(provider, { id: 'p1', tasks }, 'parent');
+    await promoteChildrenToTopLevel(provider, removalsIn(tasks), 'parent');
 
     expect(reparented).toEqual(['child']);
+  });
+  it('leaves out a child that was already removed in the same run', async () => {
+    const reparented: string[] = [];
+    const provider = {
+      reparentTask: (taskId: string) => {
+        reparented.push(taskId);
+        return Promise.resolve(true);
+      },
+    } as unknown as Parameters<typeof promoteChildrenToTopLevel>[0];
+    const tasks = [task({ id: 'parent' }), task({ id: 'gone', parentId: 'parent' }), task({ id: 'kept', parentId: 'parent' })];
+
+    await promoteChildrenToTopLevel(provider, removalsIn(tasks, ['gone']), 'parent');
+
+    expect(reparented).toEqual(['kept']);
   });
 });

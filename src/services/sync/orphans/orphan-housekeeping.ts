@@ -1,9 +1,9 @@
 import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
-import { orphanNoticeDescription, stripOrphanNotice } from './orphan-notice';
+import { carriesOrphanNotice, orphanNoticeDescription, stripOrphanNotice } from './orphan-notice';
 import { OrphanTracker } from './orphan-tracker';
 import { ResolvedProject } from '../sync-run/project-resolver';
-import { promoteChildrenToTopLevel } from './reparent-children';
+import { TaskRemovals, removeTaskKeepingChildren } from './reparent-children';
 import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { composeRemoteDescription, extractUserDescription } from '../task-format/task-footer';
 import { LinkIds, TaskLinkStore } from '../sync-state/task-links';
@@ -15,16 +15,16 @@ const FLAG_AFTER_MS = 60 * 60_000;
 /** How long a flagged orphan is given to be re-linked before it is actually removed. */
 const REMOVAL_GRACE_MS = 2 * 24 * 60 * 60_000;
 
-interface AnchoredTask {
-  readonly id: string;
-  readonly blockId: string;
-  readonly description: string;
-}
+type AnchoredTask = ProviderTask & { readonly embeddedBlockId: string };
 
-/** One housekeeping run: what it checks against, the moment it started, and what it has done so far. */
-interface HousekeepingSweep {
+/** What one housekeeping run checks against. */
+export interface HousekeepingContext extends TaskRemovals {
   readonly project: ResolvedProject;
   readonly scannedBlockIds: ReadonlySet<string>;
+}
+
+/** The moment a housekeeping run started, and what it has done so far. */
+interface HousekeepingSweep extends HousekeepingContext {
   readonly now: number;
   readonly stillTracked: Set<string>;
   readonly outcome: SyncOutcome;
@@ -48,26 +48,53 @@ export class OrphanHousekeeping {
     this.orphans = orphans;
   }
 
-  async run(project: ResolvedProject, scannedBlockIds: ReadonlySet<string>): Promise<SyncOutcome> {
+  async run(context: HousekeepingContext): Promise<SyncOutcome> {
     const sweep: HousekeepingSweep = {
-      project,
-      scannedBlockIds,
+      ...context,
       now: Date.now(),
       stillTracked: new Set(),
-      outcome: emptyOutcome(project.resolution),
+      outcome: emptyOutcome(context.project.resolution),
     };
 
-    for (const anchored of anchoredTasksIn(project.tasks)) {
-      await this.housekeep(anchored, sweep);
+    for (const anchored of anchoredTasksIn(context.project.tasks)) {
+      // The list was fetched before the run removed anything, so it still names what is gone by now.
+      if (!context.removedTaskIds.has(anchored.id)) {
+        await this.housekeep(anchored, sweep);
+      }
     }
 
     this.orphans.keepOnly(sweep.stillTracked);
     return sweep.outcome;
   }
 
+  /**
+   * Takes a mark off again, and answers the task as it reads afterwards. A line that is back is synced
+   * against that, since the notice would otherwise be taken for an edit and pulled into the note. The
+   * notice alone is enough to go by, as its record is lost once the task leaves the project's list.
+   */
+  async restore(task: ProviderTask, blockId: string, outcome: SyncOutcome): Promise<ProviderTask> {
+    if (!this.isMarked(task.id) && !carriesOrphanNotice(task.description)) {
+      return task;
+    }
+
+    const userText = stripOrphanNotice(extractUserDescription(task.description));
+    const description = composeRemoteDescription(userText, blockId);
+
+    await this.provider.updateTaskDescription(task.id, description);
+    this.orphans.forget(task.id);
+    outcome.unflaggedOrphans += 1;
+    logger.debug('Un-flagged a task that is linked and in scope again', { blockId, taskId: task.id });
+
+    return { ...task, description };
+  }
+
   private async housekeep(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<void> {
     if (this.isConfirmedInScope(anchored, sweep.scannedBlockIds)) {
-      await this.unflagIfFlagged(anchored, sweep);
+      // Most were restored when their line was synced; what is left has a line that was not.
+      if (this.isMarked(anchored.id)) {
+        await this.restore(anchored, anchored.embeddedBlockId, sweep.outcome);
+      }
+
       return;
     }
 
@@ -85,11 +112,15 @@ export class OrphanHousekeeping {
   }
 
   private isConfirmedInScope(anchored: AnchoredTask, scannedBlockIds: ReadonlySet<string>): boolean {
-    return this.isLinkedBack(anchored) && scannedBlockIds.has(anchored.blockId);
+    return this.isLinkedBack(anchored) && scannedBlockIds.has(anchored.embeddedBlockId);
+  }
+
+  private isMarked(taskId: string): boolean {
+    return this.orphans.get(taskId)?.removalDueAt !== undefined;
   }
 
   private isLinkedBack(anchored: AnchoredTask): boolean {
-    return this.links.get(anchored.blockId)?.providerTaskId === anchored.id;
+    return this.links.get(anchored.embeddedBlockId)?.providerTaskId === anchored.id;
   }
 
   /** Most orphans resolve themselves via a re-link a pass or two later, so flagging waits. */
@@ -107,7 +138,7 @@ export class OrphanHousekeeping {
     const removalDueAt = sweep.now + REMOVAL_GRACE_MS;
     // A notice may be there already, its record lost along with the plugin's stored data.
     const userText = stripOrphanNotice(extractUserDescription(anchored.description));
-    const notice = orphanNoticeDescription(anchored.blockId, removalDueAt, userText);
+    const notice = orphanNoticeDescription(anchored.embeddedBlockId, removalDueAt, userText);
 
     await this.provider.updateTaskDescription(anchored.id, notice);
     this.orphans.flag(anchored.id, removalDueAt);
@@ -122,36 +153,32 @@ export class OrphanHousekeeping {
       return false;
     }
 
-    await promoteChildrenToTopLevel(this.provider, sweep.project, anchored.id);
-    await this.provider.removeTask(anchored.id);
+    await this.remove(anchored, sweep);
     sweep.outcome.removedOrphans += 1;
     logger.info('Deleted an orphaned task once its removal date passed', idsOf(anchored));
 
     return true;
   }
 
-  /** The notice is a courtesy only — never read back — so reverting it decides nothing. */
-  private async unflagIfFlagged(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<void> {
-    if (this.orphans.get(anchored.id)?.removalDueAt === undefined) {
-      return;
+  /** The link goes with its task: left behind, it would have a returning line taken for one deleted in the provider. */
+  private async remove(anchored: AnchoredTask, sweep: HousekeepingSweep): Promise<void> {
+    await removeTaskKeepingChildren(this.provider, sweep, anchored.id);
+    this.orphans.forget(anchored.id);
+
+    if (this.isLinkedBack(anchored)) {
+      this.links.delete(anchored.embeddedBlockId);
     }
-
-    const userText = stripOrphanNotice(extractUserDescription(anchored.description));
-
-    await this.provider.updateTaskDescription(anchored.id, composeRemoteDescription(userText, anchored.blockId));
-    sweep.outcome.unflaggedOrphans += 1;
-    logger.debug('Un-flagged a task that is linked and in scope again', idsOf(anchored));
   }
 }
 
 function* anchoredTasksIn(tasks: Iterable<ProviderTask>): Generator<AnchoredTask> {
   for (const task of tasks) {
     if (task.embeddedBlockId !== undefined) {
-      yield { id: task.id, blockId: task.embeddedBlockId, description: task.description };
+      yield { ...task, embeddedBlockId: task.embeddedBlockId };
     }
   }
 }
 
 function idsOf(anchored: AnchoredTask): LinkIds {
-  return { blockId: anchored.blockId, taskId: anchored.id };
+  return { blockId: anchored.embeddedBlockId, taskId: anchored.id };
 }

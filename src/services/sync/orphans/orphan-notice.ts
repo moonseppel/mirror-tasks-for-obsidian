@@ -20,6 +20,10 @@ export function orphanNoticeDescription(blockId: string, removalDueAt: number, u
   return composeRemoteDescription(userText.length === 0 ? notice : `${userText}\n\n${notice}`, blockId);
 }
 
+export function carriesOrphanNotice(description: string): boolean {
+  return description.includes(NOTICE_MARKER);
+}
+
 /** Found by its marker rather than its position, the same way the footer is; every one there is goes. */
 export function stripOrphanNotice(description: string): string {
   const lines = description.split('\n');
