@@ -1,7 +1,7 @@
 import { Logger } from '../../../../utils/logger';
 import { CleanupResult } from '../../../../services/sync/sync-pass/task-sync';
 import { PROJECT } from '../../../support/sync-harness';
-import { MarkedTaskScenario } from '../../../support/marked-task';
+import { DELETION_GRACE_MS, MarkedTaskScenario } from '../../../support/marked-task';
 
 function titles(scenario: MarkedTaskScenario): string[] {
   return [...scenario.todoist.tasks.values()].map((task) => task.content);
@@ -50,6 +50,18 @@ describe('TaskSync.runForCleanup', () => {
     ]);
   });
 
+  it('names a task whose line was deleted 4 minutes ago', async () => {
+    const scenario = await MarkedTaskScenario.synced('- [ ] Buy milk');
+    scenario.isLineElsewhere = false;
+    scenario.edit('');
+    await scenario.run();
+    scenario.pass(4 * 60_000);
+
+    const { pendingRemovals } = await removeChosen(scenario);
+
+    expect(pendingRemovals.map((task) => task.title)).toEqual(['Buy milk']);
+  });
+
   it('deletes nothing that was not chosen', async () => {
     const scenario = await oneOfEach();
 
@@ -73,7 +85,7 @@ describe('TaskSync.runForCleanup', () => {
     scenario.sync = scenario.newSync({ existsOutsideIgnoredFiles: () => Promise.resolve(false) });
     scenario.edit('');
     await scenario.run();
-    scenario.pass(60_000);
+    scenario.pass(DELETION_GRACE_MS);
     scenario.todoist.writes.length = 0;
 
     const { outcome } = await removeChosen(scenario, 'Buy milk');

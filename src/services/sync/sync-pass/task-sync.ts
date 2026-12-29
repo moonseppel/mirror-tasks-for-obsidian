@@ -21,9 +21,11 @@ import { TaskLinkStore } from '../sync-state/task-links';
 
 const logger = new Logger('Mirror Tasks:Sync');
 
-/** A vault-sync tool can deliver `data.json` behind the note, so neither an unrecognized block id
- * nor a vanished line is acted on until it has looked that way for this long. */
+/** A vault-sync tool can deliver `data.json` behind the note, so neither an unrecognized nor a copied
+ * block id is acted on until it has looked that way for this long. */
 const CREATION_GRACE_PERIOD_MS = 60_000;
+/** Longer, since a deleted task is gone for good while a line cut from one note may yet be pasted into another. */
+const DELETION_GRACE_PERIOD_MS = 5 * 60_000;
 
 export interface TaskSyncDependencies {
   /** Every file path currently in scope, resolved fresh at the start of each run. */
@@ -110,7 +112,7 @@ export class TaskSync {
     this.missingLineSync = new MissingLineSync({
       provider: this.provider,
       links: this.links,
-      grace: new GracePeriod(CREATION_GRACE_PERIOD_MS),
+      grace: new GracePeriod(DELETION_GRACE_PERIOD_MS),
       existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles,
       orphanHousekeeping: this.orphanHousekeeping,
     });

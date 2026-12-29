@@ -1,10 +1,9 @@
 import { Logger } from '../../../../utils/logger';
 import { StoredTask } from '../../../support/fake-todoist';
-import { HOUR_MS, MarkedTaskScenario, REMOVAL_GRACE_MS } from '../../../support/marked-task';
+import { DELETION_GRACE_MS, HOUR_MS, MarkedTaskScenario, REMOVAL_GRACE_MS } from '../../../support/marked-task';
 import { PROJECT } from '../../../support/sync-harness';
 
 const NOTICE = 'It is now orphaned';
-const DELETION_GRACE_MS = 60_000;
 
 const checked = (content: string): string => content.replaceAll('[ ]', '[x]');
 

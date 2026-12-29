@@ -1,5 +1,6 @@
 import { OrphanTracker } from '../../../../services/sync/orphans/orphan-tracker';
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
+import { DELETION_GRACE_MS } from '../../../support/marked-task';
 import { FakeNote, PROJECT, TASK_ID, makeSync, remoteTasks } from '../../../support/sync-harness';
 
 /**
@@ -73,7 +74,7 @@ describe('protecting a still-linked child from a provider-side cascade delete', 
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(reparented).toEqual([['child-task', undefined, PROJECT]]);

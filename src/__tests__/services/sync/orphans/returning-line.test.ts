@@ -1,6 +1,6 @@
 import { Logger } from '../../../../utils/logger';
 import { PROJECT } from '../../../support/sync-harness';
-import { MarkedTaskScenario, REMOVAL_GRACE_MS } from '../../../support/marked-task';
+import { DELETION_GRACE_MS, MarkedTaskScenario, REMOVAL_GRACE_MS } from '../../../support/marked-task';
 
 const NOTICE = 'It is now orphaned';
 
@@ -157,7 +157,7 @@ describe('Removing tasks nested in each other', () => {
     const sync = scenario.newSync({ existsOutsideIgnoredFiles: () => Promise.resolve(false) });
     scenario.edit('');
     await sync.run(PROJECT);
-    scenario.pass(60_000);
+    scenario.pass(DELETION_GRACE_MS);
 
     await sync.run(PROJECT);
 

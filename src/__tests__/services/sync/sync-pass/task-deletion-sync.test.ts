@@ -1,5 +1,6 @@
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { NewTask, ProviderTask } from '../../../../services/task-provider';
+import { DELETION_GRACE_MS } from '../../../support/marked-task';
 import {
   FakeNote,
   PROJECT,
@@ -183,7 +184,7 @@ describe('TaskSync deletion and completion', () => {
     expect(links.get('mt-a1')).toBeDefined();
   });
 
-  it('still does nothing 59 seconds after a linked line went missing', async () => {
+  it('still does nothing 4 minutes after a linked line went missing', async () => {
     jest.useFakeTimers();
     const links = new TaskLinkStore([
       { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
@@ -196,13 +197,13 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(59_000);
+    jest.advanceTimersByTime(4 * 60_000);
     await sync.run(PROJECT);
 
     expect(removeTask).not.toHaveBeenCalled();
   });
 
-  it('removes the linked task once a missing line has stayed missing for 60 seconds', async () => {
+  it('removes the linked task once a missing line has stayed missing for 5 minutes', async () => {
     jest.useFakeTimers();
     const links = new TaskLinkStore([
       { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
@@ -215,7 +216,7 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
 
     expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 1 });
     expect(removeTask).toHaveBeenCalledWith(TASK_ID);
@@ -240,7 +241,7 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
 
     expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 1 });
     expect(removeTask).toHaveBeenCalledWith(TASK_ID);
@@ -264,7 +265,7 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(getTask).toHaveBeenCalledWith(TASK_ID);
@@ -287,7 +288,7 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(removeTask).not.toHaveBeenCalled();
@@ -309,7 +310,7 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
 
     expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 0 });
     expect(removeTask).not.toHaveBeenCalled();
@@ -329,8 +330,10 @@ describe('TaskSync deletion and completion', () => {
     });
 
     await sync.run(PROJECT);
+    jest.advanceTimersByTime(4 * 60_000);
     note.content = '- [ ] Buy milk ^mt-a1';
-    jest.advanceTimersByTime(60_000);
+    await sync.run(PROJECT);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(removeTask).not.toHaveBeenCalled();

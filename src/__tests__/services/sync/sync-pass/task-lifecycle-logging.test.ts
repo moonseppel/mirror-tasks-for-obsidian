@@ -1,9 +1,8 @@
 import { OrphanTracker } from '../../../../services/sync/orphans/orphan-tracker';
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { Logger } from '../../../../utils/logger';
+import { DELETION_GRACE_MS } from '../../../support/marked-task';
 import { FakeNote, PROJECT, TASK_ID, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
-
-const GRACE_MS = 60_000;
 
 function infoLogged(): jest.SpyInstance {
   return jest.spyOn(Logger.prototype, 'info').mockImplementation();
@@ -80,7 +79,7 @@ describe('TaskSync logs every task and task line it creates or deletes at info',
     });
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(GRACE_MS);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(info).toHaveBeenCalledWith(

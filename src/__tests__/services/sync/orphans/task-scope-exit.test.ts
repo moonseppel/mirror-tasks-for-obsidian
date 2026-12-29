@@ -1,5 +1,6 @@
 import { TaskLinkStore } from '../../../../services/sync/sync-state/task-links';
 import { OrphanTracker } from '../../../../services/sync/orphans/orphan-tracker';
+import { DELETION_GRACE_MS } from '../../../support/marked-task';
 import { FakeNote, PROJECT, TASK_ID, makeSync, projectExists, remoteTasks } from '../../../support/sync-harness';
 import { LooseProviderTask } from '../../../support/stub-provider';
 
@@ -31,7 +32,7 @@ describe('TaskSync scope-exit handling', () => {
     );
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
     await sync.run(PROJECT);
 
     expect(removeTask).not.toHaveBeenCalled();
@@ -52,7 +53,7 @@ describe('TaskSync scope-exit handling', () => {
     );
 
     await sync.run(PROJECT);
-    jest.advanceTimersByTime(60_000);
+    jest.advanceTimersByTime(DELETION_GRACE_MS);
 
     expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 1 });
     expect(removeTask).toHaveBeenCalledWith(TASK_ID);

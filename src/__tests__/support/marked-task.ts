@@ -6,6 +6,8 @@ import { FakeNote, PROJECT } from './sync-harness';
 
 export const HOUR_MS = 60 * 60_000;
 export const REMOVAL_GRACE_MS = 48 * HOUR_MS;
+/** How long a line has to be missing from every note before its task is deleted. */
+export const DELETION_GRACE_MS = 5 * 60_000;
 const CREATION_GRACE_MS = 60_000;
 
 /** A note and Todoist in memory, on one clock, whose lines can leave the scope and come back. */
