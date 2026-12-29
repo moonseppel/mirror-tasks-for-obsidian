@@ -199,6 +199,17 @@ describe('MirrorTasksSettingTab deletion tag', () => {
     expect(saveSettings).toHaveBeenCalledTimes(1);
   });
 
+  it('accepts no more characters than the provider keeps', () => {
+    const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
+    const { tab } = makeTab('');
+    tab.display();
+    const field = setPlaceholder.mock.contexts[
+      setPlaceholder.mock.calls.findLastIndex(([placeholder]) => placeholder === 'Example: to-delete')
+    ] as SearchComponent;
+
+    expect(field.inputEl.maxLength).toBe(128);
+  });
+
   it.each([
     ['#to-delete ', 'to-delete'],
     [42, ''],

@@ -24,6 +24,7 @@ export class TodoistProvider implements TaskProvider {
     displayName: 'Todoist',
     defaultProjectName: 'Inbox',
     notConfiguredHint: 'No API token configured. Add one above to connect to Todoist.',
+    maxLabelLength: 128,
   };
   private readonly api: TodoistApiClient;
   private readonly nesting: TodoistNesting;

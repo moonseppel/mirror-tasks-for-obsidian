@@ -99,14 +99,21 @@ export class ProviderSettings {
       name: text.DELETION_TAG_DISPLAY_NAME,
       desc: text.deletionTagDescription(this.plugin.connection.providerName),
       render: (setting) => {
-        setting.addText((input) =>
+        setting.addText((input) => {
           input
             .setPlaceholder(text.DELETION_TAG_PLACEHOLDER)
             .setValue(this.plugin.settings.deletionTag)
             .onChange((value) => {
               void this.saveDeletionTag(value);
-            }),
-        );
+            });
+
+          const { maxLabelLength } = this.plugin.connection.description;
+
+          // A tag the provider cuts off would not be recognized later, and so never be taken off again.
+          if (maxLabelLength !== undefined) {
+            input.inputEl.maxLength = maxLabelLength;
+          }
+        });
       },
     };
   }

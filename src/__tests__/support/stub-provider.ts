@@ -17,6 +17,7 @@ const TODOIST: ProviderDescription = {
   displayName: 'Todoist',
   defaultProjectName: 'Inbox',
   notConfiguredHint: 'No API token configured. Add one above to connect to Todoist.',
+  maxLabelLength: 128,
 };
 
 export interface StubProviderOptions {

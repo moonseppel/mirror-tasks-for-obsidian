@@ -80,6 +80,8 @@ export interface ProviderDescription {
   readonly defaultProjectName: string;
   /** What to do while nothing is configured, shown below the provider's own credential settings. */
   readonly notConfiguredHint: string;
+  /** The longest label it stores whole, declared only where it cuts a longer one off. */
+  readonly maxLabelLength?: number;
 }
 
 export interface TaskProvider {
