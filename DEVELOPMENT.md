@@ -202,8 +202,9 @@ settings warn you when that happens. Scope is worked out fresh on every sync. Th
 folder is followed when it is renamed or moved, and cleared with a notice when it is deleted.
 
 A task line that moves out of scope, into a note outside the configured folder, is not treated as
-deleted. Its Todoist task is flagged and removed on the same schedule as an
+deleted. Its open Todoist task is flagged and removed on the same schedule as an
 [orphaned task](#orphaned-tasks), and picked up again if the line comes back into scope first.
+A completed task [stays in Todoist](#task-deletion).
 Ignored files count as if they did not exist, so a line moved into one is treated as deleted.
 
 A note that fails to sync — because Obsidian could not read it, or because Todoist rejected one of
@@ -247,17 +248,32 @@ Changing or emptying the setting applies to the tasks already marked with the ne
 records which tag it added, so it only ever takes off its own: a label the task already had stays, and
 a tag you take off in Todoist is not put back, nor does that stop the deletion. When the line comes back,
 notice and tag are taken off before anything else of the task is synced, so neither reaches the note.
+They are taken off as well when a marked task is completed in Todoist, since it is no longer deleted. Only
+a task without a link keeps its outdated notice, as Todoist's list leaves out completed tasks and the
+plugin never sees it again.
 
 The command **Delete orphaned tasks** skips the wait. It syncs first, shows the titles of all tasks that
-are up for deletion, marked or not, including those whose line was deleted in the last 60 seconds, and
+are up for deletion, marked or not, including those whose line was deleted in the last 5 minutes, and
 syncs again to delete all of them once you confirm. There is no choice between them. Only tasks it showed are deleted, and only if that second sync still
 finds them up for deletion; an edit made in Todoist meanwhile does not save them. With no notes in scope
 it deletes nothing, since every task would look orphaned.
 
 ### Task deletion
 
-Deleting a task line in a note removes its linked Todoist task, once the line has been missing for
-60 seconds. Deleting a task in Todoist removes its linked line with the next sync.
+Deleting a task line in a note removes its linked open Todoist task with the first sync after the line
+has been missing for 5 minutes. The wait starts over when Obsidian is closed, so a device opened after a
+while does not delete a task before its notes have arrived. If Obsidian is only ever open for a few
+minutes, the task is still deleted, on the schedule of an [orphaned task](#orphaned-tasks). Deleting a task
+in Todoist removes its linked line with the next sync.
+
+A completed task is never deleted because its line is gone, whether the line was deleted or left the scope.
+The plugin keeps a small entry for it in `data.json`, so a line that comes back is not turned into a second
+task. If the task is reopened in Todoist while its line is still gone, it is treated like an orphaned task.
+Unchecking a sub-task in Todoist reopens its completed parent as well, with the same effect. Two cases
+remain in which a completed task can be lost:
+
+- A line that is checked and then deleted or moved out of scope before the next sync still counts as open. So does a line with `🏁 delete` completed in Obsidian, which the Tasks plugin removes at once
+- A completed sub-task is deleted along with its open parent, since Todoist deletes sub-tasks with their parent
 
 Moving a task to a different Todoist project is not a deletion: it stays in that project and keeps
 syncing with its line as before. Only if you then delete the line as well is the task left alone in
