@@ -16,6 +16,8 @@ export class MarkedTaskScenario {
   orphans = new OrphanTracker();
   sync: TaskSync;
   deletionTag = '';
+  /** Whether a line missing from the note still exists elsewhere in the vault, or was deleted. */
+  isLineElsewhere = true;
   private stored = { links: '[]', orphans: '[]' };
 
   /** Needs jest's fake timers. */
@@ -78,7 +80,7 @@ export class MarkedTaskScenario {
     return makeTodoistSync(this.note, this.links, this.todoist, false, {
       orphans: this.orphans,
       readDeletionTag: () => this.deletionTag,
-      existsOutsideIgnoredFiles: () => Promise.resolve(true),
+      existsOutsideIgnoredFiles: () => Promise.resolve(this.isLineElsewhere),
       saveLinks: () => {
         this.stored = {
           links: JSON.stringify(this.links.toStored()),

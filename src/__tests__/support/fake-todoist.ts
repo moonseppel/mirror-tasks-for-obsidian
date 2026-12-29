@@ -41,6 +41,8 @@ export class FakeTodoist implements HttpClient {
   readonly tasks = new Map<string, StoredTask>();
   /** Every request but the reads, as method and path, so a test can tell that nothing was written. */
   readonly writes: string[] = [];
+  /** The id of every task that was read on its own, rather than with its project's list. */
+  readonly lookups: string[] = [];
   /** The time a change counts as made at. */
   now = 0;
   /** The recurring tasks whose current occurrence is their last. */
@@ -59,6 +61,12 @@ export class FakeTodoist implements HttpClient {
 
     if (request.method !== 'GET') {
       this.writes.push(`${request.method} ${path}`);
+    }
+
+    const lookedUp = /^\/tasks\/(.+)$/.exec(path)?.[1];
+
+    if (request.method === 'GET' && lookedUp !== undefined) {
+      this.lookups.push(lookedUp);
     }
 
     const answer = this.answer(request.method, path, payload, url.searchParams.get('project_id'));

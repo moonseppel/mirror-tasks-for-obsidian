@@ -199,6 +199,17 @@ describeAgainstTodoist('Todoist task round trip', () => {
 
       await expect(client.getTask(created.id)).resolves.toMatchObject({ description: 'Updated notes' });
     });
+
+    // The deletion tag is taken off a task that was completed while marked for deletion.
+    it('still lets a completed task have its labels changed', async () => {
+      const created = await client.createTask({ content: 'Temporary', projectId: project.id });
+      await client.updateTaskLabels(created.id, ['mt-kept', 'mt-taken-off']);
+      await client.completeTask(created.id);
+
+      await client.updateTaskLabels(created.id, ['mt-kept']);
+
+      await expect(client.getTask(created.id)).resolves.toMatchObject({ isCompleted: true, labels: ['mt-kept'] });
+    });
   });
 
   // Feature 7 depends on this to sync a tag as a label without a separate "create the label" step.
@@ -292,6 +303,17 @@ describeAgainstTodoist('Todoist task round trip', () => {
 
       expect(moved.parentId).toBeUndefined();
       await expect(client.getTask(child.id)).resolves.toMatchObject({ parentId: undefined });
+    });
+
+    // A completed parent whose line is gone can come back this way, without anyone reopening it itself.
+    it('reopens a completed parent when one of its sub-tasks is reopened', async () => {
+      const parent = await client.createTask({ content: 'Parent', projectId: project.id });
+      const child = await client.createTask({ content: 'Child', projectId: project.id, parentId: parent.id });
+      await client.completeTask(parent.id);
+
+      await client.reopenTask(child.id);
+
+      await expect(client.getTask(parent.id)).resolves.toMatchObject({ isCompleted: false });
     });
 
     it('deletes a completed task like any other', async () => {

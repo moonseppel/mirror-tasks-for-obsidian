@@ -126,6 +126,7 @@ describe('TaskLinkStore', () => {
 describe('TaskLinkStore checking the optional fields of a stored link', () => {
   const VALID: Required<Omit<TaskLink, keyof typeof BARE>> = {
     lastSyncedDone: false,
+    completedWithoutLine: true,
     lastSyncedDescription: '',
     lastSyncedTags: [],
     lastSyncedParentBlockId: 'mt-parent1',
@@ -136,6 +137,7 @@ describe('TaskLinkStore checking the optional fields of a stored link', () => {
   };
   const INVALID: Record<keyof typeof VALID, unknown> = {
     lastSyncedDone: 'yes',
+    completedWithoutLine: 'yes',
     lastSyncedDescription: 42,
     lastSyncedTags: ['errands', 42],
     lastSyncedParentBlockId: '',

@@ -108,6 +108,13 @@ export class OrphanHousekeeping {
     return { ...task, description, labels };
   }
 
+  /** Whether this plugin put a notice or a deletion tag on the task that is still to be taken off. */
+  isMarked(taskId: string): boolean {
+    const record = this.orphans.get(taskId);
+
+    return record?.removalDueAt !== undefined || record?.deletionTag !== undefined;
+  }
+
   private async takeOffDeletionTag(task: ProviderTask): Promise<readonly string[]> {
     const tag = this.orphans.get(task.id)?.deletionTag;
 
@@ -147,12 +154,6 @@ export class OrphanHousekeeping {
 
   private isConfirmedInScope(anchored: AnchoredTask, scannedBlockIds: ReadonlySet<string>): boolean {
     return this.isLinkedBack(anchored) && scannedBlockIds.has(anchored.embeddedBlockId);
-  }
-
-  private isMarked(taskId: string): boolean {
-    const record = this.orphans.get(taskId);
-
-    return record?.removalDueAt !== undefined || record?.deletionTag !== undefined;
   }
 
   private isLinkedBack(anchored: AnchoredTask): boolean {

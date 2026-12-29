@@ -294,7 +294,7 @@ describe('TaskSync deletion and completion', () => {
     expect(links.get('mt-a1')).toBeDefined();
   });
 
-  it('removes a task that turns out to have been completed once its line has already gone missing', async () => {
+  it('keeps a task that turns out to have been completed once its line has already gone missing', async () => {
     jest.useFakeTimers();
     const links = new TaskLinkStore([
       { blockId: 'mt-a1', providerTaskId: TASK_ID, lastSyncedTitle: 'Buy milk' },
@@ -311,9 +311,9 @@ describe('TaskSync deletion and completion', () => {
     await sync.run(PROJECT);
     jest.advanceTimersByTime(60_000);
 
-    expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 1 });
-    expect(removeTask).toHaveBeenCalledWith(TASK_ID);
-    expect(links.get('mt-a1')).toBeUndefined();
+    expect(await sync.run(PROJECT)).toMatchObject({ removedTask: 0 });
+    expect(removeTask).not.toHaveBeenCalled();
+    expect(links.get('mt-a1')).toMatchObject({ completedWithoutLine: true });
   });
 
   it('stops tracking a missing line that reappears in the note before the grace period is up', async () => {

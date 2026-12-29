@@ -102,13 +102,16 @@ export class NoteSync {
     }
   }
 
-  /** Lets a later run tell which file a linked line lived in, even one that cannot be read then. */
+  /**
+   * Lets a later run tell which file a linked line lived in, even one that cannot be read then. A line
+   * that is back says itself whether it is done, so what was noted while it was gone no longer counts.
+   */
   private recordLastKnownFile(pass: SyncPass, path: string): void {
     for (const blockId of pass.blockIdByLineNumber.values()) {
       const link = this.links.get(blockId);
 
-      if (link !== undefined && link.lastKnownFilePath !== path) {
-        this.links.set({ ...link, lastKnownFilePath: path });
+      if (link !== undefined && (link.lastKnownFilePath !== path || link.completedWithoutLine === true)) {
+        this.links.set({ ...link, lastKnownFilePath: path, completedWithoutLine: undefined });
       }
     }
   }

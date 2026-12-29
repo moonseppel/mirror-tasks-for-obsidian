@@ -13,6 +13,11 @@ export interface TaskLink {
   providerTaskId: string;
   lastSyncedTitle: string;
   lastSyncedDone?: boolean;
+  /**
+   * The task was found completed while its line was gone. Kept apart from `lastSyncedDone`, which would
+   * have an unchecked line that comes back look as if the user had just unchecked it.
+   */
+  completedWithoutLine?: boolean;
   lastSyncedDescription?: string;
   lastSyncedTags?: readonly string[];
   /** The block id of the parent task both sides last agreed on, or undefined for top-level. */
@@ -98,6 +103,11 @@ export class TaskLinkStore {
   }
 }
 
+/** Whether the task was completed when last seen, on both sides or while its line was gone. */
+export function isKnownCompleted(link: TaskLink): boolean {
+  return link.lastSyncedDone === true || link.completedWithoutLine === true;
+}
+
 export function linkIds(link: TaskLink): LinkIds {
   return { blockId: link.blockId, taskId: link.providerTaskId };
 }
@@ -118,6 +128,7 @@ const FIELD_CHECKS: Readonly<Record<keyof TaskLink, FieldCheck>> = {
   providerTaskId: isNonEmptyString,
   lastSyncedTitle: isString,
   lastSyncedDone: optional(isBoolean),
+  completedWithoutLine: optional(isBoolean),
   lastSyncedDescription: optional(isString),
   lastSyncedTags: optional(isStringArray),
   lastSyncedParentBlockId: optional(isNonEmptyString),

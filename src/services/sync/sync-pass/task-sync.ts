@@ -106,14 +106,15 @@ export class TaskSync {
     this.isTasksPluginEnabled = dependencies.isTasksPluginEnabled;
     this.readFieldFormat = dependencies.readFieldFormat;
     this.readDeletionTag = dependencies.readDeletionTag;
+    this.orphanHousekeeping = new OrphanHousekeeping(this.provider, this.links, this.orphans);
     this.missingLineSync = new MissingLineSync({
       provider: this.provider,
       links: this.links,
       grace: new GracePeriod(CREATION_GRACE_PERIOD_MS),
       existsOutsideIgnoredFiles: dependencies.existsOutsideIgnoredFiles,
+      orphanHousekeeping: this.orphanHousekeeping,
     });
     this.crossFileParentSync = new CrossFileParentSync({ links: this.links, noteFor });
-    this.orphanHousekeeping = new OrphanHousekeeping(this.provider, this.links, this.orphans);
     this.duplicates = new DuplicateAnchors(this.links, new GracePeriod(CREATION_GRACE_PERIOD_MS));
     const taskLineSync = new TaskLineSync({
       ...dependencies,

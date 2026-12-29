@@ -2,10 +2,11 @@ import { Logger } from '../../../utils/logger';
 import { ProviderTask, TaskProvider } from '../../task-provider';
 import { GracePeriod } from '../sync-state/grace-period';
 import { ResolvedProject } from '../sync-run/project-resolver';
+import { OrphanHousekeeping } from '../orphans/orphan-housekeeping';
 import { TaskRemovals, removeTaskKeepingChildren } from '../orphans/reparent-children';
 import { SyncOutcome, emptyOutcome } from '../sync-run/sync-outcome';
 import { indexTasksById } from './task-index';
-import { TaskLink, TaskLinkStore, linkIds } from '../sync-state/task-links';
+import { TaskLink, TaskLinkStore, isKnownCompleted, linkIds } from '../sync-state/task-links';
 
 const logger = new Logger('Mirror Tasks:Sync');
 
@@ -15,6 +16,7 @@ export interface MissingLineSyncDependencies {
   readonly grace: GracePeriod;
   /** Whether a block id still anchors a task line in a non-ignored vault file outside this run's scope. */
   readonly existsOutsideIgnoredFiles: (blockId: string) => Promise<boolean>;
+  readonly orphanHousekeeping: OrphanHousekeeping;
 }
 
 export interface MissingLineRunContext extends TaskRemovals {
@@ -40,12 +42,14 @@ export class MissingLineSync {
   private readonly links: TaskLinkStore;
   private readonly grace: GracePeriod;
   private readonly existsOutsideIgnoredFiles: (blockId: string) => Promise<boolean>;
+  private readonly orphanHousekeeping: OrphanHousekeeping;
 
   constructor(dependencies: MissingLineSyncDependencies) {
     this.provider = dependencies.provider;
     this.links = dependencies.links;
     this.grace = dependencies.grace;
     this.existsOutsideIgnoredFiles = dependencies.existsOutsideIgnoredFiles;
+    this.orphanHousekeeping = dependencies.orphanHousekeeping;
   }
 
   async run(context: MissingLineRunContext): Promise<SyncOutcome> {
@@ -68,12 +72,31 @@ export class MissingLineSync {
       return;
     }
 
+    if (isKnownCompleted(link)) {
+      await this.leaveCompletedTask(sweep, link);
+      return;
+    }
+
     if (this.grace.isPending(link.blockId)) {
       logger.debug('Line missing from every scanned note; waiting out the grace period', linkIds(link));
       return;
     }
 
     await this.resolve(sweep, link);
+  }
+
+  /**
+   * A completed task is never deleted here, and one reopened since is left to orphan housekeeping. Only
+   * one that was marked while it was reopened, and is missing from the list again, costs a lookup: if it
+   * was completed again, its mark announces a deletion that no longer happens.
+   */
+  private async leaveCompletedTask(sweep: MissingLineSweep, link: TaskLink): Promise<void> {
+    if (!sweep.remoteTasks.has(link.providerTaskId) && this.orphanHousekeeping.isMarked(link.providerTaskId)) {
+      await this.resolveAgainstAbsentTask(sweep, link);
+      return;
+    }
+
+    logger.debug('Line gone, but its task was completed; left alone', linkIds(link));
   }
 
   /**
@@ -100,7 +123,7 @@ export class MissingLineSync {
     await this.removeTask(sweep, link);
   }
 
-  /** Moved out of this project is left untouched; completed here is tidied up like a deletion. */
+  /** A task completed or moved to another project is kept, and only the completed one loses its mark. */
   private async resolveAgainstAbsentTask(sweep: MissingLineSweep, link: TaskLink): Promise<void> {
     const found = await this.provider.getTask(link.providerTaskId);
 
@@ -110,8 +133,10 @@ export class MissingLineSync {
       return;
     }
 
-    if (found.projectId === sweep.project.id && found.isCompleted) {
-      await this.removeTask(sweep, link);
+    if (found.isCompleted) {
+      await this.orphanHousekeeping.restore(found, link.blockId, sweep.outcome);
+      this.links.set({ ...link, completedWithoutLine: true });
+      logger.debug('Line gone, and its task turned out to be completed; left alone', linkIds(link));
       return;
     }
 
