@@ -201,9 +201,10 @@ A note you selected explicitly is always synced, even if an ignore pattern match
 settings warn you when that happens. Scope is worked out fresh on every sync. The configured note or
 folder is followed when it is renamed or moved, and cleared with a notice when it is deleted.
 
-A task line that moves out of scope — into a note outside the configured folder, or into an ignored
-file — is not treated as deleted. Its Todoist task is flagged and removed on the same schedule as an
+A task line that moves out of scope, into a note outside the configured folder, is not treated as
+deleted. Its Todoist task is flagged and removed on the same schedule as an
 [orphaned task](#orphaned-tasks), and picked up again if the line comes back into scope first.
+Ignored files count as if they did not exist, so a line moved into one is treated as deleted.
 
 A note that fails to sync — because Obsidian could not read it, or because Todoist rejected one of
 its tasks — does not hold up the rest of the vault: every other note in scope is still synced,
