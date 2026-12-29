@@ -32,8 +32,6 @@ export interface HousekeepingContext extends TaskRemovals {
 export interface PendingRemoval {
   readonly taskId: string;
   readonly title: string;
-  /** Whether it carries the removal notice already. */
-  readonly isMarked: boolean;
 }
 
 /** The moment a housekeeping run started, and what it has done so far. */
@@ -85,7 +83,7 @@ export class OrphanHousekeeping {
   pendingRemovals(tasks: readonly ProviderTask[]): PendingRemoval[] {
     return tasks
       .filter((task) => this.orphans.get(task.id) !== undefined)
-      .map((task) => ({ taskId: task.id, title: task.title, isMarked: this.isMarked(task.id) }));
+      .map((task) => ({ taskId: task.id, title: task.title }));
   }
 
   /**

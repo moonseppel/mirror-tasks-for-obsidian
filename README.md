@@ -64,7 +64,7 @@ In **Settings → Mirror Tasks**:
 - **Changes on both sides**: the newer one wins, separately for title, completion, description, tags, parent task and each field of the Tasks plugin.
 - **Deleting**: a task deleted on one side is deleted on the other. Only a line you changed in the meantime is kept, and its task is created again.
 - **Moving a task out of the synced notes**: its Todoist task is marked for deletion after an hour, with a notice in its description and your deletion tag, and removed two days later, unless you move it back.
-- **Deleting such tasks at once**: run **Delete orphaned tasks** from the command palette. It lists all of them and asks whether to delete only the marked ones or all of them.
+- **Deleting such tasks at once**: run **Delete orphaned tasks** from the command palette. It shows a list of these tasks and deletes all of them once you confirm. Tasks you created in Todoist yourself are not touched.
 
 ## With the Tasks plugin
 

@@ -39,14 +39,14 @@ describe('TaskSync.runForCleanup', () => {
     return scenario;
   }
 
-  it('names every task up for deletion, and whether it is marked', async () => {
+  it('names every task up for deletion, whether it is marked or not', async () => {
     const scenario = await oneOfEach();
 
     const { pendingRemovals } = await removeChosen(scenario);
 
     expect(pendingRemovals).toEqual([
-      { taskId: scenario.todoist.titled('Marked').id, title: 'Marked', isMarked: true },
-      { taskId: scenario.todoist.titled('Unmarked').id, title: 'Unmarked', isMarked: false },
+      { taskId: scenario.todoist.titled('Marked').id, title: 'Marked' },
+      { taskId: scenario.todoist.titled('Unmarked').id, title: 'Unmarked' },
     ]);
   });
 

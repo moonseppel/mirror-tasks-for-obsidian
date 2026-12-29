@@ -1,17 +1,15 @@
 import { PendingRemoval } from '../orphans/orphan-housekeeping';
 import { CleanupSync } from './sync-runner';
 
-export type CleanupChoice = 'marked' | 'all' | 'cancel';
-
 export interface TaskCleanupDependencies {
   readonly sync: (approvedTaskIds: ReadonlySet<string>) => Promise<CleanupSync>;
-  readonly ask: (pending: readonly PendingRemoval[]) => Promise<CleanupChoice>;
+  readonly confirm: (pending: readonly PendingRemoval[]) => Promise<boolean>;
   readonly inform: (message: string) => void;
   readonly providerName: string;
 }
 
 /**
- * Deletes tasks up for deletion at once: sync, ask, then sync again with what was chosen. The second
+ * Deletes all tasks up for deletion at once: sync, ask, then sync again with the tasks shown. The second
  * sync decides anew what is still up for deletion, so a task whose line came back meanwhile survives.
  */
 export class TaskCleanup {
@@ -38,7 +36,7 @@ export class TaskCleanup {
   }
 
   private async askAndDelete(): Promise<void> {
-    const { sync, ask, inform } = this.dependencies;
+    const { sync, confirm, inform } = this.dependencies;
     const current = await sync(new Set());
 
     if (current.kind !== 'synced') {
@@ -53,16 +51,14 @@ export class TaskCleanup {
       return;
     }
 
-    const chosen = tasksChosenBy(await ask(pending), pending);
-
-    if (chosen.size > 0) {
-      await this.deleteChosen(chosen);
+    if (await confirm(pending)) {
+      await this.deleteApproved(new Set(pending.map((task) => task.taskId)));
     }
   }
 
-  private async deleteChosen(chosen: ReadonlySet<string>): Promise<void> {
+  private async deleteApproved(approved: ReadonlySet<string>): Promise<void> {
     const { sync, inform } = this.dependencies;
-    const deletion = await sync(chosen);
+    const deletion = await sync(approved);
 
     if (deletion.kind !== 'synced') {
       inform(this.describeStopped(deletion.kind));
@@ -70,9 +66,9 @@ export class TaskCleanup {
     }
 
     const { removedTaskIds } = deletion.result;
-    const deletedCount = [...chosen].filter((taskId) => removedTaskIds.has(taskId)).length;
+    const deletedCount = [...approved].filter((taskId) => removedTaskIds.has(taskId)).length;
 
-    inform(this.describeDeletion(deletedCount, chosen.size - deletedCount));
+    inform(this.describeDeletion(deletedCount, approved.size - deletedCount));
   }
 
   private describeDeletion(deletedCount: number, keptCount: number): string {
@@ -92,12 +88,6 @@ export class TaskCleanup {
   }
 }
 
-function tasksChosenBy(choice: CleanupChoice, pending: readonly PendingRemoval[]): Set<string> {
-  const chosen = choice === 'cancel' ? [] : pending.filter((task) => choice === 'all' || task.isMarked);
-
-  return new Set(chosen.map((task) => task.taskId));
-}
-
-function countOfTasks(count: number): string {
+export function countOfTasks(count: number): string {
   return count === 1 ? '1 task' : `${count} tasks`;
 }

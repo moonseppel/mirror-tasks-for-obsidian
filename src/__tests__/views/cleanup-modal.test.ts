@@ -1,20 +1,15 @@
 import { App, ButtonComponent, Setting } from 'obsidian';
 import type { MockElement } from '../../__mocks__/obsidian';
 import { PendingRemoval } from '../../services/sync/orphans/orphan-housekeeping';
-import { CleanupChoice } from '../../services/sync/sync-run/task-cleanup';
 import { CleanupModal } from '../../views/cleanup-modal';
 
-function tasks(count: number, isMarked: boolean): PendingRemoval[] {
-  return Array.from({ length: count }, (_, index) => ({
-    taskId: `${isMarked}-${index}`,
-    title: `Task ${index + 1}`,
-    isMarked,
-  }));
+function tasks(count: number): PendingRemoval[] {
+  return Array.from({ length: count }, (_, index) => ({ taskId: `${index}`, title: `Task ${index + 1}` }));
 }
 
 interface OpenedModal {
   readonly modal: CleanupModal;
-  readonly choices: CleanupChoice[];
+  readonly answers: boolean[];
   readonly labels: string[];
   readonly texts: string[];
   readonly listItemsInScroller: string[];
@@ -26,11 +21,11 @@ function opened(pending: PendingRemoval[]): OpenedModal {
   const setButtonText = jest.spyOn(ButtonComponent.prototype, 'setButtonText');
   const onClick = jest.spyOn(ButtonComponent.prototype, 'onClick');
   const addButton = jest.spyOn(Setting.prototype, 'addButton');
-  const choices: CleanupChoice[] = [];
+  const answers: boolean[] = [];
   const modal = new CleanupModal({} as App, {
     providerName: 'Todoist',
     pending,
-    onChoice: (choice) => choices.push(choice),
+    onAnswer: (isConfirmed) => answers.push(isConfirmed),
   });
   modal.open();
 
@@ -40,7 +35,7 @@ function opened(pending: PendingRemoval[]): OpenedModal {
 
   return {
     modal,
-    choices,
+    answers,
     labels,
     texts: created.map(({ text }) => text),
     listItemsInScroller: created
@@ -60,59 +55,49 @@ describe('CleanupModal', () => {
     jest.restoreAllMocks();
   });
 
-  it('offers to delete only the marked tasks or all of them', () => {
-    const { labels } = opened([...tasks(2, true), ...tasks(3, false)]);
-
-    expect(labels).toEqual(['Delete marked only (2)', 'Delete all (5)', 'Cancel']);
+  it('offers one deletion for all tasks, and to cancel', () => {
+    expect(opened(tasks(5)).labels).toEqual(['Delete 5 tasks', 'Cancel']);
   });
 
-  it('offers one deletion while every task is marked', () => {
-    expect(opened(tasks(2, true)).labels).toEqual(['Delete marked only (2)', 'Cancel']);
+  it('counts a single task as one', () => {
+    expect(opened(tasks(1)).labels).toEqual(['Delete 1 task', 'Cancel']);
   });
 
-  it('offers no choice for marked tasks while there are none', () => {
-    expect(opened(tasks(2, false)).labels).toEqual(['Delete all (2)', 'Cancel']);
+  it('says that all of the tasks are deleted permanently, without the word "marked"', () => {
+    const { texts } = opened(tasks(2));
+
+    expect(texts).toContainEqual(expect.stringContaining('All of them will be deleted permanently from Todoist.'));
+    expect(texts.filter((text) => /marked/i.test(text))).toEqual([]);
   });
 
   it.each([
-    ['Delete marked only (1)', 'marked'],
-    ['Delete all (2)', 'all'],
-    ['Cancel', 'cancel'],
-  ])('answers the button "%s" with "%s"', (label, choice) => {
-    const { click, choices } = opened([...tasks(1, true), ...tasks(1, false)]);
+    ['Delete 2 tasks', true],
+    ['Cancel', false],
+  ])('answers the button "%s" with %p', (label, isConfirmed) => {
+    const { click, answers } = opened(tasks(2));
 
     click(label);
 
-    expect(choices).toEqual([choice]);
+    expect(answers).toEqual([isConfirmed]);
   });
 
-  it('cancels when closed without choosing', () => {
-    const { modal, choices } = opened(tasks(1, true));
+  it('deletes nothing when closed without an answer', () => {
+    const { modal, answers } = opened(tasks(1));
 
     modal.close();
 
-    expect(choices).toEqual(['cancel']);
+    expect(answers).toEqual([false]);
   });
 
-  it('lists every title of a short group', () => {
-    expect(opened(tasks(10, true)).texts.filter((text) => text.startsWith('Task'))).toHaveLength(10);
-  });
-
-  it('lists every title of a long group', () => {
-    const { texts } = opened(tasks(30, false));
-
-    expect(texts.filter((text) => text.startsWith('Task'))).toEqual(tasks(30, false).map(({ title }) => title));
+  it('lists every title in the scrolling list', () => {
+    expect(opened(tasks(30)).listItemsInScroller).toEqual(tasks(30).map(({ title }) => title));
   });
 
   it('adds no line counting tasks it left out', () => {
-    expect(opened(tasks(30, false)).texts.filter((text) => /\d+ more/.test(text))).toEqual([]);
-  });
-
-  it('puts the tasks of both groups into one scrolling list', () => {
-    expect(opened([...tasks(15, true), ...tasks(15, false)]).listItemsInScroller).toHaveLength(30);
+    expect(opened(tasks(30)).texts.filter((text) => /\d+ more/.test(text))).toEqual([]);
   });
 
   it('keeps the buttons outside the scrolling list', () => {
-    expect(opened([...tasks(15, true), ...tasks(15, false)]).buttonsInScroller).toBe(false);
+    expect(opened(tasks(30)).buttonsInScroller).toBe(false);
   });
 });

@@ -8,12 +8,13 @@ A task is **marked for deletion** once it carries the removal notice. It is **up
 - **GIVEN** the user wants to clean up the tasks in Todoist after changes in Obsidian
 - **WHEN** a quick deletion command in Obsidian is run
 - **THEN** a sync runs first, after any sync already running, so the choice reflects the current state
-- **AND** the user is shown the titles of the tasks and asked whether to delete just the tasks already marked for deletion, or any task that is up for deletion, but not marked yet, as well
+- **AND** the user is told in plain words that all tasks are deleted from Todoist that came from the notes but are no longer synced from there, and is shown their titles
+- **AND** he can only delete all of them or cancel: the dialog neither tells marked tasks from unmarked ones nor lets him pick tasks
 - **AND** every task that can be deleted is listed, however many there are, in a list that scrolls while the buttons stay in view
-- **AND** depending on the choice all matching tasks are deleted from Todoist instantly
+- **AND** once he confirms, all of them are deleted from Todoist instantly, marked or not
 
 ### Scenario: Task Comes Back While the User Is Asked
-- **GIVEN** the user is asked which tasks to delete
+- **GIVEN** the user is asked whether to delete the tasks
 - **WHEN** the line of one of these tasks comes back before the user answers
 - **THEN** that task is not deleted, since only tasks the user was shown and a second sync still finds up for deletion are
 
@@ -46,6 +47,8 @@ A task is **marked for deletion** once it carries the removal notice. It is **up
 1. The deletion tag never reaches a note.
 2. The deletion tag is informational only: taking it off in Todoist does not stop the deletion.
 3. An edit made in Todoist does not save a task from the quick deletion command.
+4. The deletion tag is at most as long as Todoist stores it, 128 characters, so it is always recognized and taken off again.
+5. Emoji and scripts held together by invisible characters, such as 👩‍👩‍👧 or Persian words, stay whole in titles and descriptions.
 
 ## Maintenance Requirements
 

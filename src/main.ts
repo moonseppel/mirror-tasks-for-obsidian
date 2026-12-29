@@ -22,7 +22,7 @@ import { createTodoistProvider } from './services/todoist/todoist-provider';
 import { readStoredField, toKnownProjects, toSettings } from './stored-data';
 import { Logger, setDebugLogging } from './utils/logger';
 import { isAutomaticSyncEnabled } from './utils/sync-interval';
-import { askWhatToDelete } from './views/cleanup-modal';
+import { confirmDeletion } from './views/cleanup-modal';
 import { announce, inform } from './views/notices';
 import { hideRenderedAnchors } from './views/rendered-anchor';
 
@@ -102,7 +102,7 @@ export default class MirrorTasksPlugin extends Plugin {
 
   private readonly taskCleanup = new TaskCleanup({
     sync: (approved) => this.syncRunner.runForCleanup(approved),
-    ask: (pending) => askWhatToDelete(this.app, this.connection.providerName, pending),
+    confirm: (pending) => confirmDeletion(this.app, this.connection.providerName, pending),
     inform,
     providerName: this.connection.providerName,
   });

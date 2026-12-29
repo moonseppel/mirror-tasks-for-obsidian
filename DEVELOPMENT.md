@@ -250,7 +250,7 @@ notice and tag are taken off before anything else of the task is synced, so neit
 
 The command **Delete orphaned tasks** skips the wait. It syncs first, shows the titles of all tasks that
 are up for deletion, marked or not, including those whose line was deleted in the last 60 seconds, and
-syncs again to delete the chosen ones. Only tasks it showed are deleted, and only if that second sync still
+syncs again to delete all of them once you confirm. There is no choice between them. Only tasks it showed are deleted, and only if that second sync still
 finds them up for deletion; an edit made in Todoist meanwhile does not save them. With no notes in scope
 it deletes nothing, since every task would look orphaned.
 
