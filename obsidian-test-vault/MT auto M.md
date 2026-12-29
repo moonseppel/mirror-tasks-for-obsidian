@@ -1,4 +1,0 @@
-- [ ] M1 scheduled only 🔁 every week ⏳ 2027-02-10 📅 2026-12-27 ^mt-ghneuc-e4iazhc9
-- [ ] M2 start only 🔁 every week on Monday 🛫 2027-03-01 📅 2026-12-28 ^mt-ghneuc-moqwgchm
-- [ ] M3 every other day set there 🔁 every 2 days 📅 2026-12-27 ^mt-ghneuc-6v006j70
-- [ ] M4 daily set there 🔁 every day 📅 2026-12-27 ^mt-ghneuc-x1uch55t

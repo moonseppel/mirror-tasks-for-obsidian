@@ -1,5 +1,5 @@
 {
-  "relativeTaskSourcePath": "",
+  "relativeTaskSourcePath": "Manual test 1.1.0.md",
   "syncWholeVault": true,
   "sourceTag": "",
   "ignoreFilePatterns": "",
@@ -124,59 +124,12 @@
       "lastKnownFilePath": "Test Note.md"
     },
     {
-      "blockId": "mt-mkkiji-3b691g5t",
-      "providerTaskId": "6jGHp4C5RhpQXmGc",
-      "lastSyncedTitle": "Repro parent",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": true,
-      "lastKnownFilePath": "Repro completed tree.md"
-    },
-    {
-      "blockId": "mt-mkkiji-kb72j9vy",
-      "providerTaskId": "6jGHp4Hq4jm48vH6",
-      "lastSyncedTitle": "Repro child",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": true,
-      "lastKnownFilePath": "Repro completed tree.md"
-    },
-    {
-      "blockId": "mt-mkkiji-qhiaoqda",
-      "providerTaskId": "6jGHp4M58m2MrWpc",
-      "lastSyncedTitle": "Repro grandchild",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedParentBlockId": "mt-mkkiji-kb72j9vy",
-      "lastSyncedDone": true,
-      "lastKnownFilePath": "Repro completed tree.md"
-    },
-    {
       "blockId": "mt-mkkiji-c7hmzorn",
       "providerTaskId": "6jGHp4W6wC2xFm6c",
       "lastSyncedTitle": "Repro open parent (poll test)",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
       "lastSyncedDone": false,
-      "lastKnownFilePath": "Repro completed tree.md"
-    },
-    {
-      "blockId": "mt-mkkiji-t04m3q7y",
-      "providerTaskId": "6jGHp4XpqW7G3gC6",
-      "lastSyncedTitle": "Repro done child",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedParentBlockId": "mt-mkkiji-c7hmzorn",
-      "lastSyncedDone": true,
-      "lastKnownFilePath": "Repro completed tree.md"
-    },
-    {
-      "blockId": "mt-mkkiji-53uec5rh",
-      "providerTaskId": "6jGHp4jM9Cc5Crmc",
-      "lastSyncedTitle": "Repro done parent",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": true,
       "lastKnownFilePath": "Repro completed tree.md"
     },
     {
@@ -384,200 +337,54 @@
       "lastKnownFilePath": "Manual test 1.1.0.md"
     },
     {
-      "blockId": "mt-ghneuc-q7gzfozl",
-      "providerTaskId": "6jGRRCFhPH4wwmvc",
-      "lastSyncedTitle": "K1 complete with earlier date",
+      "blockId": "mt-mkkiji-3b691g5t",
+      "providerTaskId": "6jGwVGFpCRGmRh3c",
+      "lastSyncedTitle": "Repro parent",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
       "lastSyncedDone": true,
-      "lastSyncedDueDate": "2026-12-15",
-      "lastKnownFilePath": "MT auto K.md"
+      "lastKnownFilePath": "Repro completed tree.md"
     },
     {
-      "blockId": "mt-ghneuc-ixpnfyc9",
-      "providerTaskId": "6jGRRCC5VrgF52wc",
-      "lastSyncedTitle": "K3 remove priority and date",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastKnownFilePath": "MT auto K.md"
-    },
-    {
-      "blockId": "mt-ghneuc-txhwoowk",
-      "providerTaskId": "6jGRRCCX4wPg4jWc",
-      "lastSyncedTitle": "K5 unsupported with description",
-      "lastSyncedDescription": "Own text of K5 edited\n- a bullet",
-      "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2027-06-09",
-      "lastKnownFilePath": "MT auto K.md"
-    },
-    {
-      "blockId": "mt-ghneuc-qcreliwz",
-      "providerTaskId": "6jGRRCGcqVG59cWc",
-      "lastSyncedTitle": "K8 rule only Todoist knows",
+      "blockId": "mt-mkkiji-kb72j9vy",
+      "providerTaskId": "6jGwVGM7647hf7v6",
+      "lastSyncedTitle": "Repro child",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
       "lastSyncedDone": true,
-      "lastSyncedDueDate": "2027-01-05",
-      "lastKnownFilePath": "MT auto K.md"
+      "lastKnownFilePath": "Repro completed tree.md"
     },
     {
-      "blockId": "mt-ghneuc-1vyyr0ut",
-      "providerTaskId": "6jGRRCHhrqFcQCX6",
-      "lastSyncedTitle": "K10 tags between",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [
-        "ka",
-        "kb"
-      ],
-      "lastSyncedDone": false,
-      "lastSyncedPriority": "medium",
-      "lastSyncedDueDate": "2027-06-01",
-      "lastKnownFilePath": "MT auto K.md"
-    },
-    {
-      "blockId": "mt-ghneuc-wm69tfzz",
-      "providerTaskId": "6jGRRCQmmc44vxfc",
-      "lastSyncedTitle": "K12 rule only Todoist knows completed there",
+      "blockId": "mt-mkkiji-qhiaoqda",
+      "providerTaskId": "6jGwVGP2H2p3J3cc",
+      "lastSyncedTitle": "Repro grandchild",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2027-02-03",
-      "lastKnownFilePath": "MT auto K.md"
+      "lastSyncedParentBlockId": "mt-mkkiji-kb72j9vy",
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
     },
     {
-      "blockId": "mt-ghneuc-e4iazhc9",
-      "providerTaskId": "6jGRRxcFXQFfRh66",
-      "lastSyncedTitle": "M1 scheduled only",
+      "blockId": "mt-mkkiji-t04m3q7y",
+      "providerTaskId": "6jGwVGRxCjVm62Qc",
+      "lastSyncedTitle": "Repro done child",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2026-12-27",
-      "lastSyncedRecurrence": "every week",
-      "lastKnownFilePath": "MT auto M.md"
+      "lastSyncedParentBlockId": "mt-mkkiji-c7hmzorn",
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
     },
     {
-      "blockId": "mt-ghneuc-moqwgchm",
-      "providerTaskId": "6jGRRxWxFmx9VQ6c",
-      "lastSyncedTitle": "M2 start only",
+      "blockId": "mt-mkkiji-53uec5rh",
+      "providerTaskId": "6jGwVGf5wxq8rWw6",
+      "lastSyncedTitle": "Repro done parent",
       "lastSyncedDescription": "",
       "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2026-12-28",
-      "lastSyncedRecurrence": "every week on Monday",
-      "lastKnownFilePath": "MT auto M.md"
-    },
-    {
-      "blockId": "mt-ghneuc-6v006j70",
-      "providerTaskId": "6jGRRxfm6P3WFqfc",
-      "lastSyncedTitle": "M3 every other day set there",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2026-12-27",
-      "lastKnownFilePath": "MT auto M.md",
-      "lastSyncedRecurrence": "every 2 days"
-    },
-    {
-      "blockId": "mt-ghneuc-x1uch55t",
-      "providerTaskId": "6jGRRxgCCRfJW4Mc",
-      "lastSyncedTitle": "M4 daily set there",
-      "lastSyncedDescription": "",
-      "lastSyncedTags": [],
-      "lastSyncedDone": false,
-      "lastSyncedDueDate": "2026-12-27",
-      "lastSyncedRecurrence": "every day",
-      "lastKnownFilePath": "MT auto M.md"
+      "lastSyncedDone": true,
+      "lastKnownFilePath": "Repro completed tree.md"
     }
   ],
-  "orphanedTasks": [
-    {
-      "providerTaskId": "6hXqmX9XpgHgqPV6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmXGvjXp6Gq66",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmXPmG2wvWwHc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmXRCX3MFqXwc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmXVQgjhXX466",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmXcWRXmMwMR6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798484737175
-    },
-    {
-      "providerTaskId": "6hXqmc4gvp2372Mc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmc9jmMRVjpVc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmcF6XP6FR986",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmcGm6h9893cc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmcQwMxxqQvMc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmf5Fcr83wQW6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmcvQFj9rpp4c",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmqVcMPh2r5mc",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmfCvjFv72Mv6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqmfPRRwQJQ3P6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    },
-    {
-      "providerTaskId": "6hXqp7x7jqV8Rgg6",
-      "firstSeenOrphanedAt": 1798306056183,
-      "removalDueAt": 1798497327726
-    }
-  ],
+  "orphanedTasks": [],
   "knownProjects": [
     {
       "id": "6hRvxww6q685Jg2c",
