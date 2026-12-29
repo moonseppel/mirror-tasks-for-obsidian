@@ -30,4 +30,5 @@ input.mirror-tasks-source-invalid {
 .mirror-tasks-cleanup-list {
   max-height: 40vh;
   overflow-y: auto;
+  overflow-wrap: anywhere;
 }
