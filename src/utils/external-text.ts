@@ -1,6 +1,10 @@
 const MAX_DISPLAYABLE_LENGTH = 200;
-const NON_PRINTABLE_CHARACTERS = /\p{C}+/gu;
-const NON_PRINTABLE_CHARACTER = /\p{C}/gu;
+/**
+ * Every invisible character except those that hold visible text together: the joiners (U+200C, U+200D)
+ * in emoji such as a family and in scripts such as Persian, and the tag characters in some flags.
+ */
+const NON_PRINTABLE_CHARACTER = /(?!\u200C|\u200D|[\u{E0020}-\u{E007F}])\p{C}/gu;
+const NON_PRINTABLE_CHARACTERS = new RegExp(`(?:${NON_PRINTABLE_CHARACTER.source})+`, 'gu');
 
 export function sanitizeForDisplay(value: unknown): string {
   if (typeof value !== 'string') {
