@@ -90,6 +90,22 @@ export function makeTab(
   };
 }
 
+/** Draws every row the way Obsidian does, on the element it already had when `update()` draws it again. */
+export function openSettings(tab: MirrorTasksSettingTab): jest.SpyInstance {
+  const rows = new Map<string, Setting>();
+  const draw = (): void => {
+    for (const { name, desc, render } of tab.getSettingDefinitions().flatMap((group) => group.items)) {
+      const row = rows.get(name) ?? new Setting(tab.containerEl);
+      rows.set(name, row);
+      render(row.setName(name).setDesc(desc ?? ''));
+    }
+  };
+  const update = jest.spyOn(tab, 'update').mockImplementation(draw);
+  draw();
+
+  return update;
+}
+
 export function flushPendingWork(): Promise<void> {
   return new Promise((resolve) => setImmediate(resolve));
 }

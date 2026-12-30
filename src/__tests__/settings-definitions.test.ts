@@ -1,29 +1,10 @@
-import * as obsidian from 'obsidian';
-import { MirrorTasksSettingTab } from '../settings';
-import { flushPendingWork, locationDesc, makeTab, settingRow, testConnection } from './support/settings-harness';
+import { flushPendingWork, locationDesc, makeTab, openSettings, settingRow, testConnection } from './support/settings-harness';
 
 afterEach(() => {
   jest.restoreAllMocks();
 });
 
-/** Draws every row on the element it already had, as Obsidian does from 1.13 on. */
-function drawnByObsidian(tab: MirrorTasksSettingTab): jest.SpyInstance {
-  const rows = new Map<string, obsidian.Setting>();
-
-  jest.spyOn(obsidian, 'requireApiVersion').mockReturnValue(true);
-  const draw = (): void => {
-    for (const { name, desc, render } of tab.getSettingDefinitions().flatMap((group) => group.items)) {
-      const row = rows.get(name) ?? new obsidian.Setting(tab.containerEl);
-      rows.set(name, row);
-      render(row.setName(name).setDesc(desc ?? ''));
-    }
-  };
-  draw();
-
-  return jest.spyOn(tab, 'update').mockImplementation(draw);
-}
-
-describe('MirrorTasksSettingTab on Obsidian 1.13 and later', () => {
+describe('MirrorTasksSettingTab setting definitions', () => {
   it('describes every row for the settings search', () => {
     const groups = makeTab('').tab.getSettingDefinitions();
 
@@ -46,26 +27,24 @@ describe('MirrorTasksSettingTab on Obsidian 1.13 and later', () => {
   it('refreshes the remembered projects once when the settings are opened', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
 
-    drawnByObsidian(tab);
+    openSettings(tab);
     await flushPendingWork();
 
     expect(refreshKnownProjects).toHaveBeenCalledTimes(1);
   });
 
-  it('is redrawn through update() rather than display()', async () => {
+  it('is redrawn through update()', async () => {
     const { tab } = makeTab('');
-    const display = jest.spyOn(tab, 'display');
-    const update = drawnByObsidian(tab);
+    const update = openSettings(tab);
 
     await testConnection(tab);
 
     expect(update).toHaveBeenCalled();
-    expect(display).not.toHaveBeenCalled();
   });
 
   it('takes the missing-location warning off the row once the whole vault is synced', () => {
     const { tab, plugin } = makeTab('missing/Note.md');
-    drawnByObsidian(tab);
+    openSettings(tab);
     expect(settingRow(tab).hasClass('mirror-tasks-source-missing')).toBe(true);
 
     plugin.settings.syncWholeVault = true;

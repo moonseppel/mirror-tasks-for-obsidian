@@ -2,7 +2,7 @@ import { SearchComponent, Setting, ToggleComponent } from 'obsidian';
 import { DEFAULT_SETTINGS, MirrorTasksSettingTab } from '../settings';
 import { toSettings } from '../stored-data';
 import { MAX_SYNC_INTERVAL_MINUTES, SYNC_DISABLED_MINUTES } from '../utils/sync-interval';
-import { makeTab, selectProject, spySettingNames } from './support/settings-harness';
+import { makeTab, openSettings, selectProject, spySettingNames } from './support/settings-harness';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -11,14 +11,14 @@ afterEach(() => {
 describe('MirrorTasksSettingTab sync section', () => {
   it('offers a project row and a sync interval row', () => {
     const names = spySettingNames();
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
-    expect(names()).toEqual(expect.arrayContaining(['Project', 'Sync', 'Check for changes every']));
+    expect(names()).toEqual(expect.arrayContaining(['Project', 'Check for changes every']));
   });
 
   it('says that the project defaults to the Inbox', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('Defaults to the Inbox')]),
@@ -27,7 +27,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it('offers the Inbox as the placeholder before a project has been stored', () => {
     const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     expect(setPlaceholder.mock.calls.map((call) => String(call[0]))).toContain('Inbox');
   });
@@ -37,7 +37,7 @@ describe('MirrorTasksSettingTab sync section', () => {
     plugin.settings.projectId = 'p1';
     plugin.settings.projectName = 'Errands';
 
-    tab.display();
+    openSettings(tab);
 
     expect(saveSettings).not.toHaveBeenCalled();
     expect(plugin.settings.projectId).toBe('p1');
@@ -49,14 +49,14 @@ describe('MirrorTasksSettingTab sync section', () => {
     plugin.settings.projectName = 'Errands';
     const setValue = jest.spyOn(SearchComponent.prototype, 'setValue');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setValue.mock.calls.map((call) => String(call[0]))).toContain('Errands');
   });
 
   it('stores both the id and the name when a project is picked', async () => {
     const { tab, plugin, saveSettings } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await selectProject(tab, { id: 'p1', name: 'Errands' });
 
@@ -67,7 +67,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it('reschedules the poll when the interval changes', async () => {
     const { tab, plugin, restartSyncSchedule } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveInterval(tab, '15');
 
@@ -77,7 +77,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it('does not reschedule when the typed interval is unchanged', async () => {
     const { tab, plugin, restartSyncSchedule } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveInterval(tab, String(plugin.settings.syncIntervalMinutes));
 
@@ -91,7 +91,7 @@ describe('MirrorTasksSettingTab sync section', () => {
     ['7.6', 8],
   ])('clamps a typed interval of %s to %s', async (typed, expected) => {
     const { tab, plugin } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveInterval(tab, typed);
 
@@ -100,7 +100,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it('reschedules when the interval is turned off, so the running poll stops', async () => {
     const { tab, plugin, restartSyncSchedule } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveInterval(tab, '0');
 
@@ -110,7 +110,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it('says that 0 leaves the command as the only way to sync', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('Set it to 0 to stop syncing automatically')]),
@@ -119,7 +119,7 @@ describe('MirrorTasksSettingTab sync section', () => {
 
   it.each(['soon', '', '   '])('keeps the previous interval when the field reads %s', async (typed) => {
     const { tab, plugin } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveInterval(tab, typed);
 
@@ -134,14 +134,14 @@ function saveInterval(tab: MirrorTasksSettingTab, value: string): Promise<void> 
 describe('MirrorTasksSettingTab debug section', () => {
   it('offers a debug mode row', () => {
     const names = spySettingNames();
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     expect(names()).toContain('Debug mode');
   });
 
   it('gives the debug row a description', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     expect(setDesc.mock.calls.map(([description]) => description)).toEqual(
       expect.arrayContaining([expect.stringContaining('diagnosing')]),
@@ -153,14 +153,14 @@ describe('MirrorTasksSettingTab debug section', () => {
     plugin.settings.debugMode = true;
     const setValue = jest.spyOn(ToggleComponent.prototype, 'setValue');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setValue).toHaveBeenCalledWith(true);
   });
 
   it('persists the change', async () => {
     const { tab, plugin, saveSettings } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await (tab as unknown as { saveDebugMode(enabled: boolean): Promise<void> }).saveDebugMode(true);
 
@@ -170,7 +170,7 @@ describe('MirrorTasksSettingTab debug section', () => {
 
   it('applies the change without waiting for a restart', async () => {
     const { tab, applyDebugMode } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await (tab as unknown as { saveDebugMode(enabled: boolean): Promise<void> }).saveDebugMode(true);
 
@@ -187,7 +187,7 @@ describe('MirrorTasksSettingTab deletion tag', () => {
     const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
     const onChange = jest.spyOn(SearchComponent.prototype, 'onChange');
     const { tab, plugin, saveSettings } = makeTab('');
-    tab.display();
+    openSettings(tab);
     const field: unknown = setPlaceholder.mock.contexts[
       setPlaceholder.mock.calls.findIndex(([placeholder]) => placeholder === 'Example: to-delete')
     ];
@@ -202,7 +202,7 @@ describe('MirrorTasksSettingTab deletion tag', () => {
   it('accepts no more characters than the provider keeps', () => {
     const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
     const { tab } = makeTab('');
-    tab.display();
+    openSettings(tab);
     const field = setPlaceholder.mock.contexts[
       setPlaceholder.mock.calls.findLastIndex(([placeholder]) => placeholder === 'Example: to-delete')
     ] as SearchComponent;

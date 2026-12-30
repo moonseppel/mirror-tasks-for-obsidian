@@ -1,8 +1,8 @@
-import { App, PluginSettingTab, requireApiVersion } from 'obsidian';
+import { App, PluginSettingTab } from 'obsidian';
 import type MirrorTasksPlugin from './main';
 import { toSyncIntervalMinutes } from './utils/sync-interval';
 import { ProviderSettings } from './views/provider-settings';
-import { SettingRow, SettingRowGroup, drawSettingRows } from './views/setting-rows';
+import { SettingRow, SettingRowGroup } from './views/setting-rows';
 import * as text from './views/settings-text';
 import { SourceScopeSettings } from './views/source-scope-settings';
 
@@ -43,8 +43,8 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
   constructor(app: App, plugin: MirrorTasksPlugin) {
     super(app, plugin);
     this.plugin = plugin;
-    this.sourceScope = new SourceScopeSettings(app, plugin, () => this.redraw());
-    this.providerSettings = new ProviderSettings(app, plugin, () => this.redraw(), () => this.refreshProjectsOnOpening());
+    this.sourceScope = new SourceScopeSettings(app, plugin, () => this.update());
+    this.providerSettings = new ProviderSettings(app, plugin, () => this.update(), () => this.refreshProjectsOnOpening());
   }
 
   getSettingDefinitions(): SettingRowGroup[] {
@@ -55,26 +55,8 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** Called only by Obsidian versions before 1.13, which do not know `getSettingDefinitions()`. */
-  display(): void {
-    this.containerEl.empty();
-    drawSettingRows(this.containerEl, this.getSettingDefinitions());
-  }
-
   hide(): void {
     this.isOpen = false;
-  }
-
-  /**
-   * From 1.13 on Obsidian draws the rows itself, and only `update()` makes it draw them again. The
-   * Community directory's review recognizes the version check only with the version written into it.
-   */
-  private redraw(): void {
-    if (requireApiVersion('1.13.0')) {
-      this.update();
-    } else {
-      this.display();
-    }
   }
 
   /** Opening the settings is one of the three moments the project list is refreshed. */
@@ -87,7 +69,7 @@ export class MirrorTasksSettingTab extends PluginSettingTab {
 
   private async refreshProjects(): Promise<void> {
     await this.plugin.refreshKnownProjects();
-    this.redraw();
+    this.update();
   }
 
   private syncIntervalRow(): SettingRow {

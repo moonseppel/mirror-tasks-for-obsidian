@@ -53,13 +53,13 @@ export class CleanupModal extends Modal {
   private addButtons(taskCount: number): void {
     new Setting(this.contentEl)
       .addButton((button) => {
-        button.setButtonText(`Delete ${countOfTasks(taskCount)}`).onClick(() => {
-          this.isConfirmed = true;
-          this.close();
-        });
-
-        // The class rather than `setDestructive()`, which only Obsidian 1.13 and later has.
-        button.buttonEl.addClass('mod-warning');
+        button
+          .setButtonText(`Delete ${countOfTasks(taskCount)}`)
+          .setDestructive()
+          .onClick(() => {
+            this.isConfirmed = true;
+            this.close();
+          });
       })
       .addButton((button) => button.setButtonText('Cancel').onClick(() => this.close()));
   }

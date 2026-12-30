@@ -60,7 +60,7 @@ export class SourceScopeSettings {
       name: text.SOURCE_LOCATION_DISPLAY_NAME,
       desc: disabled ? text.SOURCE_LOCATION_DISABLED_DESC : text.SOURCE_LOCATION_DESC,
       render: (setting) => {
-        // From Obsidian 1.13 on a redraw reuses the row, so an earlier warning has to be taken off it.
+        // A redraw reuses the row, so an earlier warning has to be taken off it.
         setting.settingEl.toggleClass(MISSING_ROW_CLASS, false);
         this.locationSetting = setting.addSearch((search) => this.configureLocationSearch(search));
         this.displayWarningOnMissingLocation();

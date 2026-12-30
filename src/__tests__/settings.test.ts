@@ -2,6 +2,7 @@ import { SearchComponent, ToggleComponent } from 'obsidian';
 import { DEFAULT_SETTINGS } from '../settings';
 import {
   makeTab,
+  openSettings,
   locationDesc,
   isSourceLocationMissing,
   settingRow,
@@ -34,7 +35,7 @@ describe('DEFAULT_SETTINGS', () => {
 describe('MirrorTasksSettingTab source settings', () => {
   it('renders the whole-vault, note-or-folder, tag and ignore-pattern rows in order', () => {
     const names = spySettingNames();
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
 
     const order = names();
     expect(order.indexOf('Sync the whole vault')).toBeLessThan(order.indexOf('Note or folder'));
@@ -44,7 +45,7 @@ describe('MirrorTasksSettingTab source settings', () => {
 
   it('pre-fills the location field with the configured path', () => {
     const setValue = jest.spyOn(SearchComponent.prototype, 'setValue');
-    makeTab('projects/Tasks.md').tab.display();
+    openSettings(makeTab('projects/Tasks.md').tab);
     expect(setValue).toHaveBeenCalledWith('projects/Tasks.md');
   });
 
@@ -64,32 +65,32 @@ describe('MirrorTasksSettingTab source settings', () => {
     const { tab, plugin } = makeTab('missing/Note.md');
     plugin.settings.syncWholeVault = true;
 
-    tab.display();
+    openSettings(tab);
 
     expect(locationDesc(tab)).not.toContain('not found');
   });
 
   it('shows the not-found message in the field description when the location is missing', () => {
     const { tab } = makeTab('missing/Note.md');
-    tab.display();
+    openSettings(tab);
     expect(locationDesc(tab)).toContain('not found');
   });
 
   it('marks the setting row when the configured location is missing', () => {
     const { tab } = makeTab('missing/Note.md');
-    tab.display();
+    openSettings(tab);
     expect(settingRow(tab).hasClass('mirror-tasks-source-missing')).toBe(true);
   });
 
   it('does not mark the setting row when the configured note exists', () => {
     const { tab } = makeTab('Tasks.md', ['Tasks.md']);
-    tab.display();
+    openSettings(tab);
     expect(settingRow(tab).hasClass('mirror-tasks-source-missing')).toBe(false);
   });
 
   it('re-evaluates the warning when the field loses focus', () => {
     const { tab, existingPaths } = makeTab('Tasks.md', []);
-    tab.display();
+    openSettings(tab);
     expect(locationDesc(tab)).toContain('not found');
 
     existingPaths.push('Tasks.md');
@@ -100,7 +101,7 @@ describe('MirrorTasksSettingTab source settings', () => {
 
   it('clears the row marker on blur once the note exists', () => {
     const { tab, existingPaths } = makeTab('Tasks.md', []);
-    tab.display();
+    openSettings(tab);
 
     existingPaths.push('Tasks.md');
     locationInput(tab).dispatch('blur');
@@ -111,7 +112,7 @@ describe('MirrorTasksSettingTab source settings', () => {
   it('updates the stored path when a new note is entered in the field', async () => {
     const onChange = jest.spyOn(SearchComponent.prototype, 'onChange');
     const { tab, plugin } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await onChange.mock.calls[0][0]('Notes/Tasks.md');
 
@@ -121,7 +122,7 @@ describe('MirrorTasksSettingTab source settings', () => {
   it('saves settings when a new note is entered in the field', async () => {
     const onChange = jest.spyOn(SearchComponent.prototype, 'onChange');
     const { tab, saveSettings } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await onChange.mock.calls[0][0]('Notes/Tasks.md');
 
@@ -135,7 +136,7 @@ describe('MirrorTasksSettingTab whole-vault toggle', () => {
     plugin.settings.syncWholeVault = true;
     const setValue = jest.spyOn(ToggleComponent.prototype, 'setValue');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setValue.mock.calls.map((call) => call[0])).toContain(true);
   });
@@ -145,7 +146,7 @@ describe('MirrorTasksSettingTab whole-vault toggle', () => {
     plugin.settings.syncWholeVault = true;
     const setDisabled = jest.spyOn(SearchComponent.prototype, 'setDisabled');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setDisabled.mock.calls.map((call) => call[0])).toContain(true);
   });
@@ -154,7 +155,7 @@ describe('MirrorTasksSettingTab whole-vault toggle', () => {
     const { tab } = makeTab('Tasks.md', ['Tasks.md']);
     const setDisabled = jest.spyOn(SearchComponent.prototype, 'setDisabled');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setDisabled.mock.calls.map((call) => call[0])).not.toContain(true);
   });
@@ -162,7 +163,7 @@ describe('MirrorTasksSettingTab whole-vault toggle', () => {
   it('persists and re-renders when toggled', async () => {
     const onChange = jest.spyOn(ToggleComponent.prototype, 'onChange');
     const { tab, plugin, saveSettings } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await onChange.mock.calls[0][0](true);
 
@@ -177,7 +178,7 @@ describe('MirrorTasksSettingTab tag setting', () => {
     plugin.settings.sourceTag = 'work';
     const setValue = jest.spyOn(SearchComponent.prototype, 'setValue');
 
-    tab.display();
+    openSettings(tab);
 
     expect(setValue.mock.calls.map((call) => call[0])).toContain('work');
   });
@@ -185,7 +186,7 @@ describe('MirrorTasksSettingTab tag setting', () => {
   it('strips a leading # and saves the tag', async () => {
     const onChange = jest.spyOn(SearchComponent.prototype, 'onChange');
     const { tab, plugin } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     // Location field is the first addSearch call, tag field the second.
     await onChange.mock.calls[1][0]('#work');
@@ -197,13 +198,13 @@ describe('MirrorTasksSettingTab tag setting', () => {
 describe('MirrorTasksSettingTab ignore-pattern setting', () => {
   it('is always visible, even for a single-note location', () => {
     const names = spySettingNames();
-    makeTab('Tasks.md', ['Tasks.md']).tab.display();
+    openSettings(makeTab('Tasks.md', ['Tasks.md']).tab);
     expect(names()).toContain('Ignore file patterns');
   });
 
   it('saves a typed pattern', async () => {
     const { tab, plugin } = makeTab('');
-    tab.display();
+    openSettings(tab);
 
     await saveIgnorePatterns(tab, '*.sync-conflict-*');
 
@@ -214,7 +215,7 @@ describe('MirrorTasksSettingTab ignore-pattern setting', () => {
     const { tab, plugin } = makeTab('Tasks.md', ['Tasks.md']);
     plugin.settings.ignoreFilePatterns = 'Tasks.md';
 
-    tab.display();
+    openSettings(tab);
 
     expect(ignoreDesc(tab)).toContain('will not take effect');
     expect(ignoreRow(tab).hasClass('mirror-tasks-ignore-ineffective')).toBe(true);
@@ -224,7 +225,7 @@ describe('MirrorTasksSettingTab ignore-pattern setting', () => {
     const { tab, plugin } = makeTab('Tasks.md', ['Tasks.md']);
     plugin.settings.ignoreFilePatterns = 'Other.md';
 
-    tab.display();
+    openSettings(tab);
 
     expect(ignoreDesc(tab)).not.toContain('will not take effect');
   });
@@ -233,7 +234,7 @@ describe('MirrorTasksSettingTab ignore-pattern setting', () => {
     const { tab, plugin } = makeTab('');
     plugin.settings.ignoreFilePatterns = 'Tasks.md';
 
-    tab.display();
+    openSettings(tab);
 
     expect(ignoreDesc(tab)).not.toContain('will not take effect');
   });
@@ -243,7 +244,7 @@ describe('MirrorTasksSettingTab ignore-pattern setting', () => {
     plugin.settings.syncWholeVault = true;
     plugin.settings.ignoreFilePatterns = 'Tasks.md';
 
-    tab.display();
+    openSettings(tab);
 
     expect(ignoreDesc(tab)).not.toContain('will not take effect');
   });

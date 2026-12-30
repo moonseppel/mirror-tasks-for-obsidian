@@ -3,6 +3,7 @@ import { todoistError } from '../services/todoist/todoist-error';
 import { MirrorTasksSettingTab } from '../settings';
 import {
   makeTab,
+  openSettings,
   flushPendingWork,
   connectionDesc,
   tokenDescription,
@@ -19,21 +20,15 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   function changeTokenSecret(tab: MirrorTasksSettingTab, secretName: string): Promise<void> {
     const onChange = jest.spyOn(SecretComponent.prototype, 'onChange');
-    tab.display();
+    openSettings(tab);
     onChange.mock.calls[0][0](secretName);
 
     return flushPendingWork();
   }
 
-  it('groups the provider settings under a heading', () => {
-    const names = spySettingNames();
-    makeTab('').tab.display();
-    expect(names()).toContain('Todoist');
-  });
-
   it('keeps the API token description wording', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(tokenDescription(setDesc).textContent).toBe(
       'Kept in Obsidian’s secret storage, not in the plugin settings file. ' +
         'Create a token in Todoist under Settings → Integrations → Developer. ' +
@@ -43,7 +38,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   it('links "Developer" to the Todoist page that issues tokens', () => {
     const setDesc = jest.spyOn(Setting.prototype, 'setDesc');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(tokenDescription(setDesc).links).toEqual([
       { text: 'Developer', href: 'https://app.todoist.com/app/settings/integrations/developer' },
     ]);
@@ -51,13 +46,13 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   it('renders the API token setting', () => {
     const names = spySettingNames();
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(names()).toContain('API token');
   });
 
   it('renders the connection setting', () => {
     const names = spySettingNames();
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(names()).toContain('Connection');
   });
 
@@ -66,7 +61,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     const { tab, plugin } = makeTab('');
     plugin.credentials.restore({ apiTokenSecretName: 'todoist-api-token' });
 
-    tab.display();
+    openSettings(tab);
 
     expect(setValue).toHaveBeenCalledWith('todoist-api-token');
   });
@@ -75,7 +70,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     const { tab, connection } = makeTab('');
 
     await connection.connect();
-    tab.display();
+    openSettings(tab);
 
     expect(connectionDesc(tab)).toContain('No API token configured');
   });
@@ -84,7 +79,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     const { tab, connection } = makeTab('', [], () => Promise.resolve(ACCOUNT));
 
     await connection.connect();
-    tab.display();
+    openSettings(tab);
 
     expect(connectionDesc(tab)).toContain('Jan Pralle');
   });
@@ -95,7 +90,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     );
 
     await connection.connect();
-    tab.display();
+    openSettings(tab);
 
     expect(connectionDesc(tab)).toContain('rejected the API token');
   });
@@ -106,7 +101,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     );
 
     await connection.connect();
-    tab.display();
+    openSettings(tab);
 
     expect(connectionRow(tab).hasClass('mirror-tasks-connection-failed')).toBe(true);
   });
@@ -115,7 +110,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     const { tab, connection } = makeTab('');
 
     await connection.connect();
-    tab.display();
+    openSettings(tab);
 
     expect(connectionRow(tab).hasClass('mirror-tasks-connection-failed')).toBe(false);
   });
@@ -165,13 +160,13 @@ describe('MirrorTasksSettingTab Todoist section', () => {
 
   it('disables the connection test while no API token is selected', () => {
     const setDisabled = jest.spyOn(ButtonComponent.prototype, 'setDisabled');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(setDisabled).toHaveBeenCalledWith(true);
   });
 
   it('says why the connection test is unavailable', () => {
     const setTooltip = jest.spyOn(ButtonComponent.prototype, 'setTooltip');
-    makeTab('').tab.display();
+    openSettings(makeTab('').tab);
     expect(setTooltip).toHaveBeenCalledWith('Select an API token first.');
   });
 
@@ -180,7 +175,7 @@ describe('MirrorTasksSettingTab Todoist section', () => {
     const { tab, plugin } = makeTab('');
     plugin.credentials.restore({ apiTokenSecretName: 'todoist-api-token' });
 
-    tab.display();
+    openSettings(tab);
 
     expect(setDisabled).toHaveBeenCalledWith(false);
   });

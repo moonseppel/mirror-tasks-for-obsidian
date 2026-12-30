@@ -1,4 +1,4 @@
-import { flushPendingWork, makeTab, reconnect, testConnection } from './support/settings-harness';
+import { flushPendingWork, makeTab, openSettings, reconnect, testConnection } from './support/settings-harness';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -8,7 +8,7 @@ describe('MirrorTasksSettingTab project list', () => {
   it('refreshes the remembered projects when the settings are opened', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
 
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
 
     expect(refreshKnownProjects).toHaveBeenCalledTimes(1);
@@ -17,10 +17,10 @@ describe('MirrorTasksSettingTab project list', () => {
   it('does not refresh again while the settings stay open', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
 
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
-    tab.display();
-    tab.display();
+    openSettings(tab);
+    openSettings(tab);
     await flushPendingWork();
 
     expect(refreshKnownProjects).toHaveBeenCalledTimes(1);
@@ -29,10 +29,10 @@ describe('MirrorTasksSettingTab project list', () => {
   it('refreshes again the next time the settings are opened', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
 
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
     tab.hide();
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
 
     expect(refreshKnownProjects).toHaveBeenCalledTimes(2);
@@ -40,7 +40,7 @@ describe('MirrorTasksSettingTab project list', () => {
 
   it('refreshes after the provider reports new credentials', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
     refreshKnownProjects.mockClear();
 
@@ -51,7 +51,7 @@ describe('MirrorTasksSettingTab project list', () => {
 
   it('refreshes when the connection is tested', async () => {
     const { tab, refreshKnownProjects } = makeTab('');
-    tab.display();
+    openSettings(tab);
     await flushPendingWork();
     refreshKnownProjects.mockClear();
 

@@ -30,6 +30,8 @@
     "node": ">=24"
   },
   "devDependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
     "@eslint/js": "^10.0.1",
@@ -41,16 +43,13 @@
     "globals": "^17.12.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
-    "obsidian": "1.13.1",
+    "obsidian": "1.16.0",
     "ts-jest": "^29.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.1"
   },
   "overrides": {
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
-    "glob@>=9.0.0 <14.0.6": "^14.0.6",
-    "obsidian": {
-      "moment": "^2.31.0"
-    }
+    "glob@>=9.0.0 <14.0.6": "^14.0.6"
   }
 }
