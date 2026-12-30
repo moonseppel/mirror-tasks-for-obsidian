@@ -1,8 +1,6 @@
-import { App } from 'obsidian';
 import { Logger } from '../../utils/logger';
 import { isRecord } from '../../utils/type-guards';
 import { parseTaskLine } from '../sync/task-format/task-line';
-import { TASKS_PLUGIN_ID } from './tasks-plugin-id';
 
 const logger = new Logger('Mirror Tasks:TasksPlugin');
 
@@ -16,19 +14,8 @@ const MAX_TOGGLES = 5;
  */
 export type TaskLineCompleter = (line: string, path: string) => readonly string[] | undefined;
 
-/** Obsidian's public typings leave out the running plugins, so this is the one place that casts them. */
-interface AppWithPlugins {
-  readonly plugins?: { readonly plugins?: Readonly<Record<string, unknown>> };
-}
-
 interface TasksApi {
   executeToggleTaskDoneCommand(line: string, path: string): unknown;
-}
-
-export function readTasksPluginApi(app: App): unknown {
-  const tasksPlugin = (app as unknown as AppWithPlugins).plugins?.plugins?.[TASKS_PLUGIN_ID];
-
-  return isRecord(tasksPlugin) ? tasksPlugin.apiV1 : undefined;
 }
 
 export function taskLineCompleter(readApi: () => unknown): TaskLineCompleter {

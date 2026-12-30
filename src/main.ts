@@ -14,7 +14,8 @@ import { TaskCleanup } from './services/sync/sync-run/task-cleanup';
 import { TaskCollection } from './services/sync/task-source/task-collection';
 import { TaskLinkStore } from './services/sync/sync-state/task-links';
 import { TaskSync } from './services/sync/sync-pass/task-sync';
-import { readTasksPluginApi, taskLineCompleter } from './services/tasks-plugin/task-line-completer';
+import { isTasksPluginRunning, readTasksPluginApi } from './services/tasks-plugin/running-tasks-plugin';
+import { taskLineCompleter } from './services/tasks-plugin/task-line-completer';
 import { TasksPluginReader } from './services/tasks-plugin/tasks-plugin-reader';
 import { TodoistCredentials } from './services/todoist/todoist-credentials';
 import { withCurrentSettingNames } from './services/todoist/todoist-legacy-settings';
@@ -25,6 +26,7 @@ import { isAutomaticSyncEnabled } from './utils/sync-interval';
 import { confirmDeletion } from './views/cleanup-modal';
 import { announce, inform } from './views/notices';
 import { hideRenderedAnchors } from './views/rendered-anchor';
+import { wrapTextBelowTasks } from './views/text-below-tasks';
 
 const logger = new Logger('Mirror Tasks');
 const LOAD_FAILED_NOTICE =
@@ -35,6 +37,9 @@ const UNREADABLE_SETTINGS_LOG =
 const UNREADABLE_SETTINGS_NOTICE =
   'the settings file could not be read and may be corrupted. ' +
   'Default settings have been restored. Check your plugin settings.';
+
+/** The Tasks plugin rebuilds the tasks at 0, and what it has not taken over by then is gone. */
+const BEFORE_TASKS_PLUGIN = -100;
 
 export default class MirrorTasksPlugin extends Plugin {
   settings: MirrorTasksSettings = { ...DEFAULT_SETTINGS };
@@ -119,6 +124,7 @@ export default class MirrorTasksPlugin extends Plugin {
         callback: () => void this.taskCleanup.run(),
       });
       this.registerMarkdownPostProcessor((element) => hideRenderedAnchors(element));
+      this.registerMarkdownPostProcessor((element) => this.keepTextBelowTasks(element), BEFORE_TASKS_PLUGIN);
       this.taskCollection.registerWatchers();
       this.register(() => this.scheduler.cancelPendingSync());
       this.restartSyncSchedule();
@@ -197,6 +203,12 @@ export default class MirrorTasksPlugin extends Plugin {
       knownProjects: this.projects.knownProjects,
       providerCredentials: this.credentials.toStored(),
     });
+  }
+
+  private keepTextBelowTasks(element: HTMLElement): void {
+    if (isTasksPluginRunning(this.app)) {
+      wrapTextBelowTasks(element);
+    }
   }
 
   private fileAt(path: string): TFile | undefined {

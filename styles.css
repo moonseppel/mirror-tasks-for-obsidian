@@ -32,3 +32,21 @@ input.mirror-tasks-source-invalid {
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+
+/* Text below a task is put into a list only to get it past the Tasks plugin, so it must not look like one. */
+.markdown-rendered ul.mirror-tasks-text-below {
+  list-style: none;
+}
+
+.markdown-rendered ul.mirror-tasks-text-below > li {
+  margin-inline-start: 0;
+  padding-block: 0;
+}
+
+.markdown-rendered ul.mirror-tasks-text-below > li > p {
+  margin-block-start: var(--p-spacing);
+}
+
+.markdown-rendered.show-indentation-guide ul.mirror-tasks-text-below::before {
+  content: none;
+}

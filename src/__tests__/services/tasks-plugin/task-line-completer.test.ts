@@ -1,5 +1,6 @@
 import { App } from 'obsidian';
-import { readTasksPluginApi, taskLineCompleter } from '../../../services/tasks-plugin/task-line-completer';
+import { readTasksPluginApi } from '../../../services/tasks-plugin/running-tasks-plugin';
+import { taskLineCompleter } from '../../../services/tasks-plugin/task-line-completer';
 import { Logger } from '../../../utils/logger';
 
 const OPEN = '- [ ] Water 🔁 every day 📅 2026-09-20 ^mt-a1';
