@@ -22,7 +22,7 @@ The plugin requires Obsidian 1.16.0 instead of 1.11.4 and is built and type-chec
 6. `npm run lint` reports no errors and no warnings.
 7. `npm run build` and `npm run test:all` pass.
 8. Loading the plugin, its settings tab and a sync are tested by hand in Obsidian 1.16 on desktop and on mobile.
-9. Debug mode shows the block ids in reading view again, or no longer claims to. Obsidian 1.15.1 hides them there by itself, whatever the plugin does.
+9. Reading view never shows the block ids, whether debug mode is on or off. Obsidian hides them there by itself since 1.15.1, and the plugin hides the ones Obsidian leaves: those of a task directly followed by an indented line of plain text. Debug mode only turns on the detailed log.
 
 ## Non-Features
 1. No API that is new since 1.13.1 is adopted, such as the `secret` setting control or `registerPropertyType`.

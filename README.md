@@ -13,7 +13,7 @@ Created by [Jan Pralle](https://www.linkedin.com/in/jan-pralle/). Please [report
 
 ## Installation
 
-Requires Obsidian 1.11.4 or newer.
+Requires Obsidian 1.16.0 or newer. Older Obsidian versions stay on the last plugin version before 1.4.0.
 
 1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
 2. Search for **Mirror Tasks**, install it and enable it.
@@ -100,7 +100,7 @@ Mirror Tasks is compatible with the [Tasks](https://publish.obsidian.md/tasks/) 
 
 ## Debug mode
 
-Turn on **Debug mode** in the settings when you need to diagnose a problem. It shows the ids in reading view and writes a detailed log to the developer console, where the **Verbose** level has to be enabled.
+Turn on **Debug mode** in the settings when you need to diagnose a problem. It writes a detailed log to the developer console, where the **Verbose** level has to be enabled.
 
 The log never contains your API token or the text of your tasks and notes, but it does contain note paths. Please attach it to bug reports.
 

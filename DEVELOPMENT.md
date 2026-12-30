@@ -10,7 +10,7 @@ The features are specified in [docs/features](docs/features). Some may be specif
 
 - Node.js 24+
 - npm or yarn
-- Obsidian 1.11.4+ (for testing)
+- Obsidian 1.16.0+ (for testing)
 
 ### Scripts
 
@@ -141,8 +141,8 @@ writes with spaces stays part of the description it belongs to. A
 Todoist sub-task. All five fields — title, state, description, tags, parent — sync both ways and
 independently of each other. See [Nested tasks](#nested-tasks) for how nesting itself works.
 
-The anchor is hidden in reading view unless **Debug mode** is on; Live Preview always shows it. See
-[Debug mode](#debug-mode) for why.
+The anchor is hidden in reading view; Live Preview always shows it. See
+[Block ids in the note](#block-ids-in-the-note) for why.
 
 A sync runs when the plugin loads, ten seconds after you stop editing a note in scope, on the poll
 interval, and whenever you run **Sync now** from the command palette. Editing a note while a sync is
@@ -339,9 +339,8 @@ Todoist stay compatible. An incompatible change comes with a migration or a new 
 
 ## Debug mode
 
-One switch in the settings, off by default, for when something needs diagnosing. It does two things:
-it reveals this plugin's `^mt-` anchors in reading view, and it prints this plugin's debug logging
-to the developer console.
+One switch in the settings, off by default, for when something needs diagnosing. It prints this
+plugin's debug logging to the developer console.
 
 The debug log records every decision a sync makes — which field was pushed or pulled and why, every
 task created, re-linked or removed, every step of the orphan lifecycle — and every
@@ -351,14 +350,15 @@ attach to a bug report. Without debug mode the plugin still logs its loading, ev
 line created or deleted, failures, and a summary of every sync that changed something. The console
 shows everything but failures only while its level filter includes **Verbose**.
 
-Reading view offers no CSS hook for a block identifier, so while debug mode is off the plugin edits
-the rendered text instead, matching on the `mt-` prefix.
-Only its own anchors are touched, and only the rendered copy: the note on disk keeps its anchor.
-This applies as views are drawn, so a reading view that is already open may need reopening after you
-flip the switch. Obsidian itself swallows a block identifier that terminates a block, which is what
-the last item of a list does; those never reach the page, so no setting can reveal them there.
+## Block ids in the note
 
-Live Preview shows the anchors on every task line regardless of this setting. Hiding them only on
+Obsidian hides block identifiers in reading view itself, except where an indented line of plain text
+directly follows the task: there it does not recognize the identifier and displays it as text. It
+offers no CSS hook for that text, so the plugin edits the rendered text instead, matching on the
+`mt-` prefix. Only its own anchors are touched, and only the rendered copy: the note on disk keeps its
+anchor.
+
+Live Preview shows the anchors on every task line. Hiding them only on
 the lines the cursor is not on made the end of a line jump around as the cursor moved onto and off
 of it.
 
@@ -372,6 +372,7 @@ of it.
 - Conflicts are resolved by comparing the device's clock with Todoist's, so a device whose clock is badly off can pick the wrong winner
 - Todoist offers no trash for tasks, so a task this plugin removes is deleted permanently
 - The notes and `data.json` are separate files. If they get out of step, through a partial restore or a third-party vault sync running slightly behind, task identity and the 60-second grace period usually re-link the line to its existing task rather than duplicating it — but a link that never catches up still ends up creating a second task eventually
+- Obsidian does not recognize the block id of a task directly followed by an indented line of plain text, so a link to that id does not work, while the sync does. A line between the two that holds only the indentation makes the link work
 - An indent level is a tab or a complete run of the editor's tab size in spaces; spaces left over past the last complete run are part of the line's text, so a line indented with fewer spaces than the tab size neither forms a description nor nests under a task
 - The editor's tab size is read once per sync run, so changing it takes effect on the next sync rather than immediately
 - A tag's place inside a task's text is not preserved when the title is changed in Todoist and pulled: the tag moves to the end of the line, since the text it stood in no longer exists
