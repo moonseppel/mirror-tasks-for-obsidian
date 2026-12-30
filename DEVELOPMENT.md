@@ -190,6 +190,17 @@ Some consequences of how the two plugins and Todoist work together:
 - Completing a parent task in Obsidian completes its open sub-tasks in Todoist, and the next sync checks them in the note. The next occurrence of a recurring parent has no sub-tasks, whereas completing the parent in Todoist reopens them
 - Todoist's activity list shows a completion under the day of the sync, not under the completion date
 
+### Text below tasks in reading view
+
+In reading view, the Tasks plugin replaces each task with one built from the task's line alone. From
+below the task it takes over only lists, puts callouts above the task, and drops the rest
+([#1259](https://github.com/obsidian-tasks-group/obsidian-tasks/issues/1259), closed as not planned).
+So while it is running, `text-below-tasks.ts` puts everything else into a list styled not to look like
+one, before the Tasks plugin gets to it. This applies to every task, synced or not, and changes only
+the rendered copy. It depends on how the Tasks plugin 8.4.0 works: that it registers its own
+processing without a sort order, and that it moves every `ul`. With "Strict line breaks" on, such text
+starts on a line of its own, while Obsidian alone would join it to the task's line.
+
 ### Which tasks are synced
 
 - **Note or folder** — a note syncs just that note; a folder syncs every note under it, however deeply nested
@@ -216,7 +227,8 @@ and it is tried again on the next sync.
 
 Your Inbox, until you choose otherwise. The project setting starts on the
 Inbox as soon as the connection is established, and picking a suggestion is the only way to change
-it, so it can never be left empty. A sync therefore never stalls for want of a project.
+it, so it can never be left empty. Leaving the field without picking one
+shows the name of the selected project again. A sync therefore never stalls for want of a project.
 
 If the project you chose is later deleted in Todoist, syncing falls back to the Inbox, remembers
 that, and tells you once so the change is never silent.
