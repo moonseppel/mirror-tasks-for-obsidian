@@ -47,6 +47,11 @@ input.mirror-tasks-source-invalid {
   margin-block-start: var(--p-spacing);
 }
 
+/* Obsidian keeps the space between a paragraph and a list below it only if another paragraph follows the list. */
+.markdown-rendered ul.mirror-tasks-text-below:has(~ ul.mirror-tasks-text-below > li > p) > li > p:last-child {
+  margin-block-end: var(--p-spacing);
+}
+
 .markdown-rendered.show-indentation-guide ul.mirror-tasks-text-below::before {
   content: none;
 }
