@@ -84,6 +84,10 @@ export class ProviderSettings {
       // No `onChange`: picking a suggestion is the only way to change this, so it can
       // never be left empty and a sync can never stall for want of a project.
       search.setPlaceholder(this.defaultProjectName).setValue(this.plugin.settings.projectName);
+      // An emptied or half-typed name would otherwise look like the project in use.
+      search.inputEl.addEventListener('blur', () => {
+        search.setValue(this.plugin.settings.projectName);
+      });
     });
   }
 

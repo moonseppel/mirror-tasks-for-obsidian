@@ -1,4 +1,4 @@
-import { App, Setting, TFile } from 'obsidian';
+import { App, SearchComponent, Setting, TFile } from 'obsidian';
 import { DEFAULT_SETTINGS, MirrorTasksSettingTab } from '../../settings';
 import { TodoistCredentials } from '../../services/todoist/todoist-credentials';
 import type MirrorTasksPlugin from '../../main';
@@ -104,6 +104,27 @@ export function openSettings(tab: MirrorTasksSettingTab): jest.SpyInstance {
   draw();
 
   return update;
+}
+
+export interface TestField {
+  setValue(value: string): void;
+  getValue(): string;
+  leave(): void;
+}
+
+/** Opens the settings and answers the project field, known by the default project it has as placeholder. */
+export function projectField(tab: MirrorTasksSettingTab): TestField {
+  const setPlaceholder = jest.spyOn(SearchComponent.prototype, 'setPlaceholder');
+  openSettings(tab);
+  const search = setPlaceholder.mock.contexts[
+    setPlaceholder.mock.calls.findIndex(([placeholder]) => placeholder === stubProvider().description.defaultProjectName)
+  ] as SearchComponent;
+
+  return {
+    setValue: (value) => void search.setValue(value),
+    getValue: () => search.getValue(),
+    leave: () => (search.inputEl as unknown as TestEl).dispatch('blur'),
+  };
 }
 
 export function flushPendingWork(): Promise<void> {
