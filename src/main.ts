@@ -118,7 +118,7 @@ export default class MirrorTasksPlugin extends Plugin {
         name: 'Delete orphaned tasks',
         callback: () => void this.taskCleanup.run(),
       });
-      this.registerMarkdownPostProcessor((element) => this.hideAnchorsUnlessDebugging(element));
+      this.registerMarkdownPostProcessor((element) => hideRenderedAnchors(element));
       this.taskCollection.registerWatchers();
       this.register(() => this.scheduler.cancelPendingSync());
       this.restartSyncSchedule();
@@ -197,12 +197,6 @@ export default class MirrorTasksPlugin extends Plugin {
       knownProjects: this.projects.knownProjects,
       providerCredentials: this.credentials.toStored(),
     });
-  }
-
-  private hideAnchorsUnlessDebugging(element: HTMLElement): void {
-    if (!this.settings.debugMode) {
-      hideRenderedAnchors(element);
-    }
   }
 
   private fileAt(path: string): TFile | undefined {

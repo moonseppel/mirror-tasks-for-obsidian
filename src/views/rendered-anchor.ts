@@ -1,9 +1,10 @@
 import { BLOCK_ID_PREFIX } from '../services/sync/task-format/block-id';
 
 /**
- * Only this plugin's own anchors are hidden; block ids the user wrote stay visible.
+ * Only this plugin's own anchors are hidden; block ids the user wrote stay visible. An anchor ends a
+ * line rather than the text: with "Strict line breaks" on, one text node holds several lines.
  */
-const TRAILING_ANCHOR = new RegExp(`[ \\t]*\\^${BLOCK_ID_PREFIX}[a-z0-9-]+[ \\t]*$`);
+const TRAILING_ANCHOR = new RegExp(`[ \\t]*\\^${BLOCK_ID_PREFIX}[a-z0-9-]+[ \\t]*$`, 'gm');
 const TEXT_NODE = 3;
 
 export function stripTrailingAnchor(text: string): string {
@@ -11,7 +12,9 @@ export function stripTrailingAnchor(text: string): string {
 }
 
 /**
- * Reading view offers no class to style a block id with, so the rendered text is edited instead.
+ * Obsidian hides a block id in reading view itself, except where an indented line of plain text
+ * directly follows the task: there it does not recognize the id and displays it as text. It offers
+ * no class to style that text with, so the rendered text is edited instead.
  * Only the rendered copy changes; the note on disk keeps its anchor.
  */
 export function hideRenderedAnchors(root: Node): void {

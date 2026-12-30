@@ -24,6 +24,10 @@ describe('stripTrailingAnchor', () => {
     expect(stripTrailingAnchor('Buy milk ^mt-a1b2c3d4-dev1a')).toBe('Buy milk');
   });
 
+  it('removes an anchor at the end of a line that another line follows', () => {
+    expect(stripTrailingAnchor('Buy milk ^mt-a1b2c3\nOat, not soy')).toBe('Buy milk\nOat, not soy');
+  });
+
   it('leaves a block id the user wrote themselves alone', () => {
     expect(stripTrailingAnchor('Buy milk ^my-own-anchor')).toBe('Buy milk ^my-own-anchor');
   });
